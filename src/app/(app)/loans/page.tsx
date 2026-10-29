@@ -19,14 +19,14 @@ export default async function LoansPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <HandCoins size={22} className="text-apron-gold" /> Loans
+          <HandCoins size={22} className="text-sherryblossom-gold" /> Loans
         </h1>
         <p className="mt-1 text-sm text-white/60">
           Borrow against your APN balance and repay later.
         </p>
       </div>
 
-      <Card className="!border-apron-gold/30 !bg-gradient-to-br from-apron-bg-dark via-apron-gold/10 to-apron-pink/10">
+      <Card className="!border-sherryblossom-gold/30 !bg-gradient-to-br from-sherryblossom-bg-dark via-sherryblossom-gold/10 to-sherryblossom-pink/10">
         <CardContent className="pt-4">
           <div className="text-xs uppercase tracking-wide text-white/60">
             Your maximum eligibility
@@ -74,7 +74,7 @@ export default async function LoansPage() {
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <Clock size={16} />
             </span>
             <div>
@@ -83,7 +83,7 @@ export default async function LoansPage() {
             </div>
           </div>
           <div className="flex gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <Banknote size={16} />
             </span>
             <div>
@@ -92,7 +92,7 @@ export default async function LoansPage() {
             </div>
           </div>
           <div className="flex gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <ShieldCheck size={16} />
             </span>
             <div>

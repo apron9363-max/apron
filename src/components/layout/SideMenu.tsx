@@ -43,7 +43,7 @@ function planColors(plan: PlanId): string {
     case "elite":
       return "bg-pink-500/20 text-pink-300 border-pink-500/30";
     case "pro":
-      return "bg-apron-gold/20 text-apron-gold border-apron-gold/30";
+      return "bg-sherryblossom-gold/20 text-sherryblossom-gold border-sherryblossom-gold/30";
     default:
       return "bg-white/10 text-white/70 border-white/15";
   }
@@ -303,11 +303,11 @@ export function SideMenu({ open, onClose, onOpen, triggerRef }: SideMenuProps) {
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold font-bold">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold font-bold">
               A
             </span>
             <div>
-              <div className="text-lg font-semibold text-white">Apron</div>
+              <div className="text-lg font-semibold text-white">Sherryblossom</div>
               <div className="text-xs text-white/60">Rewards Platform</div>
             </div>
           </div>

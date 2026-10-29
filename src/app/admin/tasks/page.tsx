@@ -81,7 +81,7 @@ const OPS_STATUSES: Array<{
   icon: React.ComponentType<any>;
 }> = [
   { value: "pending", label: "Pending", color: "bg-white/5 border-white/10 text-white/70", icon: Clock },
-  { value: "in_progress", label: "In progress", color: "bg-apron-gold/15 border-apron-gold/30 text-apron-gold", icon: Send },
+  { value: "in_progress", label: "In progress", color: "bg-sherryblossom-gold/15 border-sherryblossom-gold/30 text-sherryblossom-gold", icon: Send },
   { value: "completed", label: "Completed", color: "bg-green-500/15 border-green-400/30 text-green-300", icon: CheckCircle2 },
   { value: "cancelled", label: "Cancelled", color: "bg-white/5 border-white/10 text-white/50 line-through", icon: X },
 ];
@@ -147,7 +147,7 @@ export default function AdminTasksClient() {
           className={cn(
             "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5",
             tab === "ops"
-              ? "bg-apron-gold/20 text-apron-gold border border-apron-gold/40"
+              ? "bg-sherryblossom-gold/20 text-sherryblossom-gold border border-sherryblossom-gold/40"
               : "text-white/70 hover:text-white hover:bg-white/5",
           )}
         >
@@ -158,7 +158,7 @@ export default function AdminTasksClient() {
           className={cn(
             "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5",
             tab === "content"
-              ? "bg-apron-gold/20 text-apron-gold border border-apron-gold/40"
+              ? "bg-sherryblossom-gold/20 text-sherryblossom-gold border border-sherryblossom-gold/40"
               : "text-white/70 hover:text-white hover:bg-white/5",
           )}
         >
@@ -369,7 +369,7 @@ function ContentTasksTab() {
                       </span>
                     ) : null}
                     <CardHeader className="flex-row items-start gap-3">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-gold shrink-0">
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold shrink-0">
                         <Icon size={16} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -379,7 +379,7 @@ function ContentTasksTab() {
                           <span>·</span>
                           <span>plan: {t.plan}</span>
                           <span>·</span>
-                          <span className="text-apron-gold">+{t.reward ?? 0} APN</span>
+                          <span className="text-sherryblossom-gold">+{t.reward ?? 0} APN</span>
                         </div>
                       </div>
                     </CardHeader>
@@ -394,7 +394,7 @@ function ContentTasksTab() {
                           href={t.url}
                           target="_blank"
                           rel="noreferrer noopener"
-                          className="text-[11px] text-apron-gold hover:underline truncate block mb-3"
+                          className="text-[11px] text-sherryblossom-gold hover:underline truncate block mb-3"
                         >
                           {t.url}
                         </a>
@@ -503,7 +503,7 @@ function ContentTasksTab() {
               className={cn(
                 "relative h-6 w-11 rounded-full border transition",
                 taskForm.active
-                  ? "bg-apron-gold/30 border-apron-gold/50"
+                  ? "bg-sherryblossom-gold/30 border-sherryblossom-gold/50"
                   : "bg-white/5 border-white/10",
               )}
             >
@@ -943,7 +943,7 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
                   .sort((a, b) => (b.timestamp ?? b.at ?? 0) - (a.timestamp ?? a.at ?? 0))
                   .map((h, idx) => (
                     <li key={idx} className="ml-4">
-                      <div className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-apron-gold" />
+                      <div className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-sherryblossom-gold" />
                       <div className="flex items-center gap-2 flex-wrap">
                         <div className="text-sm font-semibold text-white">{h.action ?? h.comment ?? "Update"}</div>
                         <div className="text-[11px] text-white/50">
@@ -1310,7 +1310,7 @@ function OpsTaskRow({
               {task.history ? (
                 <button
                   onClick={onHistory}
-                  className="inline-flex items-center gap-1 hover:text-apron-gold text-white/60"
+                  className="inline-flex items-center gap-1 hover:text-sherryblossom-gold text-white/60"
                 >
                   <History size={10} /> {task.history.length} history
                 </button>

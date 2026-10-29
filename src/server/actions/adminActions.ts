@@ -29,7 +29,14 @@ import {
   updateAdminOpsTask,
   deleteAdminOpsTask,
   adminAuditActionForWithdrawal,
+  getCoach,
+  getCoachByEmail,
+  createCoachDoc,
+  listCoaches as listCoachesHelper,
+  updateCoach,
+  generateUniqueCoachReferralCode,
 } from "@/lib/firestore";
+import { getAdminAuth } from "@/firebase/admin";
 import { verifySessionCookie } from "@/lib/server/session";
 import {
   balanceDeltaSchema,
@@ -54,11 +61,15 @@ import {
   adminExportUsersCsvSchema,
   adminUpdateSettingsSchema,
   adminListPlanVersionsSchema,
+  adminCreateCoachSchema,
+  adminListCoachesSchema,
+  adminSetCoachStatusSchema,
 } from "@/lib/validations/schemas";
 import type {
   AdminAuditAction,
   AdminOpsTask,
   BalanceEditLog,
+  CoachDoc,
   PlanDoc,
   PlanVersionLog,
   SettingsDoc,
@@ -108,7 +119,7 @@ async function requireAdmin(): Promise<ActorInfo> {
 async function audit(
   actor: ActorInfo,
   action: AdminAuditAction,
-  target: { kind: "user" | "withdrawal" | "plan" | "settings" | "admin_task"; id: string },
+  target: { kind: "user" | "withdrawal" | "plan" | "settings" | "admin_task" | "coach"; id: string },
   payload?: Record<string, unknown>,
   note?: string,
 ) {
@@ -866,4 +877,120 @@ export async function adminUpdateSettingsAction(
     parsed.note || undefined,
   );
   return { ok: true };
+}
+
+export async function adminListCoachesAction(
+  input?: z.input<typeof adminListCoachesSchema>,
+) {
+  await requireAdmin();
+  const parsed = adminListCoachesSchema.safeParse(input ?? {});
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid filters", coaches: [] as CoachDoc[] };
+  }
+  const coaches = await listCoachesHelper({
+    search: parsed.data.search || undefined,
+    status: parsed.data.status,
+    limit: parsed.data.limit,
+  });
+  return { ok: true as const, coaches, total: coaches.length };
+}
+
+export async function adminCreateCoachAction(
+  input: z.infer<typeof adminCreateCoachSchema>,
+) {
+  const me = await requireAdmin();
+  const parsed = adminCreateCoachSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.flatten().fieldErrors };
+  }
+  const { name, email, phone, password } = parsed.data;
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const existingCoach = await getCoachByEmail(normalizedEmail);
+  if (existingCoach) {
+    return {
+      ok: false as const,
+      error: { email: ["A coach with this email already exists"] },
+    };
+  }
+
+  const auth = getAdminAuth();
+  try {
+    await auth.getUserByEmail(normalizedEmail);
+    return {
+      ok: false as const,
+      error: { email: ["This email is already registered"] },
+    };
+  } catch {
+    // Not found in Firebase Auth → safe to create.
+  }
+
+  try {
+    const record = await auth.createUser({
+      email: normalizedEmail,
+      password,
+      displayName: name,
+      emailVerified: true,
+      disabled: false,
+    });
+
+    const referralCode = await generateUniqueCoachReferralCode();
+    const now = Date.now();
+    const coach = await createCoachDoc(record.uid, {
+      name,
+      email: normalizedEmail,
+      phone,
+      referralCode,
+      status: "active",
+      createdBy: me.uid,
+      referralsCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await audit(
+      me,
+      "coach.create",
+      { kind: "coach", id: record.uid },
+      { email: normalizedEmail, referralCode },
+    );
+
+    return { ok: true as const, coach };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Failed to create coach";
+    if (/email.*already|already.*exists/i.test(msg)) {
+      return {
+        ok: false as const,
+        error: { email: ["This email is already registered"] },
+      };
+    }
+    if (/password/i.test(msg)) {
+      return { ok: false as const, error: { password: [msg] } };
+    }
+    return { ok: false as const, error: { _: [msg] } };
+  }
+}
+
+export async function adminSetCoachStatusAction(
+  input: z.infer<typeof adminSetCoachStatusSchema>,
+) {
+  const me = await requireAdmin();
+  const parsed = adminSetCoachStatusSchema.safeParse(input);
+  if (!parsed.success) return { ok: false as const, error: "Invalid request" };
+  const { uid, status } = parsed.data;
+
+  const coach = await getCoach(uid);
+  if (!coach) return { ok: false as const, error: "Coach not found" };
+
+  await updateCoach(uid, { status });
+
+  // Keep the Firebase Auth account in sync so a suspended coach cannot sign in.
+  try {
+    await getAdminAuth().updateUser(uid, { disabled: status === "suspended" });
+  } catch {
+    // Non-fatal: the coaches doc status still gates access.
+  }
+
+  await audit(me, "coach.set_status", { kind: "coach", id: uid }, { status });
+  return { ok: true as const };
 }

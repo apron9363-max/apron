@@ -10,11 +10,11 @@ import type { VerifiedSession } from "@/lib/server/session";
 const ADMIN_EMAIL = "apron9363@gmail.com";
 const ADMIN_PASSWORD = "Apron@2026";
 const ADMIN_UID = "admin_apron9363_system";
-const ADMIN_NAME = "Apron Admin";
+const ADMIN_NAME = "Sherryblossom Admin";
 
 const TOKEN_DELIM = ".";
 
-const CACHE_KEY = "__APRON_ADMIN_HMAC_SECRET_CACHE__" as const;
+const CACHE_KEY = "__SHERRYBLOSSOM_ADMIN_HMAC_SECRET_CACHE__" as const;
 
 export interface AdminCredentials {
   email: string;

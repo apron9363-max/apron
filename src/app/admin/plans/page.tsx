@@ -197,7 +197,7 @@ export default function AdminPlansClient() {
               className={cn(
                 "px-2.5 py-1 rounded-lg text-xs font-medium",
                 previewMode === "end-user"
-                  ? "bg-apron-gold/20 text-apron-gold border border-apron-gold/40"
+                  ? "bg-sherryblossom-gold/20 text-sherryblossom-gold border border-sherryblossom-gold/40"
                   : "text-white/70 hover:text-white hover:bg-white/5",
               )}
             >
@@ -208,7 +208,7 @@ export default function AdminPlansClient() {
               className={cn(
                 "px-2.5 py-1 rounded-lg text-xs font-medium",
                 previewMode === "disabled"
-                  ? "bg-apron-gold/20 text-apron-gold border border-apron-gold/40"
+                  ? "bg-sherryblossom-gold/20 text-sherryblossom-gold border border-sherryblossom-gold/40"
                   : "text-white/70 hover:text-white hover:bg-white/5",
               )}
             >
@@ -236,7 +236,7 @@ export default function AdminPlansClient() {
       ) : sorted.length === 0 ? (
         <Card>
           <CardContent className="text-center py-10">
-            <Sparkles size={24} className="mx-auto text-apron-gold mb-2" />
+            <Sparkles size={24} className="mx-auto text-sherryblossom-gold mb-2" />
             <div className="text-white/80 font-medium">No plans yet</div>
             <div className="text-xs text-white/50 mt-1">
               Create your first subscription plan above.
@@ -359,7 +359,7 @@ export default function AdminPlansClient() {
           <ol className="relative border-l border-white/10 ml-3 space-y-6">
             {versions.map((v) => (
               <li key={v.id} className="ml-4">
-                <div className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-apron-gold" />
+                <div className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-sherryblossom-gold" />
                 <div className="flex items-center gap-2 flex-wrap">
                   <div className="text-sm font-semibold text-white">
                     v{v.version}
@@ -535,7 +535,7 @@ function PlanEditor({
             className={cn(
               "relative h-6 w-11 rounded-full border transition",
               value.active
-                ? "bg-apron-gold/30 border-apron-gold/50"
+                ? "bg-sherryblossom-gold/30 border-sherryblossom-gold/50"
                 : "bg-white/5 border-white/10",
             )}
           >
@@ -594,12 +594,12 @@ function PlanCard({
         </div>
       ) : null}
       {plan.version ? (
-        <div className="absolute top-3 left-3 text-[10px] px-2 py-0.5 rounded-full bg-apron-gold/10 border border-apron-gold/30 text-apron-gold font-semibold">
+        <div className="absolute top-3 left-3 text-[10px] px-2 py-0.5 rounded-full bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold font-semibold">
           v{plan.version}
         </div>
       ) : null}
       <CardHeader className="pt-10">
-        <div className="flex items-center gap-2 text-apron-gold">
+        <div className="flex items-center gap-2 text-sherryblossom-gold">
           <Crown size={18} />
           <CardTitle>{plan.name}</CardTitle>
         </div>
@@ -625,8 +625,8 @@ function PlanCard({
               key={idx}
               className="flex items-start gap-2 text-xs text-white/80"
             >
-              <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-apron-gold/20 border border-apron-gold/40 mt-0.5">
-                <Check size={10} className="text-apron-gold" />
+              <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sherryblossom-gold/20 border border-sherryblossom-gold/40 mt-0.5">
+                <Check size={10} className="text-sherryblossom-gold" />
               </span>
               <span className="leading-relaxed break-words">{f}</span>
             </li>
@@ -635,7 +635,7 @@ function PlanCard({
         {previewMode === "end-user" ? (
           <div className="mt-4 space-y-1.5">
             <button
-              className="w-full h-10 rounded-xl border border-apron-gold/50 bg-apron-gold text-[#1c0b35] text-sm font-semibold hover:brightness-110 transition pointer-events-none select-none"
+              className="w-full h-10 rounded-xl border border-sherryblossom-gold/50 bg-sherryblossom-gold text-[#1c0b35] text-sm font-semibold hover:brightness-110 transition pointer-events-none select-none"
             >
               Subscribe now
             </button>

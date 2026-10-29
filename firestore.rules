@@ -56,6 +56,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Coaches live in their own collection and are created/managed exclusively
+    // by administrators. Coaches may read their own record; no client writes.
+    match /coaches/{coachId} {
+      allow read: if isSignedIn() && (coachId == uid() || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

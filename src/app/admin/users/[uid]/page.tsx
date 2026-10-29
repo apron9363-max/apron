@@ -202,16 +202,16 @@ export default function AdminUserDetailClient() {
                   className={cn(
                     "inline-flex rounded-full border px-2 py-0.5 text-[10px] uppercase",
                     user.role === "admin"
-                      ? "border-apron-gold/30 bg-apron-gold/15 text-apron-gold"
+                      ? "border-sherryblossom-gold/30 bg-sherryblossom-gold/15 text-sherryblossom-gold"
                       : user.role === "vip"
-                      ? "border-apron-pink/30 bg-apron-pink/15 text-apron-pink"
+                      ? "border-sherryblossom-pink/30 bg-sherryblossom-pink/15 text-sherryblossom-pink"
                       : "border-white/10 bg-white/5 text-white/70",
                   )}
                 >
                   {user.role}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] text-white/70">
-                  <Crown size={10} className="text-apron-gold" /> Plan: {user.plan}
+                  <Crown size={10} className="text-sherryblossom-gold" /> Plan: {user.plan}
                 </span>
               </div>
             </div>
@@ -285,7 +285,7 @@ export default function AdminUserDetailClient() {
             className={cn(
               "px-3 py-1.5 rounded-lg text-xs font-medium capitalize",
               tab === t
-                ? "bg-apron-gold/20 text-apron-gold border border-apron-gold/40"
+                ? "bg-sherryblossom-gold/20 text-sherryblossom-gold border border-sherryblossom-gold/40"
                 : "text-white/70 hover:text-white hover:bg-white/5",
             )}
           >
@@ -319,7 +319,7 @@ export default function AdminUserDetailClient() {
               </div>
               <button
                 onClick={() => setTab("withdrawals")}
-                className="text-xs text-apron-gold hover:underline"
+                className="text-xs text-sherryblossom-gold hover:underline"
               >
                 Show all
               </button>
@@ -393,7 +393,7 @@ export default function AdminUserDetailClient() {
                           {w.transactionId ? (
                             <button
                               onClick={() => navigator.clipboard?.writeText(w.transactionId!)}
-                              className="inline-flex items-center gap-0.5 hover:text-apron-gold"
+                              className="inline-flex items-center gap-0.5 hover:text-sherryblossom-gold"
                               title="Copy"
                             >
                               {w.transactionId.slice(0, 12)}…
@@ -435,7 +435,7 @@ export default function AdminUserDetailClient() {
                       <tr key={e.id} className="border-t border-white/5">
                         <td className="py-2 pr-2">{formatDateTime(e.createdAt ?? e.timestamp)}</td>
                         <td className="py-2 pr-2">{e.taskId ?? e.note ?? e.title ?? "—"}</td>
-                        <td className="py-2 pr-2 font-medium text-apron-gold">
+                        <td className="py-2 pr-2 font-medium text-sherryblossom-gold">
                           +{formatAPN(e.amount ?? e.reward ?? 0)}
                         </td>
                         <td className="py-2 pr-2">{e.type ?? "earning"}</td>
@@ -451,7 +451,7 @@ export default function AdminUserDetailClient() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <History size={16} className="text-apron-gold" />
+              <History size={16} className="text-sherryblossom-gold" />
               Balance edit logs
             </CardTitle>
           </CardHeader>

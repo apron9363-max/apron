@@ -9,7 +9,7 @@ import FinalCta from "@/components/landing/FinalCta";
 import Footer from "@/components/landing/Footer";
 
 /**
- * Apron marketing landing page.
+ * Sherryblossom marketing landing page.
  * Single route at "/". Composes landing sections.
  * Server component — only Header (scroll) and Footer (reveal) need client interactivity.
  */
@@ -18,7 +18,7 @@ export default function LandingPage() {
     <>
       <Starfield />
       <Header />
-      <main className="relative z-10 min-h-screen w-full overflow-x-hidden bg-apron-gradient">
+      <main className="relative z-10 min-h-screen w-full overflow-x-hidden bg-sherryblossom-gradient">
         <Hero />
         <ProductShowcase />
         <StatsStrip />

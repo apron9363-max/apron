@@ -208,7 +208,7 @@ export default function HistoryListClient({
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <Wallet size={22} className="text-apron-gold" /> Earning History
+          <Wallet size={22} className="text-sherryblossom-gold" /> Earning History
         </h1>
         <p className="mt-1 text-sm text-white/60">
           All your earnings and withdrawals
@@ -217,8 +217,8 @@ export default function HistoryListClient({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Total rows" value={stats.total} icon={<Coins size={18} />} />
-        <StatCard label="Earnings" value={stats.earningsCount} iconColor="text-apron-gold" icon={<Gift size={18} />} />
-        <StatCard label="Withdrawals" value={stats.withdrawalsCount} iconColor="text-apron-pink" icon={<Banknote size={18} />} />
+        <StatCard label="Earnings" value={stats.earningsCount} iconColor="text-sherryblossom-gold" icon={<Gift size={18} />} />
+        <StatCard label="Withdrawals" value={stats.withdrawalsCount} iconColor="text-sherryblossom-pink" icon={<Banknote size={18} />} />
         <StatCard
           label="Net (APN - NGN)"
           value={`${formatAPN(stats.earnedSum)} / ₦${stats.wdSum.toLocaleString()}`}
@@ -277,7 +277,7 @@ export default function HistoryListClient({
         <Card>
           <CardContent className="py-8 text-center text-sm text-white/70">
             {refreshing ? (
-              <><Loader2 className="mx-auto mb-2 animate-spin text-apron-gold" size={20} /> Loading…</>
+              <><Loader2 className="mx-auto mb-2 animate-spin text-sherryblossom-gold" size={20} /> Loading…</>
             ) : (
               <>
                 <AlertCircle className="mx-auto mb-2 text-white/50" size={20} />
@@ -318,7 +318,7 @@ function RowCard({ row }: { row: HistoryPageRow }) {
     return (
       <Card role="listitem" aria-label={`Earning ${row.id}`}>
         <CardContent className="!py-3 flex items-center gap-3 transition hover:bg-white/5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-gold shrink-0">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold shrink-0">
             <EarningIcon source={row.source} />
           </span>
           <div className="min-w-0 flex-1">
@@ -337,7 +337,7 @@ function RowCard({ row }: { row: HistoryPageRow }) {
               ) : null}
             </div>
           </div>
-          <div className="text-sm font-semibold text-apron-gold shrink-0">
+          <div className="text-sm font-semibold text-sherryblossom-gold shrink-0">
             +{formatAPN(Number(row.amount ?? 0))}
           </div>
         </CardContent>
@@ -347,7 +347,7 @@ function RowCard({ row }: { row: HistoryPageRow }) {
   return (
     <Card role="listitem" aria-label={`Withdrawal ${row.id}`}>
       <CardContent className="!py-3 flex items-center gap-3 transition hover:bg-white/5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-pink shrink-0">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-pink shrink-0">
           <WithdrawalIcon />
         </span>
         <div className="min-w-0 flex-1">

@@ -16,7 +16,7 @@ export default async function SettingsPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <Settings size={22} className="text-apron-gold" /> Account Settings
+          <Settings size={22} className="text-sherryblossom-gold" /> Account Settings
         </h1>
         <p className="mt-1 text-sm text-white/60">
           Manage your profile and preferences.
@@ -25,7 +25,7 @@ export default async function SettingsPage() {
 
       <Card>
         <CardHeader className="flex-row items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold font-bold text-xl">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold font-bold text-xl">
             {user.name.slice(0, 1).toUpperCase()}
           </div>
           <div>
@@ -54,14 +54,14 @@ export default async function SettingsPage() {
             href={href}
             className="glass !p-4 flex items-center gap-3"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-gold">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold">
               <Icon size={18} />
             </span>
             <div className="flex-1">
               <div className="text-sm font-semibold text-white">{title}</div>
               <div className="text-xs text-white/60">{desc}</div>
             </div>
-            <span className="text-apron-gold">›</span>
+            <span className="text-sherryblossom-gold">›</span>
           </Link>
         ))}
       </div>
@@ -94,7 +94,7 @@ function Row({
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5">
       <div className="flex items-center gap-2 text-white/60">
-        <Icon size={15} className="text-apron-gold" />
+        <Icon size={15} className="text-sherryblossom-gold" />
         <span className="text-xs uppercase tracking-wide">{label}</span>
       </div>
       <span className="text-sm text-white">{value}</span>

@@ -297,7 +297,7 @@ export default function AdminUsersClient() {
                       </td>
                       <td className="py-3 pr-2 text-xs text-white/80 capitalize">
                         <span className="inline-flex items-center gap-1">
-                          <Crown size={12} className="text-apron-gold" />
+                          <Crown size={12} className="text-sherryblossom-gold" />
                           {u.plan}
                         </span>
                       </td>
@@ -310,9 +310,9 @@ export default function AdminUsersClient() {
                           className={cn(
                             "inline-flex rounded-full px-2 py-0.5 text-[10px] uppercase border",
                             u.role === "admin"
-                              ? "bg-apron-gold/15 text-apron-gold border-apron-gold/30"
+                              ? "bg-sherryblossom-gold/15 text-sherryblossom-gold border-sherryblossom-gold/30"
                               : u.role === "vip"
-                              ? "bg-apron-pink/15 text-apron-pink border-apron-pink/30"
+                              ? "bg-sherryblossom-pink/15 text-sherryblossom-pink border-sherryblossom-pink/30"
                               : "bg-white/5 text-white/70 border-white/10",
                           )}
                         >

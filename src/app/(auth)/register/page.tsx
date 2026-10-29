@@ -213,7 +213,7 @@ function RegisterContent() {
           {...register("referralCode")}
         />
 
-        <div className="rounded-xl border border-apron-gold/40 bg-apron-gold/10 p-3 text-sm text-apron-gold">
+        <div className="rounded-xl border border-sherryblossom-gold/40 bg-sherryblossom-gold/10 p-3 text-sm text-sherryblossom-gold">
           Don&apos;t have a referral code? A referral code is required to register.
           Please contact a coach to obtain one before creating your account.
         </div>
@@ -225,7 +225,7 @@ function RegisterContent() {
 
       <div className="text-center text-sm text-white/70">
         Already have an account?{" "}
-        <Link href="/login" className="text-apron-gold hover:underline">
+        <Link href="/login" className="text-sherryblossom-gold hover:underline">
           Sign in
         </Link>
       </div>

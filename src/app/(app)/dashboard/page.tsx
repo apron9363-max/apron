@@ -31,7 +31,7 @@ export default async function DashboardPage() {
     return (
       <div className="p-10 text-center text-white/70">
         Loading user… if stuck, please{" "}
-        <Link href="/login" className="text-apron-gold underline">
+        <Link href="/login" className="text-sherryblossom-gold underline">
           sign in
         </Link>
         .

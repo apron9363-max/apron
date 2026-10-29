@@ -39,7 +39,7 @@ export function RecentActivitySection({
         </h2>
         <Link
           href="/history"
-          className="text-xs text-apron-gold hover:underline flex items-center gap-1"
+          className="text-xs text-sherryblossom-gold hover:underline flex items-center gap-1"
         >
           All <HistoryIcon size={12} />
         </Link>
@@ -60,13 +60,13 @@ export function RecentActivitySection({
             const amount = isEarning
               ? `+${formatAPN((item as EarningItem).amount)}`
               : `-${formatNaira((item as WithdrawalItem).netAmount)}`;
-            const color = isEarning ? "text-apron-gold" : "text-white/80";
+            const color = isEarning ? "text-sherryblossom-gold" : "text-white/80";
             return (
               <div
                 key={item.id + title}
                 className="glass !p-3 flex items-center gap-3"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-gold">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold">
                   {isEarning ? (
                     <Coins size={16} />
                   ) : (

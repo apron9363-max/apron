@@ -1,5 +1,6 @@
 export type Role = "user" | "admin" | "vip";
 export type UserStatus = "active" | "banned" | "pending";
+export type CoachStatus = "active" | "suspended";
 export type TaskType = "quiz" | "video" | "survey";
 export type WithdrawalStatus = "pending" | "paid" | "rejected";
 export type EarningSource = "task" | "referral" | "claim" | "quiz";
@@ -90,6 +91,30 @@ export interface UserDoc {
   referralsCount?: number;
 }
 
+export interface CoachDoc {
+  uid: string;
+  name: string;
+  email: string;
+  phone: string;
+  referralCode: string;
+  status: CoachStatus;
+  /** Admin uid that registered this coach. */
+  createdBy: string;
+  referralsCount: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface CoachDashboardData {
+  name: string;
+  email: string;
+  phone: string;
+  referralCode: string;
+  referralsCount: number;
+  status: string;
+  createdAt: number;
+}
+
 export interface TaskDoc {
   id: string;
   title: string;
@@ -177,14 +202,16 @@ export type AdminAuditAction =
   | "admin_task.create"
   | "admin_task.update"
   | "admin_task.delete"
-  | "admin_task.assign";
+  | "admin_task.assign"
+  | "coach.create"
+  | "coach.set_status";
 
 export interface AdminAuditLog {
   id: string;
   actorUid: string;
   actorName: string;
   action: AdminAuditAction;
-  targetKind: "user" | "withdrawal" | "plan" | "settings" | "admin_task";
+  targetKind: "user" | "withdrawal" | "plan" | "settings" | "admin_task" | "coach";
   targetId: string;
   timestamp: number;
   payload?: Record<string, unknown>;

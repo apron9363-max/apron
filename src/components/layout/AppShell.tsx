@@ -56,7 +56,7 @@ export function AppShell({
 
   return (
     <ToastProvider>
-      <div className="min-h-screen w-full bg-apron-gradient">
+      <div className="min-h-screen w-full bg-sherryblossom-gradient">
         {variant === "app" ? (
           appContent
         ) : (

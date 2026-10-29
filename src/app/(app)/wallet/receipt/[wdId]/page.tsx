@@ -91,7 +91,7 @@ export default function WalletReceiptPage() {
     const w = window.open("", "_blank", "width=800,height=900");
     if (!w) return;
     const content = receiptRef.current.innerHTML;
-    w.document.write(`<!doctype html><html><head><title>Apron — Withdrawal Receipt</title>
+    w.document.write(`<!doctype html><html><head><title>Sherryblossom — Withdrawal Receipt</title>
       <style>
         body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color:#111; margin: 32px; }
         .hdr { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
@@ -105,8 +105,8 @@ export default function WalletReceiptPage() {
         .bad { background: #FEE2E2; color: #991B1B; }
         .tx { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#F5F5F5; padding: 6px 8px; border-radius: 6px; display:inline-block; }
       </style></head><body>
-        <div class="hdr">Apron — Withdrawal Receipt</div>
-        <div class="sub">Thank you for using Apron. Keep this receipt for your records.</div>
+        <div class="hdr">Sherryblossom — Withdrawal Receipt</div>
+        <div class="sub">Thank you for using Sherryblossom. Keep this receipt for your records.</div>
         ${content}
       </body></html>`);
     w.document.close();
@@ -118,7 +118,7 @@ export default function WalletReceiptPage() {
     if (!receiptRef.current || !withdrawal) return;
     const title = `withdrawal-receipt-${withdrawal.transactionId ?? wdId}.txt`;
     const lines: string[] = [];
-    lines.push("Apron — Withdrawal Receipt");
+    lines.push("Sherryblossom — Withdrawal Receipt");
     lines.push("============================");
     lines.push(`Transaction ID : ${withdrawal.transactionId ?? "N/A"}`);
     lines.push(`Receipt ID     : ${withdrawal.id}`);
@@ -177,7 +177,7 @@ export default function WalletReceiptPage() {
       ? { cls: "bg-green-500/15 text-green-300 border border-green-400/30", icon: <CheckCircle2 size={12} />, text: "Paid" }
       : withdrawal.status === "rejected"
       ? { cls: "bg-red-500/15 text-red-300 border border-red-400/30", icon: <XCircle size={12} />, text: "Rejected" }
-      : { cls: "bg-apron-gold/15 text-apron-gold border border-apron-gold/30", icon: <Clock size={12} />, text: "Pending" };
+      : { cls: "bg-sherryblossom-gold/15 text-sherryblossom-gold border border-sherryblossom-gold/30", icon: <Clock size={12} />, text: "Pending" };
 
   return (
     <div className="flex flex-col gap-5">
@@ -187,7 +187,7 @@ export default function WalletReceiptPage() {
         </Link>
         <div>
           <h1 className="text-xl font-bold text-white flex items-center gap-2">
-            <Banknote size={20} className="text-apron-gold" /> Withdrawal receipt
+            <Banknote size={20} className="text-sherryblossom-gold" /> Withdrawal receipt
           </h1>
           <p className="text-xs text-white/60 mt-0.5">
             {formatDateTime(withdrawal.createdAt)}
@@ -195,7 +195,7 @@ export default function WalletReceiptPage() {
         </div>
       </div>
 
-      <Card className="!border-apron-gold/40 !bg-gradient-to-br from-apron-gold/10 to-apron-pink/5 overflow-hidden">
+      <Card className="!border-sherryblossom-gold/40 !bg-gradient-to-br from-sherryblossom-gold/10 to-sherryblossom-pink/5 overflow-hidden">
         <CardHeader className="border-b border-white/10 !pb-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="space-y-1">
@@ -231,12 +231,12 @@ export default function WalletReceiptPage() {
                     Transaction ID
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
-                    <span className="inline-flex items-center rounded-lg border border-apron-gold/40 bg-apron-gold/5 px-2 py-1 font-mono text-xs text-apron-gold">
+                    <span className="inline-flex items-center rounded-lg border border-sherryblossom-gold/40 bg-sherryblossom-gold/5 px-2 py-1 font-mono text-xs text-sherryblossom-gold">
                       {withdrawal.transactionId ?? `WDL-${withdrawal.id}`}
                     </span>
                     <button
                       onClick={() => copy(withdrawal.transactionId ?? `WDL-${withdrawal.id}`, "tx")}
-                      className="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-apron-gold"
+                      className="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-sherryblossom-gold"
                     >
                       {copiedTx ? (
                         <><CheckCircle2 size={12} /> Copied</>
@@ -256,7 +256,7 @@ export default function WalletReceiptPage() {
                     <span className="font-mono text-xs text-white/80">{withdrawal.id}</span>
                     <button
                       onClick={() => copy(withdrawal.id, "id")}
-                      className="inline-flex items-center gap-1 text-[11px] text-white/50 hover:text-apron-gold"
+                      className="inline-flex items-center gap-1 text-[11px] text-white/50 hover:text-sherryblossom-gold"
                     >
                       {copiedId ? (
                         <><CheckCircle2 size={11} /></>
@@ -283,14 +283,14 @@ export default function WalletReceiptPage() {
 
               <div className="col-span-2 h-px bg-white/10" />
               <div className="text-white/80 font-semibold text-sm">Net deposit</div>
-              <div className="text-right text-apron-gold font-extrabold text-sm">
+              <div className="text-right text-sherryblossom-gold font-extrabold text-sm">
                 {formatNaira(withdrawal.netAmount)}
               </div>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-white/5 p-3 space-y-2 text-xs">
               <div className="text-[11px] uppercase tracking-wider text-white/60 flex items-center gap-1">
-                <ShieldCheck size={12} className="text-apron-gold" /> Destination account
+                <ShieldCheck size={12} className="text-sherryblossom-gold" /> Destination account
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-white/60 flex items-center gap-1">

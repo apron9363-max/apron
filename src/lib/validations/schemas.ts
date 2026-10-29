@@ -427,3 +427,31 @@ export const adminUpdateSettingsSchema = z.object({
   note: z.string().max(500).optional().or(z.literal("")),
 });
 export type AdminUpdateSettingsInput = z.infer<typeof adminUpdateSettingsSchema>;
+
+export const COACH_STATUSES = ["active", "suspended"] as const;
+export const coachStatusSchema = z.enum(COACH_STATUSES);
+
+export const adminCreateCoachSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(80),
+  email: z.string().email("Enter a valid email"),
+  phone: z
+    .string()
+    .min(8, "Enter a valid phone")
+    .max(20, "Phone too long")
+    .regex(/^[+\d][\d\s-]{7,}$/, "Invalid phone format"),
+  password: passwordMinRules,
+});
+export type AdminCreateCoachInput = z.infer<typeof adminCreateCoachSchema>;
+
+export const adminListCoachesSchema = z.object({
+  search: z.string().max(120).optional().or(z.literal("")),
+  status: z.enum(["all", "active", "suspended"]).default("all"),
+  limit: z.number().int().positive().max(200).default(100),
+});
+export type AdminListCoachesInput = z.infer<typeof adminListCoachesSchema>;
+
+export const adminSetCoachStatusSchema = z.object({
+  uid: z.string().min(1),
+  status: coachStatusSchema,
+});
+export type AdminSetCoachStatusInput = z.infer<typeof adminSetCoachStatusSchema>;

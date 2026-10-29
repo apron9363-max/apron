@@ -16,14 +16,14 @@ export default async function ReferralsPage() {
   const refEarnings = earnings.filter((e) => e.source === "referral");
   const totalRefBonus = refEarnings.reduce((s, e) => s + e.amount, 0);
   const referralLink = `${SITE_URL}/register?ref=${user.referralCode}`;
-  const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Apron & earn APN coins! Use my referral link: ${referralLink}`)}`;
-  const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Apron & earn APN coins with my referral link: ${referralLink}`)}`;
+  const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn APN coins! Use my referral link: ${referralLink}`)}`;
+  const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn APN coins with my referral link: ${referralLink}`)}`;
 
   return (
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <UserPlus size={22} className="text-apron-gold" /> Referrals
+          <UserPlus size={22} className="text-sherryblossom-gold" /> Referrals
         </h1>
         <p className="mt-1 text-sm text-white/60">
           Share your link. Earn APN when friends join & verify their email.
@@ -35,13 +35,13 @@ export default async function ReferralsPage() {
           label="Referrals earned"
           value={formatAPN(totalRefBonus)}
           icon={<Gift size={18} />}
-          iconColor="text-apron-gold"
+          iconColor="text-sherryblossom-gold"
         />
         <StatCard
           label="My code"
           value={user.referralCode}
           icon={<Coins size={18} />}
-          valueClassName="font-mono text-apron-gold text-base"
+          valueClassName="font-mono text-sherryblossom-gold text-base"
         />
       </div>
 
@@ -91,7 +91,7 @@ export default async function ReferralsPage() {
                   key={e.id}
                   className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold">
                     <Gift size={16} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -102,7 +102,7 @@ export default async function ReferralsPage() {
                       {formatDateTime(e.createdAt)}
                     </div>
                   </div>
-                  <div className="text-sm font-semibold text-apron-gold">
+                  <div className="text-sm font-semibold text-sherryblossom-gold">
                     +{formatAPN(e.amount)}
                   </div>
                 </li>

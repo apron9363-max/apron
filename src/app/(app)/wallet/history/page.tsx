@@ -31,12 +31,12 @@ export default function WithdrawalHistoryClient() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
-        <button onClick={() => router.back()} className="text-apron-gold">
+        <button onClick={() => router.back()} className="text-sherryblossom-gold">
           <ArrowLeft size={18} />
         </button>
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-            <Clock size={22} className="text-apron-gold" /> Withdrawal History
+            <Clock size={22} className="text-sherryblossom-gold" /> Withdrawal History
           </h1>
           <p className="text-sm text-white/60 mt-1">{withdrawals.length} total</p>
         </div>
@@ -52,7 +52,7 @@ export default function WithdrawalHistoryClient() {
                 className={cn(
                   "rounded-xl px-2 py-2 capitalize transition",
                   filter === f
-                    ? "bg-apron-gold/15 text-apron-gold border border-apron-gold/30"
+                    ? "bg-sherryblossom-gold/15 text-sherryblossom-gold border border-sherryblossom-gold/30"
                     : "text-white/70 hover:text-white/90 border border-transparent",
                 )}
               >
@@ -74,7 +74,7 @@ export default function WithdrawalHistoryClient() {
           <CardContent className="text-sm text-white/70 text-center py-8">
             No {filter === "all" ? "" : filter} withdrawals yet.
             <div className="mt-3">
-              <Link href="/wallet/withdraw" className="text-apron-gold underline text-xs">
+              <Link href="/wallet/withdraw" className="text-sherryblossom-gold underline text-xs">
                 Request a withdrawal
               </Link>
             </div>
@@ -88,7 +88,7 @@ export default function WithdrawalHistoryClient() {
               href={`/wallet/receipt/${w.id}`}
               className="glass !p-4 flex items-center gap-3"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-gold">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold">
                 <Banknote size={16} />
               </span>
               <div className="min-w-0 flex-1">
@@ -99,7 +99,7 @@ export default function WithdrawalHistoryClient() {
                       w.status === "paid" &&
                         "bg-green-500/15 text-green-300 border border-green-400/30",
                       w.status === "pending" &&
-                        "bg-apron-gold/15 text-apron-gold border border-apron-gold/30",
+                        "bg-sherryblossom-gold/15 text-sherryblossom-gold border border-sherryblossom-gold/30",
                       w.status === "rejected" &&
                         "bg-red-500/15 text-red-300 border border-red-400/30",
                     )}

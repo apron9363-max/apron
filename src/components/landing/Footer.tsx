@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ApronIcon } from "@/components/icons/ApronIcon";
+import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
 import { useReveal } from "@/hooks/useReveal";
 import { Twitter, Instagram, Facebook, Youtube } from "lucide-react";
 
@@ -61,10 +61,10 @@ export default function Footer() {
             <Link
               href="/"
               className="inline-flex items-center gap-2 text-white"
-              aria-label="Apron home"
+              aria-label="Sherryblossom home"
             >
-              <ApronIcon size={28} />
-              <span className="text-base font-bold">Apron</span>
+              <SherryblossomIcon size={28} />
+              <span className="text-base font-bold">Sherryblossom</span>
             </Link>
             <p className="mt-3 max-w-xs text-sm text-white/50">
               Earn every day. Complete tasks, take quizzes, and invite friends
@@ -91,7 +91,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60 transition hover:border-apron-gold/50 hover:bg-apron-gold/10 hover:text-apron-gold"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60 transition hover:border-sherryblossom-gold/50 hover:bg-sherryblossom-gold/10 hover:text-sherryblossom-gold"
             >
               <Icon size={16} aria-hidden />
             </a>
@@ -101,7 +101,7 @@ export default function Footer() {
         {/* Copyright bar */}
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 sm:flex-row">
           <p className="text-sm text-white/50">
-            © {new Date().getFullYear()} Apron. All rights reserved.
+            © {new Date().getFullYear()} Sherryblossom. All rights reserved.
           </p>
           <p className="text-xs text-white/40">
             earn • learn • grow
@@ -121,7 +121,7 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
           <li key={link.label}>
             <Link
               href={link.href}
-              className="text-sm text-white/60 transition hover:text-apron-gold"
+              className="text-sm text-white/60 transition hover:text-sherryblossom-gold"
             >
               {link.label}
             </Link>

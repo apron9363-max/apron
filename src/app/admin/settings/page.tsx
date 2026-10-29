@@ -130,7 +130,7 @@ export default function AdminSettingsClient() {
       <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <SettingsIcon size={20} className="text-apron-gold" />
+            <SettingsIcon size={20} className="text-sherryblossom-gold" />
             Platform settings
           </h1>
           <p className="mt-1 text-sm text-white/60">
@@ -189,7 +189,7 @@ export default function AdminSettingsClient() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex-row items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-apron-gold/10 border border-apron-gold/30 text-apron-gold">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <Sparkles size={16} />
             </span>
             <div>
@@ -211,7 +211,7 @@ export default function AdminSettingsClient() {
 
         <Card>
           <CardHeader className="flex-row items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-pink">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-pink">
               <Banknote size={16} />
             </span>
             <div>
@@ -273,7 +273,7 @@ export default function AdminSettingsClient() {
 
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-apron-gold/10 border border-apron-gold/30 text-apron-gold">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <Shield size={16} />
             </span>
             <div>
@@ -287,7 +287,7 @@ export default function AdminSettingsClient() {
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] uppercase",
                   dirty
-                    ? "border-apron-gold/40 bg-apron-gold/10 text-apron-gold"
+                    ? "border-sherryblossom-gold/40 bg-sherryblossom-gold/10 text-sherryblossom-gold"
                     : "border-white/10 bg-white/5 text-white/50",
                 )}
               >
@@ -307,7 +307,7 @@ export default function AdminSettingsClient() {
                 icon={Crown}
                 label="Estimated total fee"
                 value={`${((Number(form.withdrawalFeePct ?? 0) + Number(form.withdrawalProcessingFeePct ?? 0)) * 100).toFixed(2)}%`}
-                accent="text-apron-gold"
+                accent="text-sherryblossom-gold"
               />
               <InfoTile
                 icon={Banknote}
@@ -319,7 +319,7 @@ export default function AdminSettingsClient() {
                 icon={Shield}
                 label="Duplicate prevention"
                 value={`${Math.round(Number(form.duplicateWithdrawalWindowMs ?? 0) / 1000)} seconds`}
-                accent="text-apron-pink"
+                accent="text-sherryblossom-pink"
               />
             </div>
           </CardContent>

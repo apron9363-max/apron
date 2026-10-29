@@ -21,8 +21,8 @@ const buttonVariants = cvaFactory(
   {
     variant: {
       primary:
-        "bg-apron-gold text-apron-bg-dark shadow-gold hover:bg-apron-goldDark",
-      secondary: "bg-apron-pink text-white hover:bg-apron-pinkDark",
+        "bg-sherryblossom-gold text-sherryblossom-bg-dark shadow-gold hover:bg-sherryblossom-goldDark",
+      secondary: "bg-sherryblossom-pink text-white hover:bg-sherryblossom-pinkDark",
       outline:
         "border border-white/30 text-white bg-white/5 hover:bg-white/10",
       ghost: "text-white/90 hover:bg-white/10",

@@ -39,7 +39,7 @@ export default function QuizCenterClient({ initialQuizzes }: { initialQuizzes: Q
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <HelpCircle size={22} className="text-apron-gold" /> Daily Quiz Center
+          <HelpCircle size={22} className="text-sherryblossom-gold" /> Daily Quiz Center
         </h1>
         <p className="mt-1 text-sm text-white/60">
           Complete quizzes to earn APN rewards. Each quiz can be attempted once per 24 hours.
@@ -48,9 +48,9 @@ export default function QuizCenterClient({ initialQuizzes }: { initialQuizzes: Q
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Quizzes" value={initialQuizzes.length} icon={<HelpCircle size={18} />} />
-        <StatCard label="Available" value={available} icon={<Play size={18} />} iconColor="text-apron-gold" />
+        <StatCard label="Available" value={available} icon={<Play size={18} />} iconColor="text-sherryblossom-gold" />
         <StatCard label="Completed (24h)" value={completed} icon={<CheckCircle2 size={18} />} iconColor="text-emerald-300" />
-        <StatCard label="Reward pool" value={formatAPN(totalReward)} icon={<Trophy size={18} />} iconColor="text-apron-pink" />
+        <StatCard label="Reward pool" value={formatAPN(totalReward)} icon={<Trophy size={18} />} iconColor="text-sherryblossom-pink" />
       </div>
 
       {initialQuizzes.length === 0 ? (
@@ -103,7 +103,7 @@ function QuizListRow({ quiz, onStart }: { quiz: QuizSummary; onStart: () => void
                 <Clock size={11} /> On cooldown
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full border border-apron-gold/30 bg-apron-gold/10 px-2 py-0.5 text-[11px] font-medium text-apron-gold">
+              <span className="inline-flex items-center gap-1 rounded-full border border-sherryblossom-gold/30 bg-sherryblossom-gold/10 px-2 py-0.5 text-[11px] font-medium text-sherryblossom-gold">
                 <Play size={11} /> Ready
               </span>
             )}

@@ -29,8 +29,8 @@ function useMediaQuery(query: string): boolean {
 function twClassToHex(className: string, fallback = "#FFC400"): string {
   if (className.startsWith("#")) return className;
   const map: Record<string, string> = {
-    "text-apron-gold": "#FFC400",
-    "text-apron-pink": "#FF6B9D",
+    "text-sherryblossom-gold": "#FFC400",
+    "text-sherryblossom-pink": "#FF6B9D",
     "text-green-300": "#86EFAC",
     "text-white/70": "#B3B3B3",
     "text-white/60": "#999999",
@@ -67,14 +67,14 @@ export function StatCard({
   label,
   value,
   icon,
-  iconColor = "text-apron-gold",
+  iconColor = "text-sherryblossom-gold",
   sublabel,
   valueClassName,
   className,
   trend,
   tooltip,
   sparklineData,
-  sparklineColor = "text-apron-gold",
+  sparklineColor = "text-sherryblossom-gold",
 }: StatCardProps) {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
@@ -89,7 +89,7 @@ export function StatCard({
       : Minus;
 
   const trendPillClasses = trend?.direction === "up"
-    ? "border-apron-gold/30 text-apron-gold bg-apron-gold/10"
+    ? "border-sherryblossom-gold/30 text-sherryblossom-gold bg-sherryblossom-gold/10"
     : trend?.direction === "down"
       ? "border-red-400/30 text-red-300 bg-red-400/10"
       : "border-white/20 text-white/60 bg-white/5";

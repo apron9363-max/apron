@@ -80,7 +80,7 @@ function StateBadge({ state }: { state: EnrichedTask["userStatus"]["state"] }) {
     case "available":
     default:
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-apron-gold/30 bg-apron-gold/10 px-2 py-0.5 text-[11px] font-medium text-apron-gold">
+        <span className="inline-flex items-center gap-1 rounded-full border border-sherryblossom-gold/30 bg-sherryblossom-gold/10 px-2 py-0.5 text-[11px] font-medium text-sherryblossom-gold">
           <Play size={11} /> Available
         </span>
       );
@@ -164,7 +164,7 @@ export default function TasksListClient({ initialTasks }: { initialTasks: Enrich
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <ClipboardList size={22} className="text-apron-gold" /> Tasks
+          <ClipboardList size={22} className="text-sherryblossom-gold" /> Tasks
         </h1>
         <p className="mt-1 text-sm text-white/60">
           Complete tasks to earn APN coins instantly.
@@ -173,13 +173,13 @@ export default function TasksListClient({ initialTasks }: { initialTasks: Enrich
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Total" value={stats.total} icon={<ClipboardList size={18} />} />
-        <StatCard label="Available" value={stats.available} icon={<Play size={18} />} iconColor="text-apron-gold" />
+        <StatCard label="Available" value={stats.available} icon={<Play size={18} />} iconColor="text-sherryblossom-gold" />
         <StatCard label="Completed" value={stats.completed} icon={<CheckCircle2 size={18} />} iconColor="text-emerald-300" />
         <StatCard
           label="Reward pool"
           value={formatAPN(stats.rewardPool)}
           icon={<Coins size={18} />}
-          iconColor="text-apron-pink"
+          iconColor="text-sherryblossom-pink"
         />
       </div>
 
@@ -449,7 +449,7 @@ function TaskFlowDialog({
               href={task.externalUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 p-2 text-sm text-apron-gold hover:bg-white/10"
+              className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 p-2 text-sm text-sherryblossom-gold hover:bg-white/10"
             >
               <ExternalLink size={14} /> Open content link
             </a>
@@ -472,7 +472,7 @@ function TaskFlowDialog({
             <div
               className={cn(
                 "h-full transition-all duration-500",
-                durationSec >= minDuration ? "bg-emerald-400" : "bg-apron-gold"
+                durationSec >= minDuration ? "bg-emerald-400" : "bg-sherryblossom-gold"
               )}
               style={{ width: `${minDuration ? Math.min(100, (durationSec / minDuration) * 100) : 100}%` }}
             />

@@ -11,7 +11,7 @@ export default function ProductShowcase() {
   return (
     <Section
       className="relative z-10 mx-auto -mt-10 max-w-md px-6 pb-16 sm:-mt-16"
-      aria-label="Apron app preview"
+      aria-label="Sherryblossom app preview"
     >
       {/* Floating decorative ₦ coins */}
       <Coin className="left-0 top-8 h-10 w-10 animate-float-slow opacity-90 sm:h-14 sm:w-14" aria-hidden />
@@ -42,7 +42,7 @@ export default function ProductShowcase() {
         <div className="absolute left-1/2 top-3 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-black/80" />
 
         {/* Screen */}
-        <div className="overflow-hidden rounded-[2rem] bg-apron-gradient">
+        <div className="overflow-hidden rounded-[2rem] bg-sherryblossom-gradient">
           <DashboardPreview />
         </div>
       </div>
@@ -63,7 +63,7 @@ function Coin({
   return (
     <div
       aria-hidden={ariaHidden}
-      className={`pointer-events-none absolute flex items-center justify-center rounded-full bg-gradient-to-br from-yellow-200 via-apron-gold to-yellow-600 text-[10px] font-extrabold text-primary-950 shadow-[0_4px_12px_rgba(255,196,0,0.4)] ring-1 ring-yellow-300/50 ${className}`}
+      className={`pointer-events-none absolute flex items-center justify-center rounded-full bg-gradient-to-br from-yellow-200 via-sherryblossom-gold to-yellow-600 text-[10px] font-extrabold text-primary-950 shadow-[0_4px_12px_rgba(255,196,0,0.4)] ring-1 ring-yellow-300/50 ${className}`}
       style={style}
     >
       ₦
@@ -83,7 +83,7 @@ function DashboardPreview() {
         <p className="text-lg font-extrabold text-gradient-gold">
           ₦ 24,580.00
         </p>
-        <div className="mt-1 flex items-center gap-1 text-[10px] text-apron-gold">
+        <div className="mt-1 flex items-center gap-1 text-[10px] text-sherryblossom-gold">
           <span>▲ +₦320 today</span>
         </div>
       </div>
@@ -98,9 +98,9 @@ function DashboardPreview() {
       {/* Referral link bar */}
       <div className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2">
         <span className="truncate text-[10px] text-white/60">
-          apron.app/r/AP7K2M
+          sherryblossom.app/r/AP7K2M
         </span>
-        <span className="rounded-md bg-apron-gold px-2 py-0.5 text-[9px] font-bold text-primary-950">
+        <span className="rounded-md bg-sherryblossom-gold px-2 py-0.5 text-[9px] font-bold text-primary-950">
           COPY
         </span>
       </div>
@@ -138,12 +138,12 @@ function TaskRow({
       <div className="flex items-center gap-2">
         <span
           className={`h-3 w-3 rounded-full ${
-            done ? "bg-apron-gold" : "bg-white/20"
+            done ? "bg-sherryblossom-gold" : "bg-white/20"
           }`}
         />
         <span className="text-[11px] text-white/80">{title}</span>
       </div>
-      <span className="text-[10px] font-semibold text-apron-gold">{reward}</span>
+      <span className="text-[10px] font-semibold text-sherryblossom-gold">{reward}</span>
     </div>
   );
 }

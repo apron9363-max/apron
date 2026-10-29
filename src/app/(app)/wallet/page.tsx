@@ -202,14 +202,14 @@ export default function WalletPageClient() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <Wallet size={22} className="text-apron-gold" /> Wallet
+          <Wallet size={22} className="text-sherryblossom-gold" /> Wallet
         </h1>
         <p className="mt-1 text-sm text-white/60">
           Manage balances and withdrawals.
         </p>
       </div>
 
-      <Card className="!border-apron-gold/30 !bg-gradient-to-br from-apron-gold/10 to-apron-pink/10">
+      <Card className="!border-sherryblossom-gold/30 !bg-gradient-to-br from-sherryblossom-gold/10 to-sherryblossom-pink/10">
         <CardContent className="pt-4">
           <div className="flex items-center justify-between">
             <div>
@@ -237,7 +237,7 @@ export default function WalletPageClient() {
           label="Task Balance"
           value={formatAPN(user.taskBalance)}
           icon={<Coins size={18} />}
-          iconColor="text-apron-pink"
+          iconColor="text-sherryblossom-pink"
         />
         <StatCard
           label="Pending withdrawal"
@@ -273,7 +273,7 @@ export default function WalletPageClient() {
           <button
             onClick={() => setShowAdd((v) => !v)}
             disabled={accounts.length >= MAX_BANK_ACCOUNTS && !showAdd}
-            className="text-xs text-apron-gold hover:underline disabled:opacity-50 disabled:no-underline flex items-center gap-1"
+            className="text-xs text-sherryblossom-gold hover:underline disabled:opacity-50 disabled:no-underline flex items-center gap-1"
           >
             {showAdd ? (
               <> <EyeOff size={12} /> Cancel </>
@@ -295,7 +295,7 @@ export default function WalletPageClient() {
               className={cn(
                 "rounded-xl border p-3 transition",
                 acc.isDefault
-                  ? "border-apron-gold/40 bg-apron-gold/5"
+                  ? "border-sherryblossom-gold/40 bg-sherryblossom-gold/5"
                   : "border-white/10 bg-white/5",
               )}
             >
@@ -308,7 +308,7 @@ export default function WalletPageClient() {
                       </span>
                     ) : null}
                     {acc.isDefault ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-apron-gold/15 text-apron-gold border border-apron-gold/30 px-2 py-0.5 text-[10px] uppercase">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sherryblossom-gold/15 text-sherryblossom-gold border border-sherryblossom-gold/30 px-2 py-0.5 text-[10px] uppercase">
                         <Star size={10} fill="currentColor" /> Default
                       </span>
                     ) : null}
@@ -429,7 +429,7 @@ export default function WalletPageClient() {
               {paidWd.length} paid · {pendingWd} pending
             </p>
           </div>
-          <Link href="/wallet/history" className="text-xs text-apron-gold hover:underline flex items-center gap-1">
+          <Link href="/wallet/history" className="text-xs text-sherryblossom-gold hover:underline flex items-center gap-1">
             All <ArrowRight size={12} />
           </Link>
         </CardHeader>
@@ -445,7 +445,7 @@ export default function WalletPageClient() {
                 href={`/wallet/receipt/${w.id}`}
                 className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 hover:bg-white/10 transition"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-apron-gold">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold">
                   <Banknote size={16} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -454,7 +454,7 @@ export default function WalletPageClient() {
                       className={cn(
                         "inline-flex rounded-full px-2 py-0.5 text-[10px] uppercase",
                         w.status === "paid" && "bg-green-500/15 text-green-300 border border-green-400/30",
-                        w.status === "pending" && "bg-apron-gold/15 text-apron-gold border border-apron-gold/30",
+                        w.status === "pending" && "bg-sherryblossom-gold/15 text-sherryblossom-gold border border-sherryblossom-gold/30",
                         w.status === "rejected" && "bg-red-500/15 text-red-300 border border-red-400/30",
                       )}
                     >

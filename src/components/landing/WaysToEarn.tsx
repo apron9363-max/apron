@@ -36,7 +36,7 @@ export default function WaysToEarn() {
             <h3 className="text-base font-bold text-white sm:text-lg">
               {card.title}
             </h3>
-            <p className="mt-2 text-sm font-semibold text-apron-gold">
+            <p className="mt-2 text-sm font-semibold text-sherryblossom-gold">
               {card.reward}
             </p>
           </article>

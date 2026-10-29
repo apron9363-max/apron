@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Menu, Bell, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ApronIcon } from "@/components/icons/ApronIcon";
+import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
 
 interface HeaderProps {
   onOpenMenu: () => void;
@@ -26,7 +26,7 @@ export const Header = React.forwardRef<HTMLButtonElement, HeaderProps>(
             <Menu size={18} />
           </Button>
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <ApronIcon size={26} />
+            <SherryblossomIcon size={26} />
             {title ? (
               <div className="truncate text-base font-semibold text-white">
                 {title}
@@ -34,7 +34,7 @@ export const Header = React.forwardRef<HTMLButtonElement, HeaderProps>(
             ) : (
               <div className="flex flex-col leading-tight min-w-0">
                 <span className="text-sm font-bold text-gradient-gold">
-                  APRON
+                  SHERRYBLOSSOM
                 </span>
                 <span className="text-[11px] text-white/60 truncate">
                   Earn APN, daily

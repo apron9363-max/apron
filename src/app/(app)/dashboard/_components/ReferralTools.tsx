@@ -134,7 +134,7 @@ export function CopyReferral({ text }: { text: string }) {
 export function ReferralShareWhatsApp({ text }: { text: string }) {
   const [, startTx] = useTransition();
   const href = `https://wa.me/?text=${encodeURIComponent(
-    "Join Apron with my referral: " + text,
+    "Join Sherryblossom with my referral: " + text,
   )}`;
   return (
     <a
@@ -162,7 +162,7 @@ export function ReferralShareTwitter({ text }: { text: string }) {
   const [, startTx] = useTransition();
   const href = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
     text,
-  )}&text=Join+Apron+earn+daily+APN`;
+  )}&text=Join+Sherryblossom+earn+daily+APN`;
   return (
     <a
       href={href}

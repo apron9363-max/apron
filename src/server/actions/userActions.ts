@@ -880,6 +880,6 @@ export async function exportHistoryCsvAction(
   const yyyy = stamp.getFullYear();
   const mm = String(stamp.getMonth() + 1).padStart(2, "0");
   const dd = String(stamp.getDate()).padStart(2, "0");
-  const filename = `apron-history-${yyyy}${mm}${dd}.csv`;
+  const filename = `sherryblossom-history-${yyyy}${mm}${dd}.csv`;
   return { ok: true, filename, dataUrl, rowCount: csvRows.length };
 }

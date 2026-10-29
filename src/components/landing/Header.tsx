@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ApronIcon } from "@/components/icons/ApronIcon";
+import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
 
 /**
  * Sticky landing page header.
  * - Transparent over the hero
  * - Gains a subtle dark blur background when scrolled down
- * - Apron logo (left) + white "Sign in" pill (right → /login)
+ * - Sherryblossom logo (left) + white "Sign in" pill (right → /login)
  * Client component — needs scroll listener state.
  */
 export default function Header() {
@@ -36,10 +36,10 @@ export default function Header() {
         <Link
           href="/"
           className="flex items-center gap-2.5 text-white"
-          aria-label="Apron home"
+          aria-label="Sherryblossom home"
         >
-          <ApronIcon size={32} />
-          <span className="text-lg font-bold tracking-tight">Apron</span>
+          <SherryblossomIcon size={32} />
+          <span className="text-lg font-bold tracking-tight">Sherryblossom</span>
         </Link>
 
         <Link

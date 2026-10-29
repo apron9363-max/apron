@@ -9,6 +9,7 @@ import {
   Crown,
   ClipboardList,
   Settings,
+  GraduationCap,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { verifySessionCookie } from "@/lib/server/session";
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin · Apron",
+  title: "Admin · Sherryblossom",
 };
 
 const nav = [
@@ -25,6 +26,7 @@ const nav = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Banknote },
   { href: "/admin/plans", label: "Plans", icon: Crown },
+  { href: "/admin/coaches", label: "Coaches", icon: GraduationCap },
   { href: "/admin/tasks", label: "Tasks", icon: ClipboardList },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
@@ -50,7 +52,7 @@ export default async function AdminLayout({
 
   if (isAdminLogin) {
     return (
-      <div className="min-h-screen w-full bg-apron-gradient px-4 py-8">
+      <div className="min-h-screen w-full bg-sherryblossom-gradient px-4 py-8">
         <div className="mx-auto flex w-full max-w-[430px] flex-col">
           {children}
         </div>

@@ -11,6 +11,7 @@ export const COLLECTIONS = {
   balance_edit_logs: "balance_edit_logs",
   plan_version_logs: "plan_version_logs",
   admin_ops_tasks: "admin_ops_tasks",
+  coaches: "coaches",
 } as const;
 
 export const DEFAULT_REFERRAL_BONUS = Number(

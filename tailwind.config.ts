@@ -16,7 +16,7 @@ const config: Config = {
         xl: "1440px",
       },
       colors: {
-        apron: {
+        sherryblossom: {
           bgDeep: "#2E0C4E",
           bgDark: "#100422",
           gold: "#FFC400",
@@ -94,7 +94,7 @@ const config: Config = {
         widerPlus: "0.08em",
       },
       backgroundImage: {
-        "apron-gradient": "linear-gradient(180deg, #2E0C4E 0%, #100422 100%)",
+        "sherryblossom-gradient": "linear-gradient(180deg, #2E0C4E 0%, #100422 100%)",
       },
       boxShadow: {
         glass: "0 8px 32px 0 rgba(0, 0, 0, 0.36)",

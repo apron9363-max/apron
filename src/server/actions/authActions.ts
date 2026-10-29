@@ -7,6 +7,8 @@ import {
   createUserDoc,
   getUser,
   getUserByReferralCode,
+  getCoachByReferralCode,
+  incrementCoachReferrals,
   updateUser,
   createEarning,
   getAdminDb,
@@ -37,12 +39,27 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
   const { name, email, phone, referralCode } = parsed.data;
 
   let referredByUid: string | null = null;
+  let coachReferrerUid: string | null = null;
   if (referralCode && referralCode.trim()) {
-    const referrer = await getUserByReferralCode(referralCode.trim());
-    if (!referrer) {
-      return { ok: false, error: { referralCode: ["Invalid referral code"] } };
+    const code = referralCode.trim();
+    // A referral code may belong to an approved coach (its own collection).
+    const coach = await getCoachByReferralCode(code);
+    if (coach) {
+      if (coach.status !== "active") {
+        return {
+          ok: false,
+          error: { referralCode: ["This coach's referral code is not active"] },
+        };
+      }
+      referredByUid = coach.uid;
+      coachReferrerUid = coach.uid;
+    } else {
+      const referrer = await getUserByReferralCode(code);
+      if (!referrer) {
+        return { ok: false, error: { referralCode: ["Invalid referral code"] } };
+      }
+      referredByUid = referrer.uid;
     }
-    referredByUid = referrer.uid;
   }
 
   const auth = getAdminAuth();
@@ -87,6 +104,10 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
+
+    if (coachReferrerUid) {
+      await incrementCoachReferrals(coachReferrerUid);
+    }
 
     return {
       ok: true as const,
@@ -387,9 +408,17 @@ export async function createUserDocOnSignupAction(input: {
   if (!parsed.success) return { ok: false, error: "Invalid fields" };
   const { uid, name, email, phone, referralCode } = parsed.data;
   let referredByUid: string | null = null;
+  let coachReferrerUid: string | null = null;
   if (referralCode && referralCode.trim()) {
-    const referrer = await getUserByReferralCode(referralCode.trim());
-    if (referrer) referredByUid = referrer.uid;
+    const code = referralCode.trim();
+    const coach = await getCoachByReferralCode(code);
+    if (coach && coach.status === "active") {
+      referredByUid = coach.uid;
+      coachReferrerUid = coach.uid;
+    } else {
+      const referrer = await getUserByReferralCode(code);
+      if (referrer) referredByUid = referrer.uid;
+    }
   }
   const existing = await getUser(uid);
   if (existing) {
@@ -415,6 +444,9 @@ export async function createUserDocOnSignupAction(input: {
     createdAt: Date.now(),
     updatedAt: Date.now(),
   });
+  if (coachReferrerUid) {
+    await incrementCoachReferrals(coachReferrerUid);
+  }
   return { ok: true, uid, referralCode: referral };
 }
 

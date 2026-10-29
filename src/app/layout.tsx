@@ -13,12 +13,12 @@ const SITE_URL = "https://apron.app";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Apron — Earn daily with tasks, quizzes & referrals",
-    template: "%s | Apron",
+    default: "Sherryblossom — Earn daily with tasks, quizzes & referrals",
+    template: "%s | Sherryblossom",
   },
   description:
-    "Complete daily tasks, take quizzes, and invite friends to earn APN coins on Apron. Join 12,000+ members earning every day. Free to start, withdraw anytime.",
-  applicationName: "Apron",
+    "Complete daily tasks, take quizzes, and invite friends to earn APN coins on Sherryblossom. Join 12,000+ members earning every day. Free to start, withdraw anytime.",
+  applicationName: "Sherryblossom",
   keywords: [
     "earn money online",
     "daily tasks",
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     "Nigeria earning app",
     "make money daily",
   ],
-  authors: [{ name: "Apron" }],
-  creator: "Apron",
+  authors: [{ name: "Sherryblossom" }],
+  creator: "Sherryblossom",
   category: "finance",
   alternates: {
     canonical: "/",
@@ -47,20 +47,20 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Apron — Earn daily with tasks, quizzes & referrals",
+    title: "Sherryblossom — Earn daily with tasks, quizzes & referrals",
     description:
-      "Complete daily tasks, take quizzes, and invite friends to earn APN coins on Apron. Join 12,000+ members earning every day.",
+      "Complete daily tasks, take quizzes, and invite friends to earn APN coins on Sherryblossom. Join 12,000+ members earning every day.",
     url: SITE_URL,
-    siteName: "Apron",
+    siteName: "Sherryblossom",
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Apron — Earn daily with tasks, quizzes & referrals",
+    title: "Sherryblossom — Earn daily with tasks, quizzes & referrals",
     description:
       "Complete daily tasks, take quizzes, and invite friends to earn APN coins. Join 12,000+ members earning every day.",
-    creator: "@apron",
+    creator: "@sherryblossom",
   },
   icons: {
     icon: [
@@ -89,7 +89,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.variable} font-sans bg-apron-gradient`}>
+      <body className={`${inter.variable} font-sans bg-sherryblossom-gradient`}>
         {children}
       </body>
     </html>

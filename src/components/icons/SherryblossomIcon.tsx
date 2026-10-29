@@ -1,26 +1,26 @@
 import * as React from "react";
 
-interface ApronIconProps extends React.SVGProps<SVGSVGElement> {
+interface SherryblossomIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number;
 }
 
-export function ApronIcon({ size = 32, ...rest }: ApronIconProps) {
+export function SherryblossomIcon({ size = 32, ...rest }: SherryblossomIconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 48 48"
       width={size}
       height={size}
-      aria-label="Apron Logo"
+      aria-label="Sherryblossom Logo"
       {...rest}
     >
       <defs>
-        <linearGradient id="apron-gold" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="sherryblossom-gold" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#FFE066" />
           <stop offset="100%" stopColor="#FFC400" />
         </linearGradient>
       </defs>
-      <g fill="url(#apron-gold)">
+      <g fill="url(#sherryblossom-gold)">
         <path
           d="M16 6h16v4a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6V6z"
           stroke="#E0AE00"

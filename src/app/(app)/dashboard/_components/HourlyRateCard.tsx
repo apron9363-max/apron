@@ -117,7 +117,7 @@ export function HourlyRateCard({ initialRate, planDoc }: HourlyRateCardProps) {
         : Minus;
   const fluctClasses =
     fluctuation.dir === "up"
-      ? "border-apron-gold/30 text-apron-gold bg-apron-gold/10"
+      ? "border-sherryblossom-gold/30 text-sherryblossom-gold bg-sherryblossom-gold/10"
       : fluctuation.dir === "down"
         ? "border-red-400/30 text-red-300 bg-red-400/10"
         : "border-white/20 text-white/60 bg-white/5";

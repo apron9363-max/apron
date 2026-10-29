@@ -19,6 +19,7 @@ import type {
   PlanVersionLog,
   AdminOpsTask,
   AdminTaskHistoryEntry,
+  CoachDoc,
 } from "@/types";
 import type {
   Firestore,
@@ -85,6 +86,121 @@ export async function getUserByReferralCode(
   } catch (e) {
     if (!isFirestoreError(e)) throw e;
     return null;
+  }
+}
+
+export async function getCoach(uid: string): Promise<CoachDoc | null> {
+  if (typeof uid !== "string" || uid.length === 0) return null;
+  const db = getAdminDb();
+  try {
+    const snap = await col(db, COLLECTIONS.coaches).doc(uid).get();
+    return fromSnap<CoachDoc>(snap);
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
+export async function getCoachByReferralCode(
+  code: string,
+): Promise<CoachDoc | null> {
+  if (typeof code !== "string" || code.trim().length === 0) return null;
+  const db = getAdminDb();
+  try {
+    const snap = await col(db, COLLECTIONS.coaches)
+      .where("referralCode", "==", code.toUpperCase())
+      .limit(1)
+      .get();
+    if (snap.empty) return null;
+    return fromSnap<CoachDoc>(snap.docs[0]);
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
+export async function getCoachByEmail(email: string): Promise<CoachDoc | null> {
+  if (typeof email !== "string" || email.trim().length === 0) return null;
+  const db = getAdminDb();
+  try {
+    const snap = await col(db, COLLECTIONS.coaches)
+      .where("email", "==", email.trim().toLowerCase())
+      .limit(1)
+      .get();
+    if (snap.empty) return null;
+    return fromSnap<CoachDoc>(snap.docs[0]);
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
+export async function createCoachDoc(
+  uid: string,
+  data: Omit<CoachDoc, "uid">,
+): Promise<CoachDoc> {
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.coaches).doc(uid);
+  await ref.set({ ...data, uid });
+  return { ...data, uid } as CoachDoc;
+}
+
+export async function updateCoach(
+  uid: string,
+  patch: Partial<CoachDoc>,
+): Promise<void> {
+  const db = getAdminDb();
+  await col(db, COLLECTIONS.coaches)
+    .doc(uid)
+    .set({ ...patch, updatedAt: Date.now() }, { merge: true });
+}
+
+export async function listCoaches(opts?: {
+  search?: string;
+  status?: CoachDoc["status"] | "all";
+  limit?: number;
+}): Promise<CoachDoc[]> {
+  const db = getAdminDb();
+  const limit = Math.max(1, Math.min(opts?.limit ?? 100, 200));
+  try {
+    let q: FirebaseFirestore.Query = col(db, COLLECTIONS.coaches).orderBy(
+      "createdAt",
+      "desc",
+    );
+    if (opts?.status && opts.status !== "all") {
+      q = q.where("status", "==", opts.status);
+    }
+    q = q.limit(limit);
+    const snap = await q.get();
+    let rows = snap.docs.map((d) => withId(d.data(), d.id) as unknown as CoachDoc);
+    if (opts?.search && opts.search.trim()) {
+      const s = opts.search.toLowerCase().trim();
+      rows = rows.filter(
+        (c) =>
+          c.name.toLowerCase().includes(s) ||
+          c.email.toLowerCase().includes(s) ||
+          c.phone.includes(s) ||
+          c.referralCode.toLowerCase().includes(s),
+      );
+    }
+    return rows;
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return [];
+  }
+}
+
+export async function incrementCoachReferrals(uid: string): Promise<void> {
+  if (typeof uid !== "string" || uid.length === 0) return;
+  const db = getAdminDb();
+  try {
+    const ref = col(db, COLLECTIONS.coaches).doc(uid);
+    const snap = await ref.get();
+    if (!snap.exists) return;
+    const cur = (snap.data() as CoachDoc).referralsCount ?? 0;
+    await ref.update({ referralsCount: cur + 1, updatedAt: Date.now() });
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
   }
 }
 
@@ -501,11 +617,33 @@ export async function generateUniqueReferralCode(
   let lastErr: unknown = null;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const candidate = generateReferralCode(length);
-    const existing = await getUserByReferralCode(candidate);
-    if (!existing) return candidate;
+    // User and coach referral codes share one namespace, so a candidate must
+    // be unique across BOTH collections to avoid ambiguous referral links.
+    const [existingUser, existingCoach] = await Promise.all([
+      getUserByReferralCode(candidate),
+      getCoachByReferralCode(candidate),
+    ]);
+    if (!existingUser && !existingCoach) return candidate;
   }
   throw new Error(
     `[referral-code] Failed to generate a unique code after ${maxAttempts} attempts`,
+  );
+}
+
+export async function generateUniqueCoachReferralCode(
+  length = 8,
+  maxAttempts = 5,
+): Promise<string> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const candidate = generateReferralCode(length);
+    const [existingUser, existingCoach] = await Promise.all([
+      getUserByReferralCode(candidate),
+      getCoachByReferralCode(candidate),
+    ]);
+    if (!existingUser && !existingCoach) return candidate;
+  }
+  throw new Error(
+    `[coach-referral-code] Failed to generate a unique code after ${maxAttempts} attempts`,
   );
 }
 

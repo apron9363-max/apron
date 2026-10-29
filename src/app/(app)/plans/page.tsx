@@ -50,17 +50,17 @@ export default async function PlansPage() {
               key={plan.id}
               className={cn(
                 "relative overflow-hidden",
-                isCurrent && "ring-2 ring-apron-gold/60",
+                isCurrent && "ring-2 ring-sherryblossom-gold/60",
               )}
             >
               {isCurrent ? (
-                <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-apron-gold text-apron-bg-dark px-3 py-1 text-[11px] font-bold uppercase">
+                <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-sherryblossom-gold text-sherryblossom-bg-dark px-3 py-1 text-[11px] font-bold uppercase">
                   Current
                 </span>
               ) : null}
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <Crown size={20} className="text-apron-gold" />
+                  <Crown size={20} className="text-sherryblossom-gold" />
                   <CardTitle>{plan.name}</CardTitle>
                 </div>
                 <div className="mt-2 flex items-end gap-2">
@@ -83,7 +83,7 @@ export default async function PlansPage() {
                 <ul className="space-y-2 text-sm text-white/85">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2">
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-apron-gold/20 text-apron-gold">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sherryblossom-gold/20 text-sherryblossom-gold">
                         <Check size={12} />
                       </span>
                       <span>{f}</span>
@@ -113,7 +113,7 @@ export default async function PlansPage() {
 
       <p className="pt-2 text-center text-xs text-white/50">
         Plan activation is handled by support/admin. Questions?{" "}
-        <Link href="/settings" className="text-apron-gold hover:underline">
+        <Link href="/settings" className="text-sherryblossom-gold hover:underline">
           Open settings
         </Link>
         .

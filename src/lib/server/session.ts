@@ -1,15 +1,21 @@
 import { cookies } from "next/headers";
 import { getAdminAuth } from "@/firebase/admin";
 import { SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS } from "@/lib/constants";
-import { getUser } from "@/lib/firestore";
+import { getUser, getCoach } from "@/lib/firestore";
 import type { Role, UserStatus } from "@/types";
 import { verifyAdminSessionCookie } from "@/lib/server/adminSession";
+
+/**
+ * Session role. Coaches are kept separate from the `users` role set because
+ * they live in their own collection rather than on a user document.
+ */
+export type SessionRole = Role | "coach";
 
 export interface VerifiedSession {
   uid: string;
   email: string;
   name?: string;
-  role: Role;
+  role: SessionRole;
   status: UserStatus;
   emailVerified: boolean;
 }
@@ -71,6 +77,19 @@ export async function verifySessionCookie(
       const decoded = await auth.verifySessionCookie(cookie, true);
       const doc = await getUser(decoded.uid);
       if (!doc) {
+        // Coaches live in a separate `coaches` collection and have no `users`
+        // document. Resolve them here so coach sessions carry the "coach" role.
+        const coach = await getCoach(decoded.uid);
+        if (coach && coach.status === "active") {
+          return {
+            uid: decoded.uid,
+            email: coach.email,
+            name: coach.name,
+            role: "coach",
+            status: "active",
+            emailVerified: true,
+          };
+        }
         return {
           uid: decoded.uid,
           email: (decoded.email as string) ?? "",

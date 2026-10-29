@@ -39,18 +39,18 @@ export default function SkillAcademyPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-          <GraduationCap size={22} className="text-apron-gold" /> Skill Academy
+          <GraduationCap size={22} className="text-sherryblossom-gold" /> Skill Academy
         </h1>
         <p className="mt-1 text-sm text-white/60">
           Learn new skills, earn APN bonuses for completed courses.
         </p>
       </div>
 
-      <Card className="!border-apron-gold/30 !bg-gradient-to-br from-apron-gold/10 to-apron-pink/10">
+      <Card className="!border-sherryblossom-gold/30 !bg-gradient-to-br from-sherryblossom-gold/10 to-sherryblossom-pink/10">
         <CardContent className="pt-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="text-xs uppercase tracking-wide text-apron-gold font-semibold">
+              <div className="text-xs uppercase tracking-wide text-sherryblossom-gold font-semibold">
                 Welcome, scholar
               </div>
               <div className="mt-1 text-xl font-bold text-white">
@@ -60,7 +60,7 @@ export default function SkillAcademyPage() {
                 Earn up to 500 APN extra.
               </div>
             </div>
-            <Award className="text-apron-gold" size={32} />
+            <Award className="text-sherryblossom-gold" size={32} />
           </div>
         </CardContent>
       </Card>
@@ -71,7 +71,7 @@ export default function SkillAcademyPage() {
             <CardHeader className="flex-row items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-apron-gold/15 border border-apron-gold/30 text-[10px] font-semibold uppercase tracking-wide text-apron-gold px-2 py-0.5">
+                  <span className="inline-flex items-center rounded-full bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-[10px] font-semibold uppercase tracking-wide text-sherryblossom-gold px-2 py-0.5">
                     {c.tag}
                   </span>
                   <span className="inline-flex items-center rounded-full bg-white/10 border border-white/15 text-[10px] uppercase tracking-wide text-white/70 px-2 py-0.5">

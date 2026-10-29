@@ -111,7 +111,7 @@ function VerifyContent() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center p-10">
-        <span className="h-6 w-6 animate-spin rounded-full border-2 border-apron-gold border-t-transparent" />
+        <span className="h-6 w-6 animate-spin rounded-full border-2 border-sherryblossom-gold border-t-transparent" />
       </div>
     );
   }
@@ -120,7 +120,7 @@ function VerifyContent() {
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-4 pt-2 text-center">
-          <AlertTriangle className="h-10 w-10 text-apron-pink" />
+          <AlertTriangle className="h-10 w-10 text-sherryblossom-pink" />
           <h2 className="text-xl font-semibold">Not signed in</h2>
           <p className="text-sm text-white/70">
             Please sign in first to verify your email.
@@ -142,7 +142,7 @@ function VerifyContent() {
   return (
     <div className="flex flex-col gap-5">
       <div className="text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold">
           <MailCheck size={26} />
         </div>
         <h1 className="text-2xl font-bold text-white">Verify your email</h1>
@@ -168,7 +168,7 @@ function VerifyContent() {
               </>
             ) : (
               <>
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-apron-gold/30 border-t-apron-gold animate-spin" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-sherryblossom-gold/30 border-t-sherryblossom-gold animate-spin" />
                 <h3 className="text-lg font-semibold">Waiting for verification…</h3>
                 <p className="text-sm text-center text-white/70 max-w-xs">
                   Click the link in your email, then press "Check status" below.
@@ -191,7 +191,7 @@ function VerifyContent() {
           ) : null}
 
           {sendWarn && !sendErr ? (
-            <div className="rounded-xl border border-apron-gold/30 bg-apron-gold/5 p-3 text-sm flex items-start gap-2 text-apron-gold/90">
+            <div className="rounded-xl border border-sherryblossom-gold/30 bg-sherryblossom-gold/5 p-3 text-sm flex items-start gap-2 text-sherryblossom-gold/90">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <div className="flex-1">
                 <div className="font-medium">{sendWarn}</div>
@@ -205,7 +205,7 @@ function VerifyContent() {
           {directLink ? (
             <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-col gap-2">
               <div className="flex items-center gap-2 text-sm font-medium text-white/90">
-                <ExternalLink size={16} className="text-apron-gold" />
+                <ExternalLink size={16} className="text-sherryblossom-gold" />
                 Emergency verification link
               </div>
               <div className="break-all rounded-lg border border-white/10 bg-black/30 p-2 text-xs text-white/70">
@@ -247,7 +247,7 @@ function VerifyContent() {
 
       <div className="text-center text-sm text-white/50">
         Wrong account?{" "}
-        <button onClick={handleLogout} className="text-apron-gold hover:underline">
+        <button onClick={handleLogout} className="text-sherryblossom-gold hover:underline">
           Sign out
         </button>
       </div>

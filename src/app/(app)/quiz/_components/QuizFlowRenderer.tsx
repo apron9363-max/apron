@@ -81,7 +81,7 @@ export default function QuizFlowRenderer({ quizId, onExit }: { quizId: string; o
     return (
       <Card>
         <CardContent className="py-12 text-center text-sm text-white/60">
-          <Loader2 className="mx-auto mb-2 animate-spin text-apron-gold" size={20} />
+          <Loader2 className="mx-auto mb-2 animate-spin text-sherryblossom-gold" size={20} />
           Loading quiz…
         </CardContent>
       </Card>
@@ -183,7 +183,7 @@ export default function QuizFlowRenderer({ quizId, onExit }: { quizId: string; o
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-            <HelpCircle size={22} className="text-apron-gold" /> {initData.task.title}
+            <HelpCircle size={22} className="text-sherryblossom-gold" /> {initData.task.title}
           </h1>
           {initData.task.description ? (
             <p className="mt-1 text-sm text-white/60">{initData.task.description}</p>
@@ -207,7 +207,7 @@ export default function QuizFlowRenderer({ quizId, onExit }: { quizId: string; o
           label="Reward"
           value={formatAPN(initData.task.reward)}
           icon={<Trophy size={18} />}
-          iconColor="text-apron-gold"
+          iconColor="text-sherryblossom-gold"
         />
       </div>
 
@@ -302,11 +302,11 @@ function MultiChoiceStep({
               "w-full rounded-xl border p-3 text-left text-sm transition",
               "bg-white/5 hover:bg-white/10 disabled:cursor-not-allowed",
               revealed && isPicked
-                ? "border-apron-pink/70 border-2 bg-apron-pink/15"
+                ? "border-sherryblossom-pink/70 border-2 bg-sherryblossom-pink/15"
                 : revealed
                 ? "border-white/10 opacity-70"
                 : isPicked
-                ? "border-apron-gold/60 bg-apron-gold/10"
+                ? "border-sherryblossom-gold/60 bg-sherryblossom-gold/10"
                 : "border-white/10",
             )}
           >
@@ -349,11 +349,11 @@ function TrueFalseStep({
               "rounded-xl border py-5 text-center text-base font-semibold transition",
               "bg-white/5 hover:bg-white/10 disabled:cursor-not-allowed",
               revealed && isPicked
-                ? "border-apron-pink/70 border-2 bg-apron-pink/15"
+                ? "border-sherryblossom-pink/70 border-2 bg-sherryblossom-pink/15"
                 : revealed
                 ? "border-white/10 opacity-70"
                 : isPicked
-                ? "border-apron-gold/60 bg-apron-gold/10"
+                ? "border-sherryblossom-gold/60 bg-sherryblossom-gold/10"
                 : "border-white/10",
             )}
           >
@@ -400,7 +400,7 @@ function MatchStep({
                   "rounded-lg border p-3 text-left text-sm transition",
                   "bg-white/5 hover:bg-white/10",
                   isActive
-                    ? "border-apron-gold/70 bg-apron-gold/10"
+                    ? "border-sherryblossom-gold/70 bg-sherryblossom-gold/10"
                     : matched >= 0
                     ? "border-white/20 bg-white/10"
                     : "border-white/10",
@@ -411,7 +411,7 @@ function MatchStep({
                 </div>
                 <div className="text-sm text-white">{l}</div>
                 {matched >= 0 && (
-                  <div className="mt-1 text-[11px] text-apron-gold/90">
+                  <div className="mt-1 text-[11px] text-sherryblossom-gold/90">
                     ↔ {rightPairs[matched]}
                   </div>
                 )}
@@ -436,7 +436,7 @@ function MatchStep({
                 aria-label={`Right ${j + 1}: ${r}`}
                 className={cn(
                   "rounded-lg border p-3 text-left text-sm transition",
-                  canClick ? "bg-white/5 hover:bg-apron-gold/10" : "bg-white/5 opacity-60",
+                  canClick ? "bg-white/5 hover:bg-sherryblossom-gold/10" : "bg-white/5 opacity-60",
                   "border-white/10",
                 )}
               >
@@ -477,7 +477,7 @@ function FinalCard({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {passed ? (
-            <><Trophy size={20} className="text-apron-gold" /> Great job! You passed!</>
+            <><Trophy size={20} className="text-sherryblossom-gold" /> Great job! You passed!</>
           ) : (
             <><AlertCircle size={20} className="text-red-300" /> Close! Try again tomorrow.</>
           )}

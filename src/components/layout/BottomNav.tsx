@@ -83,7 +83,7 @@ export function BottomNav() {
           {pillStyle && activeIndex >= 0 ? (
             <div
               aria-hidden
-              className="pointer-events-none absolute top-0 h-full rounded-xl bg-apron-gold/20 border border-apron-gold/30 transition-transform ease-[cubic-bezier(0.4,0,0.2,1)] transition-width"
+              className="pointer-events-none absolute top-0 h-full rounded-xl bg-sherryblossom-gold/20 border border-sherryblossom-gold/30 transition-transform ease-[cubic-bezier(0.4,0,0.2,1)] transition-width"
               style={{
                 transform: pillStyle.transform,
                 width: pillStyle.width,
@@ -107,7 +107,7 @@ export function BottomNav() {
                     className={cn(
                       "flex flex-col items-center justify-center gap-1 rounded-2xl px-1 md:px-2 py-2 md:py-2.5 text-[11px] md:text-sm font-medium transition relative z-10",
                       active
-                        ? "text-apron-gold"
+                        ? "text-sherryblossom-gold"
                         : "text-white/60 hover:text-white",
                     )}
                   >

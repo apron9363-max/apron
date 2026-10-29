@@ -1,0 +1,351 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  Search,
+  UserPlus,
+  Ban,
+  UserCheck,
+  Copy,
+  Check,
+  GraduationCap,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Modal } from "@/components/ui/Modal";
+import {
+  adminListCoachesAction,
+  adminCreateCoachAction,
+  adminSetCoachStatusAction,
+} from "@/server/actions/adminActions";
+import { adminCreateCoachSchema } from "@/lib/validations/schemas";
+import { SITE_URL } from "@/lib/constants";
+import { formatDateTime, cn } from "@/lib/utils";
+import type { CoachDoc } from "@/types";
+
+type FormState = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+};
+
+const EMPTY_FORM: FormState = { name: "", email: "", phone: "", password: "" };
+
+export default function AdminCoachesClient() {
+  const [coaches, setCoaches] = useState<CoachDoc[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const [openCreate, setOpenCreate] = useState(false);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const res = (await adminListCoachesAction({
+      search: query.trim() || undefined,
+      status: statusFilter as "all" | "active" | "suspended",
+    })) as { ok: boolean; coaches?: CoachDoc[] };
+    setCoaches(res.coaches ?? []);
+    setLoading(false);
+  }, [query, statusFilter]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  function coachLink(code: string) {
+    return `${SITE_URL}/register?ref=${code}`;
+  }
+
+  async function handleCopy(code: string) {
+    try {
+      await navigator.clipboard.writeText(coachLink(code));
+      setCopied(code);
+      setTimeout(() => setCopied((c) => (c === code ? null : c)), 1500);
+    } catch {
+      // clipboard unavailable
+    }
+  }
+
+  async function handleToggleStatus(coach: CoachDoc) {
+    const to = coach.status === "active" ? "suspended" : "active";
+    setBusy(`status-${coach.uid}`);
+    const res = (await adminSetCoachStatusAction({
+      uid: coach.uid,
+      status: to,
+    })) as { ok: boolean; error?: string };
+    setBusy(null);
+    if (res.ok) {
+      setCoaches((prev) =>
+        prev.map((c) => (c.uid === coach.uid ? { ...c, status: to } : c)),
+      );
+    }
+  }
+
+  async function handleCreate() {
+    setFormError(null);
+    const parsed = adminCreateCoachSchema.safeParse(form);
+    if (!parsed.success) {
+      const errs: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed.error.flatten().fieldErrors)) {
+        if (Array.isArray(v) && v[0]) errs[k] = v[0] as string;
+      }
+      setFormErrors(errs);
+      return;
+    }
+    setFormErrors({});
+    setSaving(true);
+    const res = (await adminCreateCoachAction(parsed.data)) as {
+      ok: boolean;
+      coach?: CoachDoc;
+      error?: unknown;
+    };
+    setSaving(false);
+    if (res.ok) {
+      setOpenCreate(false);
+      setForm(EMPTY_FORM);
+      void refresh();
+      return;
+    }
+    const err = res.error;
+    if (err && typeof err === "object") {
+      const errs: Record<string, string> = {};
+      for (const [k, v] of Object.entries(err as Record<string, unknown>)) {
+        if (Array.isArray(v) && v[0]) errs[k === "_" ? "form" : k] = String(v[0]);
+      }
+      if (errs.form) {
+        setFormError(errs.form);
+        delete errs.form;
+      }
+      setFormErrors(errs);
+    } else if (typeof err === "string") {
+      setFormError(err);
+    } else {
+      setFormError("Failed to create coach");
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Coaches</h1>
+          <p className="mt-1 text-sm text-white/60">
+            Register coaches who can refer new users to the platform.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="relative">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
+            />
+            <Input
+              placeholder="Search name, email, code…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="pl-9 h-9 min-w-[220px]"
+            />
+          </div>
+          <Button size="sm" onClick={() => setOpenCreate(true)}>
+            <UserPlus size={14} /> Add coach
+          </Button>
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <GraduationCap size={16} className="text-sherryblossom-gold" />
+            <CardTitle className="text-base">
+              {coaches.length} coach{coaches.length === 1 ? "" : "es"}
+            </CardTitle>
+          </div>
+          <Select
+            className="h-8 text-xs min-w-[140px]"
+            value={statusFilter}
+            options={[
+              { value: "all", label: "All statuses" },
+              { value: "active", label: "Active" },
+              { value: "suspended", label: "Suspended" },
+            ]}
+            onChange={(v) => setStatusFilter(v)}
+          />
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="py-6 text-center text-sm text-white/50">Loading…</p>
+          ) : coaches.length === 0 ? (
+            <p className="py-6 text-center text-sm text-white/50">
+              No coaches yet. Use “Add coach” to register one.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead>
+                  <tr className="text-xs uppercase tracking-wide text-white/50">
+                    <th className="px-3 py-2">Coach</th>
+                    <th className="px-3 py-2">Phone</th>
+                    <th className="px-3 py-2">Referral code</th>
+                    <th className="px-3 py-2">Referrals</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2">Joined</th>
+                    <th className="px-3 py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {coaches.map((c) => (
+                    <tr
+                      key={c.uid}
+                      className="border-t border-white/10 align-middle"
+                    >
+                      <td className="px-3 py-3">
+                        <div className="font-medium text-white">{c.name}</div>
+                        <div className="text-xs text-white/50">{c.email}</div>
+                      </td>
+                      <td className="px-3 py-3 text-white/80">{c.phone}</td>
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-2">
+                          <code className="rounded-md bg-white/10 px-2 py-0.5 text-xs text-sherryblossom-gold">
+                            {c.referralCode}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(c.referralCode)}
+                            className="text-white/50 hover:text-white"
+                            aria-label="Copy referral link"
+                          >
+                            {copied === c.referralCode ? (
+                              <Check size={14} className="text-emerald-400" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 text-white/80">
+                        {c.referralsCount ?? 0}
+                      </td>
+                      <td className="px-3 py-3">
+                        <span
+                          className={cn(
+                            "inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                            c.status === "active"
+                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                              : "border-red-500/30 bg-red-500/15 text-red-300",
+                          )}
+                        >
+                          {c.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-xs text-white/60">
+                        {formatDateTime(c.createdAt)}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          loading={busy === `status-${c.uid}`}
+                          onClick={() => handleToggleStatus(c)}
+                        >
+                          {c.status === "active" ? (
+                            <>
+                              <Ban size={14} /> Suspend
+                            </>
+                          ) : (
+                            <>
+                              <UserCheck size={14} /> Activate
+                            </>
+                          )}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Modal
+        open={openCreate}
+        onClose={() => {
+          if (saving) return;
+          setOpenCreate(false);
+          setForm(EMPTY_FORM);
+          setFormErrors({});
+          setFormError(null);
+        }}
+        title="Add coach"
+        description="Create a coach account. Only administrators can register coaches."
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => setOpenCreate(false)}
+              disabled={saving}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleCreate} loading={saving}>
+              Create coach
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          {formError ? (
+            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
+              {formError}
+            </div>
+          ) : null}
+          <Input
+            label="Full name *"
+            placeholder="Coach name"
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            error={formErrors.name}
+          />
+          <Input
+            label="Email *"
+            type="email"
+            placeholder="coach@example.com"
+            value={form.email}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            error={formErrors.email}
+          />
+          <Input
+            label="Phone *"
+            placeholder="+234 801 234 5678"
+            value={form.phone}
+            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+            error={formErrors.phone}
+          />
+          <Input
+            label="Temporary password *"
+            type="password"
+            placeholder="••••••••"
+            value={form.password}
+            onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+            error={formErrors.password}
+          />
+          <p className="text-xs text-white/50">
+            Password must be at least 8 characters and include one uppercase
+            letter and one number. The coach can sign in immediately with these
+            credentials.
+          </p>
+        </div>
+      </Modal>
+    </div>
+  );
+}

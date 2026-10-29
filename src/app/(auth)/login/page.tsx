@@ -55,6 +55,10 @@ function LoginContent() {
         router.push("/blocked");
         return;
       }
+      if (sess?.role === "coach") {
+        router.push("/coach");
+        return;
+      }
       if (!sess?.emailVerified) {
         router.push("/verify");
         return;
@@ -100,6 +104,10 @@ function LoginContent() {
       const sess = await getCurrentSession();
       if (sess?.status === "banned") {
         router.push("/blocked");
+        return;
+      }
+      if (sess?.role === "coach") {
+        router.push("/coach");
         return;
       }
       if (!sess?.emailVerified) {
@@ -165,14 +173,14 @@ function LoginContent() {
         onClick={handleGoogle}
         loading={googleLoading}
       >
-        <Chrome size={18} className="text-apron-gold" />
+        <Chrome size={18} className="text-sherryblossom-gold" />
         {googleLoading ? "Continuing with Google…" : "Continue with Google"}
       </Button>
 
       <div className="grid grid-cols-2 gap-4 pt-2 text-center text-sm text-white/60">
         <div>
           No account?{" "}
-          <Link href="/register" className="text-apron-gold hover:underline">
+          <Link href="/register" className="text-sherryblossom-gold hover:underline">
             Create one
           </Link>
         </div>

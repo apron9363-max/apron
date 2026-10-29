@@ -30,12 +30,12 @@ export function ReferralCardSection({
               Invite friends, earn bonus APN when they verify.
             </p>
           </div>
-          <UserPlus size={20} className="text-apron-gold" />
+          <UserPlus size={20} className="text-sherryblossom-gold" />
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-3">
             <div className="glass inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-white/90">
-              <MousePointerClick size={16} className="text-apron-gold" />
+              <MousePointerClick size={16} className="text-sherryblossom-gold" />
               <span className="text-white/60 text-xs">Clicks:</span>
               <span className="font-semibold text-white">
                 {user.referralClicks ?? 0}
@@ -55,11 +55,11 @@ export function ReferralCardSection({
             </span>
             <CopyReferral text={referralLink} />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-apron-gold/10 border border-apron-gold/20 px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/20 px-3 py-2">
             <div className="flex items-center gap-3 text-xs text-white/80">
               <span>
                 Your code:{" "}
-                <span className="font-mono font-semibold text-apron-gold">
+                <span className="font-mono font-semibold text-sherryblossom-gold">
                   {user.referralCode}
                 </span>
               </span>
@@ -69,7 +69,7 @@ export function ReferralCardSection({
               <ReferralShareTwitter text={referralLink} />
               <Link
                 href="/referrals"
-                className="text-xs flex items-center gap-1 text-apron-gold hover:underline ml-1"
+                className="text-xs flex items-center gap-1 text-sherryblossom-gold hover:underline ml-1"
               >
                 View referrals <ArrowRight size={14} />
               </Link>

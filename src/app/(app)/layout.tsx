@@ -4,7 +4,7 @@ import { verifySessionCookie } from "@/lib/server/session";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Apron · Your Dashboard",
+  title: "Sherryblossom · Your Dashboard",
 };
 
 export default async function AppLayout({
@@ -14,6 +14,7 @@ export default async function AppLayout({
 }) {
   const session = await verifySessionCookie();
   if (!session) redirect("/login");
+  if (session.role === "coach") redirect("/coach");
   if (session.status === "banned") redirect("/blocked");
   if (!session.emailVerified) redirect("/verify");
 

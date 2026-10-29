@@ -116,7 +116,7 @@ export function DashboardHero({ user, apnRate, planDoc }: DashboardHeroProps) {
   return (
     <section className="glass p-5 md:p-6 lg:p-7">
       <div className="flex items-center gap-3 md:gap-4">
-        <div className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-2xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold font-bold text-lg md:text-xl">
+        <div className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-2xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold font-bold text-lg md:text-xl">
           {user.name.slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
@@ -140,11 +140,11 @@ export function DashboardHero({ user, apnRate, planDoc }: DashboardHeroProps) {
           </Button>
           {onCooldown ? (
             <span className="text-[11px] text-white/50 flex items-center gap-1">
-              <Clock size={11} className="text-apron-gold" />
+              <Clock size={11} className="text-sherryblossom-gold" />
               Next in {formatRemaining(remainingMs)}
             </span>
           ) : (
-            <span className="text-[11px] text-apron-gold/80">Available now</span>
+            <span className="text-[11px] text-sherryblossom-gold/80">Available now</span>
           )}
         </div>
       </div>
@@ -158,7 +158,7 @@ export function DashboardHero({ user, apnRate, planDoc }: DashboardHeroProps) {
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs text-white/70">
-          <Clock size={14} className="text-apron-gold" />
+          <Clock size={14} className="text-sherryblossom-gold" />
           Plan:{" "}
           <span className="capitalize font-semibold text-white">
             {planDoc?.name ?? user.plan}

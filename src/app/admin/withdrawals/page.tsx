@@ -198,10 +198,10 @@ export default function AdminWithdrawalsClient() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Pending count" value={stats.pendingCount} color="text-apron-gold" />
-        <StatTile label="Pending amount" value={formatNaira(stats.pendingTotal)} color="text-apron-pink" />
+        <StatTile label="Pending count" value={stats.pendingCount} color="text-sherryblossom-gold" />
+        <StatTile label="Pending amount" value={formatNaira(stats.pendingTotal)} color="text-sherryblossom-pink" />
         <StatTile label="Paid count" value={stats.paidCount} color="text-green-300" />
-        <StatTile label="Paid amount" value={formatNaira(stats.paidTotal)} color="text-apron-gold" />
+        <StatTile label="Paid amount" value={formatNaira(stats.paidTotal)} color="text-sherryblossom-gold" />
       </div>
 
       <Card>
@@ -218,7 +218,7 @@ export default function AdminWithdrawalsClient() {
                   className={cn(
                     "px-2.5 py-1 rounded-lg text-xs font-medium transition",
                     statusFilter === s.key
-                      ? "bg-apron-gold/20 text-apron-gold border border-apron-gold/40"
+                      ? "bg-sherryblossom-gold/20 text-sherryblossom-gold border border-sherryblossom-gold/40"
                       : "text-white/70 hover:text-white hover:bg-white/5",
                   )}
                 >
@@ -302,7 +302,7 @@ export default function AdminWithdrawalsClient() {
                       key={w.id}
                       className={cn(
                         "border-t border-white/5",
-                        w.status === "pending" ? "bg-apron-gold/[0.04]" : "",
+                        w.status === "pending" ? "bg-sherryblossom-gold/[0.04]" : "",
                       )}
                     >
                       <td className="py-3 pr-2">
@@ -326,7 +326,7 @@ export default function AdminWithdrawalsClient() {
                         </div>
                         <div className="text-[11px] text-white/50">
                           Fee ₦{(w.fee ?? 0).toLocaleString()} → Net{" "}
-                          <span className="text-apron-gold">
+                          <span className="text-sherryblossom-gold">
                             ₦{((w.netAmount) ?? w.amount ?? 0).toLocaleString()}
                           </span>
                         </div>

@@ -1,4 +1,4 @@
-# 🟡 APRON — Rewards & Tasks Earning Platform
+# 🟡 SHERRYBLOSSOM — Rewards & Tasks Earning Platform
 
 <div align="center">
 
@@ -17,7 +17,7 @@
 
 ## 📖 About
 
-**Apron** is a gamified rewards platform where users earn **APN coins** through daily tasks, quizzes, social engagement and referrals. Coins accrue hourly based on the user's membership plan and can be withdrawn to a bank account after admin approval. Includes a full **admin panel** for managing users, payouts and plans.
+**Sherryblossom** is a gamified rewards platform where users earn **APN coins** through daily tasks, quizzes, social engagement and referrals. Coins accrue hourly based on the user's membership plan and can be withdrawn to a bank account after admin approval. Includes a full **admin panel** for managing users, payouts and plans.
 
 Built mobile-first with a premium dark-purple fintech aesthetic.
 
@@ -51,17 +51,17 @@ Built mobile-first with a premium dark-purple fintech aesthetic.
 
 ## 🎮 Quick Start (Demo)
 
-This repo includes a **zero-install demo** (`apron_platform_demo.html`) — a fully interactive prototype with a simulated database (localStorage). Open it in any browser:
+This repo includes a **zero-install demo** (`sherryblossom_platform_demo.html`) — a fully interactive prototype with a simulated database (localStorage). Open it in any browser:
 
 ```bash
 # just open the file
-open apron_platform_demo.html
+open sherryblossom_platform_demo.html
 ```
 
 | Role | Email | Password |
 | --- | --- | --- |
-| 👤 Demo User | `user@apron.app` | `user123` |
-| 🛡 Admin | `admin@apron.app` | `admin123` |
+| 👤 Demo User | `user@sherryblossom.app` | `user123` |
+| 🛡 Admin | `admin@sherryblossom.app` | `admin123` |
 
 > ⚠️ Demo data resets if you clear browser storage.
 
@@ -69,7 +69,7 @@ open apron_platform_demo.html
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/YOUR_USERNAME/apron.git && cd apron
+git clone https://github.com/YOUR_USERNAME/sherryblossom.git && cd sherryblossom
 
 # 2. Install dependencies
 npm install
@@ -87,7 +87,7 @@ App runs at `http://localhost:3000`
 ## 🗂️ Project Structure
 
 ```javascript
-apron/
+sherryblossom/
 ├── app/
 │   ├── (auth)/login, register, otp
 │   ├── (app)/dashboard, tasks, history, wallet, plans
@@ -114,7 +114,7 @@ apron/
 
 ## ⚠️ Disclaimer
 
-Apron is a rewards platform — user payouts are funded by **real revenue** (subscriptions, brand tasks, ads), not new user deposits. Referral rewards are single-level by design.
+Sherryblossom is a rewards platform — user payouts are funded by **real revenue** (subscriptions, brand tasks, ads), not new user deposits. Referral rewards are single-level by design.
 
 ## 📄 License
 
@@ -123,5 +123,5 @@ Distributed under the MIT License. See `LICENSE` for details.
 ---
 
 <div align="center">
-Built with 💜 by the Apron team — <i>earn • learn • grow</i>
+Built with 💜 by the Sherryblossom team — <i>earn • learn • grow</i>
 </div>

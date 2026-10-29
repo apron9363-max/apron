@@ -152,7 +152,7 @@ export default function AdminOverviewClient() {
                 className={cn(
                   "px-3 py-1.5 rounded-lg text-xs font-medium transition",
                   preset === p.key
-                    ? "bg-apron-gold/20 text-apron-gold border border-apron-gold/40"
+                    ? "bg-sherryblossom-gold/20 text-sherryblossom-gold border border-sherryblossom-gold/40"
                     : "text-white/70 hover:text-white hover:bg-white/5",
                 )}
               >
@@ -209,7 +209,7 @@ export default function AdminOverviewClient() {
               label="Total users"
               value={overview?.totalUsers ?? 0}
               icon={<Users size={18} />}
-              iconColor="text-apron-gold"
+              iconColor="text-sherryblossom-gold"
             />
             <StatCard
               label="Active users (7d)"
@@ -221,13 +221,13 @@ export default function AdminOverviewClient() {
               label="Pending withdrawals"
               value={`${overview?.pendingWithdrawals ?? 0} · ${formatNaira(overview?.pendingWithdrawalsAmount ?? 0)}`}
               icon={<Wallet size={18} />}
-              iconColor="text-apron-pink"
+              iconColor="text-sherryblossom-pink"
             />
             <StatCard
               label="Revenue estimate"
               value={formatNaira(overview?.revenueEstimate ?? 0)}
               icon={<TrendingUp size={18} />}
-              iconColor="text-apron-gold"
+              iconColor="text-sherryblossom-gold"
             />
           </div>
 
@@ -248,13 +248,13 @@ export default function AdminOverviewClient() {
               icon={Coins}
               label="Paid volume"
               value={formatNaira(overview?.paidWithdrawalsAmount ?? 0)}
-              color="text-apron-gold"
+              color="text-sherryblossom-gold"
             />
             <MiniTile
               icon={BarChart2}
               label="Paid count"
               value={overview?.paidWithdrawalsCount ?? 0}
-              color="text-apron-pink"
+              color="text-sherryblossom-pink"
             />
           </div>
 
@@ -323,7 +323,7 @@ export default function AdminOverviewClient() {
                     Paid vs pending volume per day.
                   </p>
                 </div>
-                <Link href="/admin/withdrawals" className="text-xs text-apron-gold hover:underline flex items-center gap-1">
+                <Link href="/admin/withdrawals" className="text-xs text-sherryblossom-gold hover:underline flex items-center gap-1">
                   Withdrawal queue <ChevronRight size={12} />
                 </Link>
               </CardHeader>
@@ -385,7 +385,7 @@ export default function AdminOverviewClient() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/admin/users"
-                  className="text-xs text-apron-gold hover:underline flex items-center gap-1"
+                  className="text-xs text-sherryblossom-gold hover:underline flex items-center gap-1"
                 >
                   View all <ChevronRight size={12} />
                 </Link>
@@ -458,7 +458,7 @@ export default function AdminOverviewClient() {
                           </td>
                           <td className="py-3 pr-2 text-xs text-white/80 capitalize">
                             <span className="inline-flex items-center gap-1">
-                              <Crown size={12} className="text-apron-gold" />
+                              <Crown size={12} className="text-sherryblossom-gold" />
                               {u.plan}
                             </span>
                           </td>

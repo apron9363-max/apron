@@ -6,8 +6,8 @@ import type { TaskSessionTokenPayload } from "@/lib/validations/schemas";
 const IAT_TOLERANCE_MS = 15 * 60 * 1000;
 const TOKEN_DELIM = ".";
 
-const CACHE_KEY = "__APRON_TASK_HMAC_SECRET_CACHE__" as const;
-const WARN_KEY = "__APRON_TASK_HMAC_WARN_EMITTED__" as const;
+const CACHE_KEY = "__SHERRYBLOSSOM_TASK_HMAC_SECRET_CACHE__" as const;
+const WARN_KEY = "__SHERRYBLOSSOM_TASK_HMAC_WARN_EMITTED__" as const;
 
 function resolveHmacSecret(): string {
   const g = globalThis as typeof globalThis & Record<string, unknown>;

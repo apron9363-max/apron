@@ -49,12 +49,12 @@
   --color-neutral-900: #150E28;
   --color-neutral-950: #0A0615;
 
-  --apron-bg-deep:   #2E0C4E;
-  --apron-bg-dark:   #100422;
-  --apron-gold:      #FFC400;
-  --apron-gold-dark: #E0AE00;
-  --apron-pink:      #FF3CBE;
-  --apron-pink-dark: #D62DA0;
+  --sherryblossom-bg-deep:   #2E0C4E;
+  --sherryblossom-bg-dark:   #100422;
+  --sherryblossom-gold:      #FFC400;
+  --sherryblossom-gold-dark: #E0AE00;
+  --sherryblossom-pink:      #FF3CBE;
+  --sherryblossom-pink-dark: #D62DA0;
   --foreground:      #FFFFFF;
   --background:      linear-gradient(180deg, #2E0C4E 0%, #100422 100%);
 }
@@ -78,7 +78,7 @@ body {
 
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--apron-gold);
+    outline: 2px solid var(--sherryblossom-gold);
     outline-offset: 2px;
     border-radius: 8px;
   }
@@ -126,11 +126,11 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-apron-gold text-primary-950 font-semibold shadow-gold transition hover:bg-apron-goldDark active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-sherryblossom-gold text-primary-950 font-semibold shadow-gold transition hover:bg-sherryblossom-goldDark active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-apron-pink text-white font-semibold transition hover:bg-apron-pinkDark active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-sherryblossom-pink text-white font-semibold transition hover:bg-sherryblossom-pinkDark active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed;
   }
 
   .btn-outline {
@@ -138,7 +138,7 @@ body {
   }
 
   .input-base {
-    @apply w-full rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 outline-none transition focus:border-apron-gold focus:ring-1 focus:ring-apron-gold/50;
+    @apply w-full rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 outline-none transition focus:border-sherryblossom-gold focus:ring-1 focus:ring-sherryblossom-gold/50;
   }
 }
 

@@ -9,7 +9,7 @@ import { Shield } from "lucide-react";
 import * as z from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ApronIcon } from "@/components/icons/ApronIcon";
+import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -69,9 +69,9 @@ function AdminLoginContent() {
         href="/"
         className="mb-2 flex items-center justify-center gap-3 self-start"
       >
-        <ApronIcon size={36} />
+        <SherryblossomIcon size={36} />
         <div className="leading-tight">
-          <div className="text-xl font-bold text-gradient-gold">APRON</div>
+          <div className="text-xl font-bold text-gradient-gold">SHERRYBLOSSOM</div>
           <div className="text-xs text-white/60">Rewards Platform</div>
         </div>
       </Link>
@@ -79,8 +79,8 @@ function AdminLoginContent() {
       <div className="glass p-6 animate-fade-in">
         <div className="flex flex-col gap-5">
           <div className="flex items-start gap-3">
-            <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-apron-gold/30 bg-apron-gold/10">
-              <Shield size={22} className="text-apron-gold" />
+            <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sherryblossom-gold/30 bg-sherryblossom-gold/10">
+              <Shield size={22} className="text-sherryblossom-gold" />
             </div>
             <div>
               <h1 className="text-2xl font-bold text-white">Admin Sign In</h1>
@@ -103,7 +103,7 @@ function AdminLoginContent() {
             <Input
               label="Admin Email"
               type="email"
-              placeholder="admin@apron.com"
+              placeholder="admin@sherryblossom.com"
               autoComplete="email"
               error={errors.email?.message}
               {...register("email")}
@@ -138,7 +138,7 @@ function AdminLoginContent() {
       </div>
 
       <div className="mt-2 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} Apron. All rights reserved.
+        © {new Date().getFullYear()} Sherryblossom. All rights reserved.
       </div>
     </div>
   );

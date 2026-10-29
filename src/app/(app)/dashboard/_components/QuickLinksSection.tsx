@@ -203,7 +203,7 @@ export function QuickLinksSection({ initial }: QuickLinksSectionProps) {
               className={
                 "glass !p-4 flex items-center gap-3 glass-hover relative" +
                 (editMode ? " cursor-pointer" : "") +
-                (selected ? " ring-2 ring-apron-gold" : "")
+                (selected ? " ring-2 ring-sherryblossom-gold" : "")
               }
             >
               {editMode ? (
@@ -224,7 +224,7 @@ export function QuickLinksSection({ initial }: QuickLinksSectionProps) {
                   <Trash2 size={13} />
                 </button>
               ) : null}
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/15 text-apron-gold">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/15 text-sherryblossom-gold">
                 <Icon size={18} />
               </span>
               <div className="flex flex-col min-w-0 flex-1">
@@ -410,9 +410,9 @@ function AddQuickLinkModal({ open, onClose, onSave }: AddQuickLinkModalProps) {
                   aria-label={`Icon ${name}`}
                   aria-pressed={active}
                   className={
-                    "h-9 w-9 flex items-center justify-center rounded-lg border text-white/80 hover:text-apron-gold transition-colors" +
+                    "h-9 w-9 flex items-center justify-center rounded-lg border text-white/80 hover:text-sherryblossom-gold transition-colors" +
                     (active
-                      ? " border-apron-gold bg-apron-gold/10 text-apron-gold"
+                      ? " border-sherryblossom-gold bg-sherryblossom-gold/10 text-sherryblossom-gold"
                       : " border-white/10 bg-white/5")
                   }
                 >

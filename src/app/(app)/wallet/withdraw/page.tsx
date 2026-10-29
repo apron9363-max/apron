@@ -213,7 +213,7 @@ export default function WithdrawPageClient() {
         </Link>
         <div>
           <h1 className="text-xl font-bold text-white flex items-center gap-2">
-            <Banknote size={20} className="text-apron-gold" /> Withdraw
+            <Banknote size={20} className="text-sherryblossom-gold" /> Withdraw
           </h1>
           <p className="text-xs text-white/60 mt-0.5">
             Available: <span className="text-white font-semibold">{formatAPN(balance)} · {formatNaira(balance)}</span>
@@ -221,10 +221,10 @@ export default function WithdrawPageClient() {
         </div>
       </div>
 
-      <Card className="!border-apron-gold/30 !bg-gradient-to-br from-apron-purple/40 to-apron-pink/10">
+      <Card className="!border-sherryblossom-gold/30 !bg-gradient-to-br from-sherryblossom-purple/40 to-sherryblossom-pink/10">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <Lock size={14} className="text-apron-gold" /> Secure withdrawal
+            <Lock size={14} className="text-sherryblossom-gold" /> Secure withdrawal
             <span className="ml-auto text-[11px] font-normal text-white/60 flex items-center gap-1">
               <Info size={12} /> Min {formatNaira(MIN_WITHDRAWAL)} · Max {formatNaira(MAX_WITHDRAWAL)}
             </span>
@@ -246,7 +246,7 @@ export default function WithdrawPageClient() {
                     className={cn(
                       "rounded-xl border px-2 py-2 text-sm transition",
                       selected
-                        ? "border-apron-gold bg-apron-gold/15 text-apron-gold"
+                        ? "border-sherryblossom-gold bg-sherryblossom-gold/15 text-sherryblossom-gold"
                         : disabled
                         ? "border-white/5 bg-white/5 text-white/30 cursor-not-allowed"
                         : "border-white/10 bg-white/5 text-white hover:bg-white/10",
@@ -301,7 +301,7 @@ export default function WithdrawPageClient() {
                 <span className="text-white/80 font-medium">You receive</span>
                 <span className={cn(
                   "font-bold",
-                  net > 0 ? "text-apron-gold" : "text-red-300",
+                  net > 0 ? "text-sherryblossom-gold" : "text-red-300",
                 )}>
                   {formatNaira(net)}
                 </span>
@@ -326,7 +326,7 @@ export default function WithdrawPageClient() {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <ShieldCheck size={14} className="text-apron-gold" /> Destination bank account
+            <ShieldCheck size={14} className="text-sherryblossom-gold" /> Destination bank account
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -354,10 +354,10 @@ export default function WithdrawPageClient() {
               />
 
               {selectedAccount ? (
-                <div className="rounded-xl border border-apron-gold/30 bg-apron-gold/5 p-3 text-xs space-y-1.5">
+                <div className="rounded-xl border border-sherryblossom-gold/30 bg-sherryblossom-gold/5 p-3 text-xs space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-white/60 flex items-center gap-1">
-                      <Star size={12} className="text-apron-gold" /> Nickname
+                      <Star size={12} className="text-sherryblossom-gold" /> Nickname
                     </span>
                     <span className="text-white">{selectedAccount.nickname ?? "—"}</span>
                   </div>

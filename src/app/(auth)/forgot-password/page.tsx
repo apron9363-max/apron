@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
       {sent ? (
         <div className="glass p-5">
           <div className="flex flex-col items-center gap-4 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-apron-gold/15 border border-apron-gold/30 text-apron-gold">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <CheckCircle2 size={26} />
             </div>
             <div>
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
                 Reset link sent
               </h2>
               <p className="mt-1 text-sm text-white/70">
-                If there&apos;s an Apron account associated with that email,
+                If there&apos;s an Sherryblossom account associated with that email,
                 you&apos;ll receive a link shortly. Check your inbox (and spam folder).
               </p>
             </div>
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
           </form>
 
           <div className="text-center text-sm text-white/70">
-            <Link href="/login" className="inline-flex items-center gap-1 text-apron-gold hover:underline">
+            <Link href="/login" className="inline-flex items-center gap-1 text-sherryblossom-gold hover:underline">
               <ArrowLeft size={14} /> Back to Sign in
             </Link>
           </div>

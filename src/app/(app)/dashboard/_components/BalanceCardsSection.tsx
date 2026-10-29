@@ -51,7 +51,7 @@ export function BalanceCardsSection({
           label="Task Balance"
           value={formatAPN(taskBalance)}
           icon={<Coins size={18} />}
-          iconColor="text-apron-pink"
+          iconColor="text-sherryblossom-pink"
           sublabel="Available for tasks"
           tooltip="Reserved for task submissions."
         />
@@ -66,7 +66,7 @@ export function BalanceCardsSection({
           label="30-Day Earned"
           value={formatAPN(historicalSum30d)}
           icon={<HistoryIcon size={18} />}
-          iconColor="text-apron-gold"
+          iconColor="text-sherryblossom-gold"
           tooltip="Total APN earned in the last 30 days."
           trend={historicalTrend}
         />

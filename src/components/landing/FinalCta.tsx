@@ -17,18 +17,18 @@ export default function FinalCta() {
         {/* Glow accents */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-apron-pink/20 blur-3xl"
+          className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-sherryblossom-pink/20 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-20 right-0 h-40 w-40 rounded-full bg-apron-gold/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-20 right-0 h-40 w-40 rounded-full bg-sherryblossom-gold/10 blur-3xl"
         />
 
         <h2 className="relative text-2xl font-extrabold text-white sm:text-3xl md:text-4xl">
           Ready to start earning?
         </h2>
         <p className="relative mx-auto mt-3 max-w-md text-sm text-white/60 sm:text-base">
-          Join thousands of members earning daily with Apron. It&apos;s free to
+          Join thousands of members earning daily with Sherryblossom. It&apos;s free to
           get started — no credit card required.
         </p>
 
