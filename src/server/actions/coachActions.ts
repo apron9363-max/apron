@@ -3,6 +3,7 @@
 import { verifySessionCookie } from "@/lib/server/session";
 import { getCoach } from "@/lib/firestore";
 import { SITE_URL } from "@/lib/constants";
+import { resolveDisplayCountry } from "@/lib/utils";
 import type { CoachDashboardData } from "@/types";
 
 type CoachDashboardResult =
@@ -37,8 +38,11 @@ export async function getCoachDashboardAction(): Promise<CoachDashboardResult> {
       name: coach.name,
       email: coach.email,
       phone: coach.phone,
+      country: resolveDisplayCountry(coach.country, coach.phone),
       referralCode: coach.referralCode,
       referralsCount: coach.referralsCount ?? 0,
+      balance: coach.balance ?? 0,
+      taskBalance: coach.taskBalance ?? 0,
       status: coach.status,
       createdAt: coach.createdAt,
     },

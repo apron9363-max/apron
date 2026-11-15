@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { StatCard } from "@/components/ui/StatCard";
 import { addBankAccountSchema } from "@/lib/validations/schemas";
-import { formatAPN, formatNaira, formatDateTime } from "@/lib/utils";
+import { formatAPN, formatDualCurrencyLine, formatDateTime } from "@/lib/utils";
 import {
   getCurrentUserDataAction,
   updateUserBankDetailsAction,
@@ -38,7 +38,7 @@ import {
 } from "@/server/actions/userActions";
 import { listMyWithdrawalsAction } from "@/server/actions/taskActions";
 import type { UserDoc, WithdrawalDoc, VerifiedBankAccount } from "@/types";
-import { cn } from "@/lib/utils";
+import { cn, resolveDisplayCountry } from "@/lib/utils";
 import { MAX_BANK_ACCOUNTS } from "@/lib/constants";
 
 type BankValues = z.infer<typeof addBankAccountSchema>;
@@ -197,6 +197,7 @@ export default function WalletPageClient() {
   const lastPaid = paidWd[0];
 
   const usingLegacy = accounts.length === 0 && user.bankDetails;
+  const country = resolveDisplayCountry(user.country, user.phone);
 
   return (
     <div className="flex flex-col gap-5">
@@ -220,7 +221,7 @@ export default function WalletPageClient() {
                 {formatAPN(user.balance)}
               </div>
               <div className="text-xs text-white/60 mt-1">
-                ≈ {formatNaira(Math.max(0, user.balance))}
+                ≈ {formatDualCurrencyLine(Math.max(0, user.balance), country)}
               </div>
             </div>
             <Link href="/wallet/withdraw">
@@ -470,10 +471,10 @@ export default function WalletPageClient() {
                 </div>
                 <div className="text-right">
                   <div className="text-sm font-semibold text-white">
-                    {formatNaira(w.netAmount)}
+                    {formatDualCurrencyLine(w.netAmount, country)}
                   </div>
                   <div className="text-[11px] text-white/50">
-                    Gross {formatNaira(w.amount)}
+                    Gross {formatDualCurrencyLine(w.amount, country)}
                   </div>
                 </div>
               </Link>

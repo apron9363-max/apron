@@ -2,6 +2,12 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { v4 as uuidv4 } from "uuid";
 import type { BalanceSnapshot } from "@/types";
+import {
+  APN_TO_NGN,
+  COUNTRY_CURRENCY,
+  DEFAULT_COUNTRY,
+  LOCAL_PER_USD,
+} from "@/lib/constants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -21,6 +27,77 @@ export function formatNaira(amount: number): string {
 
 export function formatAPN(amount: number): string {
   return `${amount.toFixed(2)} APN`;
+}
+
+/**
+ * Resolve the country a balance should be displayed in: the stored `country`
+ * when recognised, otherwise inferred from the phone dial code (covers
+ * accounts created before `country` was persisted).
+ */
+export function resolveDisplayCountry(
+  country?: string | null,
+  phone?: string | null,
+): string {
+  if (country && COUNTRY_CURRENCY[country]) return country;
+  if (phone) {
+    const digits = phone.replace(/[\s-]/g, "");
+    const match = Object.entries(COUNTRY_CURRENCY).find(([, c]) =>
+      digits.startsWith(c.dialCode),
+    );
+    if (match) return match[0];
+  }
+  return DEFAULT_COUNTRY;
+}
+
+/** APN → USD, using the platform peg (1 APN = ₦1) and the fixed NGN rate. */
+export function apnToUsd(apnAmount: number): number {
+  const ngn = apnAmount * APN_TO_NGN;
+  return ngn / (LOCAL_PER_USD.NGN || 1);
+}
+
+/** APN → the local currency of the given country. */
+export function apnToLocal(apnAmount: number, country?: string | null): number {
+  const resolved = resolveDisplayCountry(country);
+  const { code } = COUNTRY_CURRENCY[resolved];
+  return apnToUsd(apnAmount) * (LOCAL_PER_USD[code] ?? LOCAL_PER_USD.NGN);
+}
+
+/**
+ * Dual-currency (USD + local) label for an APN amount, e.g. `$12.34 · ₦18,510`.
+ * Both values derive from the fixed rates in `lib/constants.ts`.
+ */
+export function formatDualCurrencyLine(
+  apnAmount: number,
+  country?: string | null,
+): string {
+  const resolved = resolveDisplayCountry(country);
+  const { code, locale, decimals } = COUNTRY_CURRENCY[resolved];
+  const usd = formatCurrencyAmount(apnToUsd(apnAmount), "USD", "en-US", 2);
+  const local = formatCurrencyAmount(
+    apnToLocal(apnAmount, resolved),
+    code,
+    locale,
+    decimals,
+  );
+  return `${usd} · ${local}`;
+}
+
+export function formatCurrencyAmount(
+  amount: number,
+  code: string,
+  locale: string,
+  decimals = 2,
+): string {
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: code,
+      maximumFractionDigits: decimals,
+      minimumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return `${code} ${amount.toFixed(decimals)}`;
+  }
 }
 
 export function formatDateTime(ms: number): string {

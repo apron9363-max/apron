@@ -4,6 +4,7 @@ import {
   computeBalanceTrend,
   computeHistoricalTrend,
   buildBalanceSparklineData,
+  resolveDisplayCountry,
 } from "@/lib/utils";
 import { DashboardHero } from "./_components/DashboardHero";
 import { HourlyRateCard } from "./_components/HourlyRateCard";
@@ -61,6 +62,7 @@ export default async function DashboardPage() {
         availableTrend={availableTrend}
         historicalTrend={historicalTrend}
         sparklineData={sparklineData}
+        country={resolveDisplayCountry(user.country, user.phone)}
       />
 
       <ReferralCardSection
@@ -73,6 +75,7 @@ export default async function DashboardPage() {
       <RecentActivitySection
         earnings={earnings}
         withdrawals={withdrawals}
+        country={resolveDisplayCountry(user.country, user.phone)}
       />
     </div>
   );

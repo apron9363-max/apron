@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import HistoryListClient from "./_components/HistoryListClient";
-import { listHistoryPaginatedAction } from "@/server/actions/userActions";
+import {
+  getMyDisplayCountryAction,
+  listHistoryPaginatedAction,
+} from "@/server/actions/userActions";
 import type { HistoryPageRow } from "@/server/actions/userActions";
+import { DEFAULT_COUNTRY } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -9,8 +13,13 @@ export default async function HistoryPage() {
   let rows: HistoryPageRow[] = [];
   let nextCursor: { id: string; kind: "earning" | "withdrawal" } | null = null;
   let hasMore = false;
+  let country = DEFAULT_COUNTRY;
   try {
-    const res = await listHistoryPaginatedAction({ kind: "all", source: "all", limit: 50 });
+    const [res, countryRes] = await Promise.all([
+      listHistoryPaginatedAction({ kind: "all", source: "all", limit: 50 }),
+      getMyDisplayCountryAction(),
+    ]);
+    country = countryRes.country;
     if (res && res.ok) {
       rows = res.rows;
       nextCursor = res.nextCursor;
@@ -32,6 +41,7 @@ export default async function HistoryPage() {
         initialRows={rows}
         initialNextCursor={nextCursor}
         initialHasMore={hasMore}
+        country={country}
       />
     </Suspense>
   );

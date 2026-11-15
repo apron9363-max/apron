@@ -903,7 +903,7 @@ export async function adminCreateCoachAction(
   if (!parsed.success) {
     return { ok: false as const, error: parsed.error.flatten().fieldErrors };
   }
-  const { name, email, phone, password } = parsed.data;
+  const { name, email, phone, country, password } = parsed.data;
   const normalizedEmail = email.trim().toLowerCase();
 
   const existingCoach = await getCoachByEmail(normalizedEmail);
@@ -940,10 +940,13 @@ export async function adminCreateCoachAction(
       name,
       email: normalizedEmail,
       phone,
+      country,
       referralCode,
       status: "active",
       createdBy: me.uid,
       referralsCount: 0,
+      balance: 0,
+      taskBalance: 0,
       createdAt: now,
       updatedAt: now,
     });

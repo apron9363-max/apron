@@ -439,6 +439,13 @@ export const adminCreateCoachSchema = z.object({
     .min(8, "Enter a valid phone")
     .max(20, "Phone too long")
     .regex(/^[+\d][\d\s-]{7,}$/, "Invalid phone format"),
+  country: z
+    .string()
+    .min(1, "Country is required")
+    .refine(
+      (v) => REGISTER_COUNTRIES.some((c) => c.name === v),
+      "Select an approved country",
+    ),
   password: passwordMinRules,
 });
 export type AdminCreateCoachInput = z.infer<typeof adminCreateCoachSchema>;

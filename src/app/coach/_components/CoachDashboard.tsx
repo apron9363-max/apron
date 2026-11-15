@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Check, LogOut, Users, Share2 } from "lucide-react";
+import { Copy, Check, LogOut, Users, Share2, Wallet, Coins } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { formatDateTime } from "@/lib/utils";
+import { StatCard } from "@/components/ui/StatCard";
+import { formatAPN, formatDateTime, formatDualCurrencyLine } from "@/lib/utils";
 import type { CoachDashboardData } from "@/types";
 
 interface CoachDashboardProps {
@@ -87,6 +88,25 @@ export function CoachDashboard({ coach, referralLink }: CoachDashboardProps) {
           </div>
         </CardContent>
       </Card>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <StatCard
+          label="Referral Earnings"
+          value={formatAPN(coach.balance)}
+          icon={<Wallet size={18} />}
+          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, coach.balance), coach.country)}`}
+          valueClassName="text-gradient-gold"
+          tooltip="Commission earned from users you referred."
+        />
+        <StatCard
+          label="Task Balance"
+          value={formatAPN(coach.taskBalance)}
+          icon={<Coins size={18} />}
+          iconColor="text-sherryblossom-pink"
+          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, coach.taskBalance), coach.country)}`}
+          tooltip="Commission reserved for tasks."
+        />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>

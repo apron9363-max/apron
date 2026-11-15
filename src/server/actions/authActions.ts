@@ -21,7 +21,7 @@ import {
   userIdSchema,
 } from "@/lib/validations/schemas";
 import { DEFAULT_REFERRAL_BONUS, PLAN_IDS, COLLECTIONS } from "@/lib/constants";
-import type { EarningDoc, UserDoc } from "@/types";
+import type { CoachDoc, EarningDoc, UserDoc } from "@/types";
 import { verifySessionCookie, createSessionCookie, clearSessionCookie } from "@/lib/server/session";
 import {
   setAdminSessionCookie,
@@ -36,7 +36,7 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.flatten().fieldErrors };
   }
-  const { name, email, phone, referralCode } = parsed.data;
+  const { name, email, phone, country, referralCode } = parsed.data;
 
   let referredByUid: string | null = null;
   let coachReferrerUid: string | null = null;
@@ -89,6 +89,7 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       name,
       email,
       phone,
+      country,
       role: "user",
       plan: starter.plan,
       planExpiresAt: starter.planExpiresAt,
@@ -146,8 +147,6 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
   if (!user.referredBy || user.referralPaidOut) return;
 
   const referrerUid = user.referredBy;
-  const referrer = await getUser(referrerUid);
-  if (!referrer) return;
 
   const settings = await getSettings();
   const bonus = settings?.referralBonus ?? DEFAULT_REFERRAL_BONUS;
@@ -159,28 +158,42 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
     await db.runTransaction(async (tx) => {
       const inviteeRef = db.collection(COLLECTIONS.users).doc(uid);
       const referrerRef = db.collection(COLLECTIONS.users).doc(referrerUid);
+      const coachRef = db.collection(COLLECTIONS.coaches).doc(referrerUid);
 
-      const [inviteeSnap, referrerSnap, earningSnap] = await Promise.all([
+      // Every read must run before any write in a Firestore transaction.
+      const [inviteeSnap, referrerSnap, coachSnap, earningSnap] = await Promise.all([
         tx.get(inviteeRef),
         tx.get(referrerRef),
+        tx.get(coachRef),
         tx.get(earningRef),
       ]);
 
-      if (!inviteeSnap.exists || !referrerSnap.exists) return;
+      if (!inviteeSnap.exists) return;
       const invitee = inviteeSnap.data() as Pick<UserDoc, "referralPaidOut" | "referredBy">;
       if (!invitee.referredBy || invitee.referralPaidOut) return;
       if (earningSnap.exists) return;
 
-      const referrerDoc = referrerSnap.data() as Pick<UserDoc, "balance" | "taskBalance">;
-      const newBalance = (referrerDoc.balance ?? 0) + bonus;
-      const newTask = (referrerDoc.taskBalance ?? 0) + bonus;
       const now = Date.now();
 
-      tx.update(referrerRef, {
-        balance: newBalance,
-        taskBalance: newTask,
-        updatedAt: now,
-      });
+      if (coachSnap.exists) {
+        // The referrer is a coach: they live in the `coaches` collection and
+        // have no `users` document, so the commission accrues on their doc.
+        const coach = coachSnap.data() as Pick<CoachDoc, "balance" | "taskBalance">;
+        tx.update(coachRef, {
+          balance: (coach.balance ?? 0) + bonus,
+          taskBalance: (coach.taskBalance ?? 0) + bonus,
+          updatedAt: now,
+        });
+      } else if (referrerSnap.exists) {
+        const referrerDoc = referrerSnap.data() as Pick<UserDoc, "balance" | "taskBalance">;
+        tx.update(referrerRef, {
+          balance: (referrerDoc.balance ?? 0) + bonus,
+          taskBalance: (referrerDoc.taskBalance ?? 0) + bonus,
+          updatedAt: now,
+        });
+      } else {
+        return;
+      }
 
       tx.create(earningRef, {
         userId: referrerUid,

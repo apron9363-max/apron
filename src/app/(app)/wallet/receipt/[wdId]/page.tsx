@@ -21,8 +21,9 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { formatNaira, formatDateTime, formatAPN } from "@/lib/utils";
+import { formatDualCurrencyLine, formatDateTime, formatAPN } from "@/lib/utils";
 import { getWithdrawalAction } from "@/server/actions/taskActions";
+import { getMyDisplayCountryAction } from "@/server/actions/userActions";
 import type { WithdrawalDoc } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ export default function WalletReceiptPage() {
   const router = useRouter();
   const wdId = params?.wdId as string;
   const [withdrawal, setWithdrawal] = useState<WithdrawalDoc | null>(null);
+  const [country, setCountry] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedTx, setCopiedTx] = useState(false);
@@ -38,7 +40,11 @@ export default function WalletReceiptPage() {
   const receiptRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async (id: string) => {
-    const res = (await getWithdrawalAction(id)) as any;
+    const [res, c] = await Promise.all([
+      getWithdrawalAction(id) as any,
+      getMyDisplayCountryAction(),
+    ]);
+    setCountry(c.country);
     if (!res) {
       setError("Withdrawal record not found");
       setLoaded(true);
@@ -130,9 +136,9 @@ export default function WalletReceiptPage() {
     lines.push(`Account number : ${withdrawal.bankDetails?.accountNumber ?? "—"}`);
     lines.push(`Account name   : ${withdrawal.bankDetails?.accountName ?? "—"}`);
     lines.push("");
-    lines.push(`Gross amount   : ${formatNaira(withdrawal.amount)}`);
-    lines.push(`Platform fee   : -${formatNaira(withdrawal.fee)}`);
-    lines.push(`Net deposit    : ${formatNaira(withdrawal.netAmount)}`);
+    lines.push(`Gross amount   : ${formatDualCurrencyLine(withdrawal.amount, country)}`);
+    lines.push(`Platform fee   : -${formatDualCurrencyLine(withdrawal.fee, country)}`);
+    lines.push(`Net deposit    : ${formatDualCurrencyLine(withdrawal.netAmount, country)}`);
     if (withdrawal.note) lines.push(`\nNote: ${withdrawal.note}`);
     const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -213,7 +219,7 @@ export default function WalletReceiptPage() {
                 Net amount
               </div>
               <div className="text-2xl font-extrabold text-gradient-gold">
-                {formatNaira(withdrawal.netAmount)}
+                {formatDualCurrencyLine(withdrawal.netAmount, country)}
               </div>
               <div className="text-[11px] text-white/60 mt-0.5">
                 ≈ {formatAPN(withdrawal.netAmount)} APN
@@ -272,19 +278,19 @@ export default function WalletReceiptPage() {
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
               <div className="col-span-2 h-px bg-white/10" />
               <div className="text-white/60">Gross amount</div>
-              <div className="text-right text-white">{formatNaira(withdrawal.amount)}</div>
+              <div className="text-right text-white">{formatDualCurrencyLine(withdrawal.amount, country)}</div>
 
               <div className="text-white/60 flex items-center gap-1">
                 Platform fee
               </div>
               <div className="text-right text-white/80">
-                -{formatNaira(withdrawal.fee)}
+                -{formatDualCurrencyLine(withdrawal.fee, country)}
               </div>
 
               <div className="col-span-2 h-px bg-white/10" />
               <div className="text-white/80 font-semibold text-sm">Net deposit</div>
               <div className="text-right text-sherryblossom-gold font-extrabold text-sm">
-                {formatNaira(withdrawal.netAmount)}
+                {formatDualCurrencyLine(withdrawal.netAmount, country)}
               </div>
             </div>
 

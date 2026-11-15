@@ -21,7 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { formatNaira, formatAPN } from "@/lib/utils";
+import { formatDualCurrencyLine, formatAPN, resolveDisplayCountry } from "@/lib/utils";
 import { getCurrentUserDataAction, listMyBankAccountsAction } from "@/server/actions/userActions";
 import { requestWithdrawalAction } from "@/server/actions/taskActions";
 import type { UserDoc, VerifiedBankAccount } from "@/types";
@@ -112,6 +112,7 @@ export default function WithdrawPageClient() {
   }, [load]);
 
   const balance = user?.balance ?? 0;
+  const country = resolveDisplayCountry(user?.country, user?.phone);
 
   useEffect(() => {
     if (!amountInput) {
@@ -123,11 +124,11 @@ export default function WithdrawPageClient() {
       return;
     }
     if (Number(amountInput) < MIN_WITHDRAWAL) {
-      setCustomAmountError(`Minimum amount is ${formatNaira(MIN_WITHDRAWAL)}`);
+      setCustomAmountError(`Minimum amount is ${formatDualCurrencyLine(MIN_WITHDRAWAL, country)}`);
       return;
     }
     if (Number(amountInput) > MAX_WITHDRAWAL) {
-      setCustomAmountError(`Maximum amount is ${formatNaira(MAX_WITHDRAWAL)}`);
+      setCustomAmountError(`Maximum amount is ${formatDualCurrencyLine(MAX_WITHDRAWAL, country)}`);
       return;
     }
     if (Number(amountInput) > balance) {
@@ -139,7 +140,7 @@ export default function WithdrawPageClient() {
       return;
     }
     setCustomAmountError("");
-  }, [amountInput, balance]);
+  }, [amountInput, balance, country]);
 
   function selectChip(v: number) {
     setAmountInput(String(v));
@@ -216,7 +217,7 @@ export default function WithdrawPageClient() {
             <Banknote size={20} className="text-sherryblossom-gold" /> Withdraw
           </h1>
           <p className="text-xs text-white/60 mt-0.5">
-            Available: <span className="text-white font-semibold">{formatAPN(balance)} · {formatNaira(balance)}</span>
+            Available: <span className="text-white font-semibold">{formatAPN(balance)} · {formatDualCurrencyLine(balance, country)}</span>
           </p>
         </div>
       </div>
@@ -226,7 +227,7 @@ export default function WithdrawPageClient() {
           <CardTitle className="text-sm flex items-center gap-2">
             <Lock size={14} className="text-sherryblossom-gold" /> Secure withdrawal
             <span className="ml-auto text-[11px] font-normal text-white/60 flex items-center gap-1">
-              <Info size={12} /> Min {formatNaira(MIN_WITHDRAWAL)} · Max {formatNaira(MAX_WITHDRAWAL)}
+              <Info size={12} /> Min {formatAPN(MIN_WITHDRAWAL)} · Max {formatAPN(MAX_WITHDRAWAL)}
             </span>
           </CardTitle>
         </CardHeader>
@@ -252,7 +253,7 @@ export default function WithdrawPageClient() {
                         : "border-white/10 bg-white/5 text-white hover:bg-white/10",
                     )}
                   >
-                    {formatNaira(v)}
+                    {formatAPN(v)}
                   </button>
                 );
               })}
@@ -280,20 +281,20 @@ export default function WithdrawPageClient() {
             <div className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-white/70">Gross amount</span>
-                <span className="text-white">{formatNaira(numericAmount)}</span>
+                <span className="text-white">{formatDualCurrencyLine(numericAmount, country)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-white/60 flex items-center gap-1">
                   Platform fee ({(WITHDRAWAL_FEE_PCT * 100).toFixed(0)}%)
                 </span>
-                <span className="text-white/80">-{formatNaira(platformFee)}</span>
+                <span className="text-white/80">-{formatDualCurrencyLine(platformFee, country)}</span>
               </div>
               {WITHDRAWAL_PROCESSING_FEE_PCT > 0 ? (
                 <div className="flex items-center justify-between">
                   <span className="text-white/60 flex items-center gap-1">
                     Processing fee ({(WITHDRAWAL_PROCESSING_FEE_PCT * 100).toFixed(2)}%)
                   </span>
-                  <span className="text-white/80">-{formatNaira(processingFee)}</span>
+                  <span className="text-white/80">-{formatDualCurrencyLine(processingFee, country)}</span>
                 </div>
               ) : null}
               <div className="h-px bg-white/10 my-1" />
@@ -303,13 +304,13 @@ export default function WithdrawPageClient() {
                   "font-bold",
                   net > 0 ? "text-sherryblossom-gold" : "text-red-300",
                 )}>
-                  {formatNaira(net)}
+                  {formatDualCurrencyLine(net, country)}
                 </span>
               </div>
               {numericAmount > balance ? (
                 <div className="mt-2 rounded-lg border border-red-400/30 bg-red-500/10 text-red-200 p-2 text-[11px] flex items-center gap-1.5">
                   <AlertCircle size={12} />
-                  Insufficient balance. Your current balance is {formatNaira(balance)}.
+                  Insufficient balance. Your current balance is {formatDualCurrencyLine(balance, country)}.
                 </div>
               ) : null}
               {net <= 0 && numericAmount > 0 ? (

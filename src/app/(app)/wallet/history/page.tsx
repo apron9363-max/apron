@@ -5,22 +5,30 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Banknote, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { formatDateTime, formatNaira } from "@/lib/utils";
+import { formatDateTime, formatDualCurrencyLine } from "@/lib/utils";
 import { listMyWithdrawalsAction } from "@/server/actions/taskActions";
+import { getMyDisplayCountryAction } from "@/server/actions/userActions";
 import type { WithdrawalDoc } from "@/types";
 import { cn } from "@/lib/utils";
 
 export default function WithdrawalHistoryClient() {
   const router = useRouter();
   const [withdrawals, setWithdrawals] = useState<WithdrawalDoc[]>([]);
+  const [country, setCountry] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
   const [, startTx] = useTransition();
   const [filter, setFilter] = useState<"all" | "pending" | "paid" | "rejected">("all");
 
   function load() {
     startTx(async () => {
-      listMyWithdrawalsAction()
-        .then((r: any) => setWithdrawals(r.withdrawals ?? []))
+      Promise.all([
+        listMyWithdrawalsAction() as any,
+        getMyDisplayCountryAction(),
+      ])
+        .then(([r, c]) => {
+          setWithdrawals(r.withdrawals ?? []);
+          setCountry(c.country);
+        })
         .finally(() => setLoaded(true));
     });
   }
@@ -115,8 +123,8 @@ export default function WithdrawalHistoryClient() {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-sm font-semibold text-white">{formatNaira(w.netAmount)}</div>
-                <div className="text-[11px] text-white/50">Gross {formatNaira(w.amount)}</div>
+                <div className="text-sm font-semibold text-white">{formatDualCurrencyLine(w.netAmount, country)}</div>
+                <div className="text-[11px] text-white/50">Gross {formatDualCurrencyLine(w.amount, country)}</div>
               </div>
             </Link>
           ))}

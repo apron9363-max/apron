@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HandCoins, Banknote, Clock, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { formatNaira } from "@/lib/utils";
+import { formatDualCurrencyLine, resolveDisplayCountry } from "@/lib/utils";
 import { getCurrentUserDataAction } from "@/server/actions/userActions";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function LoansPage() {
   const { user } = await getCurrentUserDataAction();
   if (!user) return null;
+  const country = resolveDisplayCountry(user.country, user.phone);
   const eligibility = Math.min(
     50_000,
     Math.max(5_000, Math.round(user.balance * 2 + user.taskBalance * 3)),
@@ -32,10 +33,10 @@ export default async function LoansPage() {
             Your maximum eligibility
           </div>
           <div className="mt-1 text-4xl font-bold text-gradient-gold">
-            {formatNaira(eligibility)}
+            {formatDualCurrencyLine(eligibility, country)}
           </div>
           <div className="mt-2 text-xs text-white/60">
-            Based on your current balance of {formatNaira(Math.max(0, user.balance))}.
+            Based on your current balance of {formatDualCurrencyLine(Math.max(0, user.balance), country)}.
           </div>
         </CardContent>
       </Card>
@@ -56,7 +57,7 @@ export default async function LoansPage() {
             >
               <div>
                 <div className="text-lg font-semibold text-white">
-                  {formatNaira(offer.amount)}
+                  {formatDualCurrencyLine(offer.amount, country)}
                 </div>
                 <div className="text-xs text-white/60">
                   {offer.term} · Interest {offer.rate}

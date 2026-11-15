@@ -45,6 +45,47 @@ export const PLAN_IDS = {
   elite: "elite",
 } as const;
 
+/**
+ * Country → local currency mapping. Keys MUST match `REGISTER_COUNTRIES` in
+ * `lib/validations/schemas.ts` so the country selected at onboarding maps to a
+ * currency. `dialCode` mirrors the registration list and is used to resolve a
+ * country for accounts created before `country` was persisted.
+ */
+export const COUNTRY_CURRENCY: Record<
+  string,
+  { code: string; locale: string; dialCode: string; decimals: number }
+> = {
+  Nigeria: { code: "NGN", locale: "en-NG", dialCode: "+234", decimals: 0 },
+  Uganda: { code: "UGX", locale: "en-UG", dialCode: "+256", decimals: 0 },
+  Ghana: { code: "GHS", locale: "en-GH", dialCode: "+233", decimals: 2 },
+  Kenya: { code: "KES", locale: "en-KE", dialCode: "+254", decimals: 2 },
+  "Burkina Faso": { code: "XOF", locale: "fr-BF", dialCode: "+226", decimals: 0 },
+  "South Africa": { code: "ZAR", locale: "en-ZA", dialCode: "+27", decimals: 2 },
+  Malawi: { code: "MWK", locale: "en-MW", dialCode: "+265", decimals: 2 },
+};
+
+export const DEFAULT_COUNTRY = "Nigeria";
+
+/**
+ * Fixed FX rates: local currency units per 1 USD. Static by design (no network
+ * dependency) — update these constants when the rates change.
+ */
+export const LOCAL_PER_USD: Record<string, number> = {
+  NGN: 1500,
+  UGX: 3800,
+  GHS: 15.5,
+  KES: 130,
+  XOF: 600,
+  ZAR: 18.5,
+  MWK: 1740,
+};
+
+/**
+ * Platform peg kept from the legacy display: 1 APN is shown as ₦1 (NGN).
+ * All USD/local conversions derive from this single peg.
+ */
+export const APN_TO_NGN = 1;
+
 const FALLBACK_SITE_URL = "https://apron-two.vercel.app";
 
 /**

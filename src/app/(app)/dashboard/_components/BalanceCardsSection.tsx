@@ -7,7 +7,7 @@ import {
   History as HistoryIcon,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/StatCard";
-import { formatAPN, formatNaira } from "@/lib/utils";
+import { formatAPN, formatDualCurrencyLine } from "@/lib/utils";
 
 interface Trend {
   value: number;
@@ -22,6 +22,8 @@ interface BalanceCardsSectionProps {
   availableTrend: Trend;
   historicalTrend: Trend;
   sparklineData: { label: string; value: number }[];
+  /** Resolved display country; drives the dual-currency (USD + local) label. */
+  country: string;
 }
 
 export function BalanceCardsSection({
@@ -32,6 +34,7 @@ export function BalanceCardsSection({
   availableTrend,
   historicalTrend,
   sparklineData,
+  country,
 }: BalanceCardsSectionProps) {
   return (
     <section>
@@ -40,7 +43,7 @@ export function BalanceCardsSection({
           label="Available Balance"
           value={formatAPN(balance)}
           icon={<Wallet size={18} />}
-          sublabel={`≈ ${formatNaira(Math.max(0, balance))}`}
+          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, balance), country)}`}
           valueClassName="text-gradient-gold"
           trend={availableTrend}
           tooltip="Spendable APN coins. Use for tasks & withdrawals."

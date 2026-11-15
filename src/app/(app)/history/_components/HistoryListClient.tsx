@@ -25,7 +25,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { Select } from "@/components/ui/Select";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
-import { formatAPN, formatDateTime, formatNaira, cn } from "@/lib/utils";
+import { formatAPN, formatDateTime, formatDualCurrencyLine, cn } from "@/lib/utils";
 import {
   exportHistoryCsvAction,
   listHistoryPaginatedAction,
@@ -84,10 +84,12 @@ export default function HistoryListClient({
   initialRows,
   initialNextCursor,
   initialHasMore,
+  country,
 }: {
   initialRows: HistoryPageRow[];
   initialNextCursor: { id: string; kind: "earning" | "withdrawal" } | null;
   initialHasMore: boolean;
+  country: string;
 }) {
   const { toast } = useToast();
   const [rows, setRows] = useState<HistoryPageRow[]>(initialRows);
@@ -220,8 +222,8 @@ export default function HistoryListClient({
         <StatCard label="Earnings" value={stats.earningsCount} iconColor="text-sherryblossom-gold" icon={<Gift size={18} />} />
         <StatCard label="Withdrawals" value={stats.withdrawalsCount} iconColor="text-sherryblossom-pink" icon={<Banknote size={18} />} />
         <StatCard
-          label="Net (APN - NGN)"
-          value={`${formatAPN(stats.earnedSum)} / ₦${stats.wdSum.toLocaleString()}`}
+          label="Net (APN - local)"
+          value={`${formatAPN(stats.earnedSum)} / ${formatDualCurrencyLine(stats.wdSum, country)}`}
           iconColor="text-white/80"
           icon={<Wallet size={18} />}
         />
@@ -297,7 +299,7 @@ export default function HistoryListClient({
         <>
           <div className="flex flex-col gap-2" role="list" aria-label="Activity rows">
             {rows.map((r) => (
-              <RowCard key={`${r.kind}-${r.id}`} row={r} />
+              <RowCard key={`${r.kind}-${r.id}`} row={r} country={country} />
             ))}
           </div>
           {hasMore ? (
@@ -313,7 +315,7 @@ export default function HistoryListClient({
   );
 }
 
-function RowCard({ row }: { row: HistoryPageRow }) {
+function RowCard({ row, country }: { row: HistoryPageRow; country: string }) {
   if (row.kind === "earning") {
     return (
       <Card role="listitem" aria-label={`Earning ${row.id}`}>
@@ -364,12 +366,12 @@ function RowCard({ row }: { row: HistoryPageRow }) {
             ) : null}
           </div>
           <div className="text-[10px] text-white/40 mt-0.5">
-            Amount ₦{formatNaira(row.amount)} · Fee ₦{formatNaira(row.fee)}
+            Amount {formatDualCurrencyLine(row.amount, country)} · Fee {formatDualCurrencyLine(row.fee, country)}
           </div>
         </div>
         <div className="text-right shrink-0">
           <div className="text-sm font-semibold text-white/80">
-            -₦{formatNaira(row.netAmount)}
+            -{formatDualCurrencyLine(row.netAmount, country)}
           </div>
           <div className="text-[10px] text-white/40">net</div>
         </div>

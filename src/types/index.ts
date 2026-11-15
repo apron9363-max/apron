@@ -68,6 +68,8 @@ export interface UserDoc {
   name: string;
   email: string;
   phone: string;
+  /** Country selected at onboarding; drives the dashboard currency. */
+  country?: string;
   role: Role;
   plan: PlanId;
   planExpiresAt: number | null;
@@ -96,11 +98,16 @@ export interface CoachDoc {
   name: string;
   email: string;
   phone: string;
+  /** Country captured when the admin registers the coach; drives currency. */
+  country?: string;
   referralCode: string;
   status: CoachStatus;
   /** Admin uid that registered this coach. */
   createdBy: string;
   referralsCount: number;
+  /** Referral commission accrued from referred users (APN). */
+  balance?: number;
+  taskBalance?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -109,8 +116,12 @@ export interface CoachDashboardData {
   name: string;
   email: string;
   phone: string;
+  /** Resolved display country (stored country, else phone dial code). */
+  country: string;
   referralCode: string;
   referralsCount: number;
+  balance: number;
+  taskBalance: number;
   status: string;
   createdAt: number;
 }

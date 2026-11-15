@@ -3,7 +3,7 @@ import { Crown, Check, ArrowRight, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
-import { formatAPN, formatNaira } from "@/lib/utils";
+import { formatAPN, formatDualCurrencyLine, resolveDisplayCountry } from "@/lib/utils";
 import {
   getCurrentUserDataAction,
   getPlansAction,
@@ -18,6 +18,7 @@ export default async function PlansPage() {
     getCurrentUserDataAction(),
     getPlansAction(),
   ]);
+  const country = resolveDisplayCountry(user?.country, user?.phone);
 
   return (
     <div className="flex flex-col gap-5">
@@ -65,7 +66,7 @@ export default async function PlansPage() {
                 </div>
                 <div className="mt-2 flex items-end gap-2">
                   <div className="text-3xl font-bold text-white">
-                    {plan.price === 0 ? "Free" : formatNaira(plan.price)}
+                    {plan.price === 0 ? "Free" : formatDualCurrencyLine(plan.price, country)}
                   </div>
                   {isPaid ? (
                     <span className="pb-1 text-sm text-white/60">/ month</span>

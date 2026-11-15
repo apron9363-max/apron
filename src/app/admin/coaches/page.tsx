@@ -20,7 +20,7 @@ import {
   adminCreateCoachAction,
   adminSetCoachStatusAction,
 } from "@/server/actions/adminActions";
-import { adminCreateCoachSchema } from "@/lib/validations/schemas";
+import { adminCreateCoachSchema, REGISTER_COUNTRIES } from "@/lib/validations/schemas";
 import { SITE_URL } from "@/lib/constants";
 import { formatDateTime, cn } from "@/lib/utils";
 import type { CoachDoc } from "@/types";
@@ -29,10 +29,26 @@ type FormState = {
   name: string;
   email: string;
   phone: string;
+  country: string;
   password: string;
 };
 
-const EMPTY_FORM: FormState = { name: "", email: "", phone: "", password: "" };
+const EMPTY_FORM: FormState = {
+  name: "",
+  email: "",
+  phone: "",
+  country: "",
+  password: "",
+};
+
+const COUNTRY_OPTIONS = REGISTER_COUNTRIES.map((c) => ({
+  value: c.name,
+  label: `${c.name} (${c.dialCode})`,
+}));
+
+const COUNTRY_DIAL_CODES: Record<string, string> = Object.fromEntries(
+  REGISTER_COUNTRIES.map((c) => [c.name, c.dialCode]),
+);
 
 export default function AdminCoachesClient() {
   const [coaches, setCoaches] = useState<CoachDoc[]>([]);
@@ -323,6 +339,23 @@ export default function AdminCoachesClient() {
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             error={formErrors.email}
+          />
+          <Select
+            label="Country *"
+            placeholder="Select a country"
+            options={COUNTRY_OPTIONS}
+            value={form.country}
+            error={formErrors.country}
+            onChange={(country) => {
+              setForm((f) => {
+                const dialCode = COUNTRY_DIAL_CODES[country];
+                return {
+                  ...f,
+                  country,
+                  phone: dialCode ? `${dialCode} ` : f.phone,
+                };
+              });
+            }}
           />
           <Input
             label="Phone *"

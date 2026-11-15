@@ -41,7 +41,8 @@ import {
   refreshDashboardRateOutputSchema,
   saveQuickLinksSchema,
 } from "@/lib/validations/schemas";
-import { MAX_BANK_ACCOUNTS } from "@/lib/constants";
+import { MAX_BANK_ACCOUNTS, DEFAULT_COUNTRY } from "@/lib/constants";
+import { resolveDisplayCountry } from "@/lib/utils";
 import {
   floorHourBucketOf,
   projectUserAccrualBalance,
@@ -109,6 +110,24 @@ async function countReferralSignups(uid: string): Promise<number> {
     .count()
     .get();
   return Number(snap.data().count ?? 0);
+}
+
+/**
+ * Lightweight lookup for the signed-in user's display country, so components
+ * that only need the currency (e.g. withdrawal lists, receipts) don't have to
+ * fetch the full dashboard payload.
+ */
+export async function getMyDisplayCountryAction(): Promise<{
+  ok: boolean;
+  country: string;
+}> {
+  const session = await verifySessionCookie();
+  if (!session) return { ok: false, country: DEFAULT_COUNTRY };
+  const user = await getUser(session.uid);
+  return {
+    ok: true,
+    country: resolveDisplayCountry(user?.country, user?.phone),
+  };
 }
 
 export async function getCurrentUserDataAction(): Promise<EnrichedDashboardPayload> {

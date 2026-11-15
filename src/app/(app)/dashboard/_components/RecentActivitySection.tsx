@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { History as HistoryIcon, Coins, Banknote } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
-import { formatAPN, formatNaira, formatDateTime } from "@/lib/utils";
+import { formatAPN, formatDualCurrencyLine, formatDateTime } from "@/lib/utils";
 
 interface ActivityItemBase {
   id: string;
@@ -21,11 +21,14 @@ interface WithdrawalItem extends ActivityItemBase {
 interface RecentActivitySectionProps {
   earnings: EarningItem[];
   withdrawals: WithdrawalItem[];
+  /** Resolved display country; drives the dual-currency (USD + local) label. */
+  country: string;
 }
 
 export function RecentActivitySection({
   earnings,
   withdrawals,
+  country,
 }: RecentActivitySectionProps) {
   const items = [...earnings, ...withdrawals]
     .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
@@ -59,7 +62,7 @@ export function RecentActivitySection({
               : `Withdrawal · ${(item as WithdrawalItem).status}`;
             const amount = isEarning
               ? `+${formatAPN((item as EarningItem).amount)}`
-              : `-${formatNaira((item as WithdrawalItem).netAmount)}`;
+              : `-${formatDualCurrencyLine((item as WithdrawalItem).netAmount, country)}`;
             const color = isEarning ? "text-sherryblossom-gold" : "text-white/80";
             return (
               <div
