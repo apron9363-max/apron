@@ -214,9 +214,18 @@ function RegisterContent() {
         />
 
         <div className="rounded-xl border border-sherryblossom-gold/40 bg-sherryblossom-gold/10 p-3 text-sm text-sherryblossom-gold">
-          Don&apos;t have a referral code? A referral code is required to register.
-          Please contact a coach to obtain one before creating your account.
+          Don&apos;t have a referral code? A referral code is required to
+          register.{" "}
+          <Link href="/coaches" className="underline underline-offset-2 hover:text-white">
+            Please contact a coach to obtain one before creating your account.
+          </Link>
         </div>
+
+        <Link href="/coaches" className="block">
+          <Button type="button" variant="outline" size="lg" className="w-full">
+            Please contact a coach to obtain a referral code
+          </Button>
+        </Link>
 
         <Button type="submit" size="lg" loading={submitting} className="mt-2 w-full">
           {submitting ? "Creating account…" : "Create account"}

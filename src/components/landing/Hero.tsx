@@ -28,7 +28,7 @@ export default function Hero() {
           href="/register"
           className="btn-primary px-8 py-4 text-base shadow-gold sm:text-lg"
         >
-          Join us today — it&apos;s free
+          Join us today and start earning
         </Link>
       </div>
 
