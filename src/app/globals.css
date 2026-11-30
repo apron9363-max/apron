@@ -56,7 +56,7 @@
   --sherryblossom-pink:      #FF3CBE;
   --sherryblossom-pink-dark: #D62DA0;
   --foreground:      #FFFFFF;
-  --background:      linear-gradient(180deg, #2E0C4E 0%, #100422 100%);
+  --background:      #C0392B;
 }
 
 * {
@@ -69,7 +69,7 @@ body {
   margin: 0;
   min-height: 100%;
   color: var(--foreground);
-  background: linear-gradient(180deg, #2e0c4e 0%, #100422 100%);
+  background: #c0392b;
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

@@ -94,7 +94,7 @@ const config: Config = {
         widerPlus: "0.08em",
       },
       backgroundImage: {
-        "sherryblossom-gradient": "linear-gradient(180deg, #2E0C4E 0%, #100422 100%)",
+        "sherryblossom-gradient": "linear-gradient(180deg, #C0392B 0%, #C0392B 100%)",
       },
       boxShadow: {
         glass: "0 8px 32px 0 rgba(0, 0, 0, 0.36)",
