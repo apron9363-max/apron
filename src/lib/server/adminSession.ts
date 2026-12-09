@@ -35,8 +35,11 @@ function resolveHmacSecret(): string {
   const found = candidates.find((v) => typeof v === "string" && v.length > 0);
   if (!found) {
     if (process.env.NODE_ENV !== "production") {
-      const secret =
-        "dev-ephemeral-admin-hmac-key-do-not-use-in-production-" + Date.now();
+      // Deterministic dev-only fallback. Using a stable value (instead of a
+      // per-process random one) keeps admin sessions valid across dev-server
+      // restarts and recompiles, so a running admin tab does not suddenly get
+      // "Forbidden" from server actions after a reload.
+      const secret = "dev-admin-hmac-key-do-not-use-in-production";
       g[CACHE_KEY] = secret;
       return secret;
     }

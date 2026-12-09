@@ -66,12 +66,17 @@ export default function AdminCoachesClient() {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const res = (await adminListCoachesAction({
-      search: query.trim() || undefined,
-      status: statusFilter as "all" | "active" | "suspended",
-    })) as { ok: boolean; coaches?: CoachDoc[] };
-    setCoaches(res.coaches ?? []);
-    setLoading(false);
+    try {
+      const res = (await adminListCoachesAction({
+        search: query.trim() || undefined,
+        status: statusFilter as "all" | "active" | "suspended",
+      })) as { ok?: boolean; coaches?: CoachDoc[] };
+      setCoaches(res?.coaches ?? []);
+    } catch {
+      setCoaches([]);
+    } finally {
+      setLoading(false);
+    }
   }, [query, statusFilter]);
 
   useEffect(() => {
@@ -95,15 +100,20 @@ export default function AdminCoachesClient() {
   async function handleToggleStatus(coach: CoachDoc) {
     const to = coach.status === "active" ? "suspended" : "active";
     setBusy(`status-${coach.uid}`);
-    const res = (await adminSetCoachStatusAction({
-      uid: coach.uid,
-      status: to,
-    })) as { ok: boolean; error?: string };
-    setBusy(null);
-    if (res.ok) {
-      setCoaches((prev) =>
-        prev.map((c) => (c.uid === coach.uid ? { ...c, status: to } : c)),
-      );
+    try {
+      const res = (await adminSetCoachStatusAction({
+        uid: coach.uid,
+        status: to,
+      })) as { ok: boolean; error?: string };
+      if (res.ok) {
+        setCoaches((prev) =>
+          prev.map((c) => (c.uid === coach.uid ? { ...c, status: to } : c)),
+        );
+      }
+    } catch {
+      // Ignore; the row keeps its previous status.
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -120,33 +130,43 @@ export default function AdminCoachesClient() {
     }
     setFormErrors({});
     setSaving(true);
-    const res = (await adminCreateCoachAction(parsed.data)) as {
-      ok: boolean;
-      coach?: CoachDoc;
-      error?: unknown;
-    };
-    setSaving(false);
-    if (res.ok) {
-      setOpenCreate(false);
-      setForm(EMPTY_FORM);
-      void refresh();
-      return;
-    }
-    const err = res.error;
-    if (err && typeof err === "object") {
-      const errs: Record<string, string> = {};
-      for (const [k, v] of Object.entries(err as Record<string, unknown>)) {
-        if (Array.isArray(v) && v[0]) errs[k === "_" ? "form" : k] = String(v[0]);
+    try {
+      const res = (await adminCreateCoachAction(parsed.data)) as {
+        ok?: boolean;
+        coach?: CoachDoc;
+        error?: unknown;
+      };
+      if (res?.ok) {
+        setOpenCreate(false);
+        setForm(EMPTY_FORM);
+        void refresh();
+        return;
       }
-      if (errs.form) {
-        setFormError(errs.form);
-        delete errs.form;
+      const err = res?.error;
+      if (err && typeof err === "object") {
+        const errs: Record<string, string> = {};
+        for (const [k, v] of Object.entries(err as Record<string, unknown>)) {
+          if (Array.isArray(v) && v[0]) errs[k === "_" ? "form" : k] = String(v[0]);
+        }
+        if (errs.form) {
+          setFormError(errs.form);
+          delete errs.form;
+        }
+        setFormErrors(errs);
+      } else if (typeof err === "string") {
+        setFormError(err);
+      } else {
+        setFormError("Failed to create coach");
       }
-      setFormErrors(errs);
-    } else if (typeof err === "string") {
-      setFormError(err);
-    } else {
-      setFormError("Failed to create coach");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      setFormError(
+        msg === "Forbidden"
+          ? "Your admin session has expired. Please sign in again."
+          : msg || "Failed to create coach. Please try again.",
+      );
+    } finally {
+      setSaving(false);
     }
   }
 
