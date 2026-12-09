@@ -222,7 +222,12 @@ function RegisterContent() {
         </div>
 
         <Link href="/coaches" className="block">
-          <Button type="button" variant="outline" size="lg" className="w-full">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="h-auto min-h-[3.5rem] w-full whitespace-normal px-4 py-3 text-center text-sm leading-snug md:text-base"
+          >
             Please contact a coach to obtain a referral code
           </Button>
         </Link>
