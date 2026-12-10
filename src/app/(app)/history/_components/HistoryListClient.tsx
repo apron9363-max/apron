@@ -222,7 +222,7 @@ export default function HistoryListClient({
         <StatCard label="Earnings" value={stats.earningsCount} iconColor="text-sherryblossom-gold" icon={<Gift size={18} />} />
         <StatCard label="Withdrawals" value={stats.withdrawalsCount} iconColor="text-sherryblossom-pink" icon={<Banknote size={18} />} />
         <StatCard
-          label="Net (APN - local)"
+          label="Net (SBC - local)"
           value={`${formatAPN(stats.earnedSum)} / ${formatDualCurrencyLine(stats.wdSum, country)}`}
           iconColor="text-white/80"
           icon={<Wallet size={18} />}
@@ -287,7 +287,7 @@ export default function HistoryListClient({
                 <div className="mt-3 flex justify-center">
                   <Link href="/tasks">
                     <Button variant="outline" size="sm">
-                      Earn your first APN <ArrowRight size={12} />
+                      Earn your first SBC <ArrowRight size={12} />
                     </Button>
                   </Link>
                 </div>

@@ -10,6 +10,7 @@ import {
   FileText,
   Banknote,
   Shield,
+  Wallet,
   Settings as SettingsIcon,
   Crown,
 } from "lucide-react";
@@ -32,6 +33,9 @@ type FormState = {
   maxWithdrawal: string;
   duplicateWithdrawalWindowMs: string;
   maxBankAccounts: string;
+  depositBankName: string;
+  depositBankAccountNumber: string;
+  depositBankAccountName: string;
   note: string;
 };
 
@@ -43,6 +47,9 @@ const DEFAULTS: FormState = {
   maxWithdrawal: "500000",
   duplicateWithdrawalWindowMs: "60000",
   maxBankAccounts: "5",
+  depositBankName: "",
+  depositBankAccountNumber: "",
+  depositBankAccountName: "",
   note: "",
 };
 
@@ -77,6 +84,13 @@ export default function AdminSettingsClient() {
             s.duplicateWithdrawalWindowMs ?? DEFAULTS.duplicateWithdrawalWindowMs,
           ),
           maxBankAccounts: String(s.maxBankAccounts ?? DEFAULTS.maxBankAccounts),
+          depositBankName: String(s.depositBankName ?? DEFAULTS.depositBankName),
+          depositBankAccountNumber: String(
+            s.depositBankAccountNumber ?? DEFAULTS.depositBankAccountNumber,
+          ),
+          depositBankAccountName: String(
+            s.depositBankAccountName ?? DEFAULTS.depositBankAccountName,
+          ),
           note: "",
         };
         setForm(next);
@@ -96,7 +110,10 @@ export default function AdminSettingsClient() {
     form.minWithdrawal !== initial.minWithdrawal ||
     form.maxWithdrawal !== initial.maxWithdrawal ||
     form.duplicateWithdrawalWindowMs !== initial.duplicateWithdrawalWindowMs ||
-    form.maxBankAccounts !== initial.maxBankAccounts;
+    form.maxBankAccounts !== initial.maxBankAccounts ||
+    form.depositBankName !== initial.depositBankName ||
+    form.depositBankAccountNumber !== initial.depositBankAccountNumber ||
+    form.depositBankAccountName !== initial.depositBankAccountName;
 
   const validation = validate(form);
 
@@ -114,6 +131,11 @@ export default function AdminSettingsClient() {
       },
     );
     if (form.note.trim()) payload.note = form.note.trim();
+    (["depositBankName", "depositBankAccountNumber", "depositBankAccountName"] as const).forEach(
+      (k) => {
+        if (form[k] !== initial[k]) payload[k] = form[k].trim();
+      },
+    );
     const res = (await adminUpdateSettingsAction(payload)) as any;
     setSaving(false);
     if (res.ok) {
@@ -201,7 +223,7 @@ export default function AdminSettingsClient() {
           </CardHeader>
           <CardContent className="space-y-3">
             <NumField
-              label="Referral bonus (APN)"
+              label="Referral bonus (SBC)"
               sub="Credited to referrer on referee's first purchase."
               value={form.referralBonus}
               onChange={(v) => setForm({ ...form, referralBonus: v })}
@@ -268,6 +290,40 @@ export default function AdminSettingsClient() {
                 onChange={(v) => setForm({ ...form, maxBankAccounts: v })}
               />
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex-row items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
+              <Wallet size={16} />
+            </span>
+            <div>
+              <CardTitle>Coin deposit account</CardTitle>
+              <p className="mt-0.5 text-xs text-white/60">
+                The bank account users transfer to when buying SherryBlossom Coin.
+              </p>
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <TextField
+              label="Bank name"
+              sub="e.g. Access Bank"
+              value={form.depositBankName}
+              onChange={(v) => setForm({ ...form, depositBankName: v })}
+            />
+            <TextField
+              label="Account number"
+              sub="10 digits"
+              value={form.depositBankAccountNumber}
+              onChange={(v) => setForm({ ...form, depositBankAccountNumber: v })}
+            />
+            <TextField
+              label="Account name"
+              sub="As registered on the account"
+              value={form.depositBankAccountName}
+              onChange={(v) => setForm({ ...form, depositBankAccountName: v })}
+            />
           </CardContent>
         </Card>
 
@@ -347,6 +403,14 @@ function validate(form: FormState): { ok: boolean; errors: string[] } {
   if (!isFinite(dup) || dup < 0 || dup > 24 * 3600 * 1000) errors.push("Duplicate window must be a reasonable ms value (0–86,400,000).");
   const mb = num(form.maxBankAccounts);
   if (!isFinite(mb) || mb < 1 || mb > 20) errors.push("Max bank accounts must be between 1 and 20.");
+  const dName = form.depositBankName.trim();
+  const dNum = form.depositBankAccountNumber.trim();
+  const dAcct = form.depositBankAccountName.trim();
+  const anyBank = dName || dNum || dAcct;
+  if (anyBank && (!dName || !dNum || !dAcct))
+    errors.push("Deposit bank details must include bank name, account number and account name (or leave all blank).");
+  if (dNum && (!/^\d+$/.test(dNum) || dNum.length < 8))
+    errors.push("Deposit account number must be at least 8 digits.");
   return { ok: errors.length === 0, errors };
 }
 
@@ -376,6 +440,28 @@ function NumField({
         value={value}
         onChange={(e) => onChange(decimals ? e.target.value.replace(/[^0-9.]/g, "") : e.target.value.replace(/[^0-9]/g, ""))}
       />
+      {sub ? <div className="mt-1 text-[10px] text-white/50">{sub}</div> : null}
+    </div>
+  );
+}
+
+function TextField({
+  label,
+  sub,
+  value,
+  onChange,
+}: {
+  label: string;
+  sub?: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
+        {label}
+      </label>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} />
       {sub ? <div className="mt-1 text-[10px] text-white/50">{sub}</div> : null}
     </div>
   );

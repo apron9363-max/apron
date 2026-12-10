@@ -152,7 +152,7 @@ function RegisterContent() {
       <div>
         <h1 className="text-2xl font-bold text-white">Create your account</h1>
         <p className="mt-1 text-sm text-white/60">
-          Start earning APN coins today. Fields marked with * are required.
+          Start earning SBC coins today. Fields marked with * are required.
         </p>
       </div>
 

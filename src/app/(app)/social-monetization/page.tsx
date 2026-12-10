@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/Button";
 
 export default function SocialMonetizationPage() {
   const socials = [
-    { icon: Instagram, label: "Instagram", followers: "≥ 1,000", payout: "200 APN/task" },
-    { icon: Twitter, label: "X / Twitter", followers: "≥ 500", payout: "150 APN/task" },
-    { icon: Youtube, label: "YouTube", followers: "≥ 500 subs", payout: "400 APN/task" },
-    { icon: Share2, label: "TikTok", followers: "≥ 1,000", payout: "250 APN/task" },
+    { icon: Instagram, label: "Instagram", followers: "≥ 1,000", payout: "200 SBC/task" },
+    { icon: Twitter, label: "X / Twitter", followers: "≥ 500", payout: "150 SBC/task" },
+    { icon: Youtube, label: "YouTube", followers: "≥ 500 subs", payout: "400 SBC/task" },
+    { icon: Share2, label: "TikTok", followers: "≥ 1,000", payout: "250 SBC/task" },
   ];
 
   return (
@@ -30,7 +30,7 @@ export default function SocialMonetizationPage() {
                 Creator program
               </div>
               <div className="mt-1 text-2xl font-bold text-white">
-                Turn followers into APN
+                Turn followers into SBC
               </div>
               <div className="mt-1 text-sm text-white/70">
                 Share, post, review — get paid per task.
@@ -42,7 +42,7 @@ export default function SocialMonetizationPage() {
             <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
               <div className="text-white/60">Total payouts</div>
               <div className="mt-1 text-lg font-bold text-gradient-gold">
-                2.4M APN
+                2.4M SBC
               </div>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
@@ -52,7 +52,7 @@ export default function SocialMonetizationPage() {
             <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
               <div className="text-white/60">Avg / task</div>
               <div className="mt-1 text-lg font-bold text-sherryblossom-pink">
-                220 APN
+                220 SBC
               </div>
             </div>
           </div>

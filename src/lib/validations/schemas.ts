@@ -83,6 +83,13 @@ export const withdrawalRequestSchema = z.object({
 });
 export type WithdrawalRequestInput = z.infer<typeof withdrawalRequestSchema>;
 
+export const depositRequestSchema = z.object({
+  packageId: z.string().min(1, "Select a package"),
+  reference: z.string().min(3, "Enter your transfer reference").max(120),
+  proof: z.string().max(2000).optional().or(z.literal("")),
+});
+export type DepositRequestInput = z.infer<typeof depositRequestSchema>;
+
 export const planSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1).max(40),
@@ -192,6 +199,10 @@ export const statusSchema = z.object({
 });
 export const withdrawalDecisionSchema = z.object({
   wdId: z.string().min(1),
+  reason: z.string().max(400).optional().or(z.literal("")),
+});
+export const depositDecisionSchema = z.object({
+  depositId: z.string().min(1),
   reason: z.string().max(400).optional().or(z.literal("")),
 });
 export const referralBonusSchema = z.object({ amount: z.number().nonnegative() });
@@ -415,6 +426,13 @@ export type AdminListWithdrawalsInput = z.infer<typeof adminListWithdrawalsSchem
 export const adminExportWithdrawalsCsvSchema = adminListWithdrawalsSchema.omit({ limit: true });
 export type AdminExportWithdrawalsCsvInput = z.infer<typeof adminExportWithdrawalsCsvSchema>;
 
+export const adminListDepositsSchema = z.object({
+  status: z.enum(["all", "pending", "approved", "rejected"]).default("all"),
+  search: z.string().max(120).optional().or(z.literal("")),
+  limit: z.number().int().positive().max(1000).default(500),
+});
+export type AdminListDepositsInput = z.infer<typeof adminListDepositsSchema>;
+
 export const adminExportUsersCsvSchema = z.object({
   search: z.string().max(120).optional().or(z.literal("")),
   status: z.enum(["all", "active", "banned", "pending"]).default("all"),
@@ -430,6 +448,9 @@ export const adminUpdateSettingsSchema = z.object({
   maxWithdrawal: z.number().int().nonnegative().optional(),
   duplicateWithdrawalWindowMs: z.number().int().positive().optional(),
   maxBankAccounts: z.number().int().positive().max(20).optional(),
+  depositBankName: z.string().max(80).optional().or(z.literal("")),
+  depositBankAccountNumber: z.string().max(20).optional().or(z.literal("")),
+  depositBankAccountName: z.string().max(100).optional().or(z.literal("")),
   note: z.string().max(500).optional().or(z.literal("")),
 });
 export type AdminUpdateSettingsInput = z.infer<typeof adminUpdateSettingsSchema>;

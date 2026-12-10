@@ -35,7 +35,7 @@ export default function ContestPage() {
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
               <div className="text-white/60">Prize pool</div>
               <div className="mt-1 text-lg font-bold text-gradient-gold">
-                100,000 APN
+                100,000 SBC
               </div>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
@@ -68,7 +68,7 @@ export default function ContestPage() {
                 </div>
               </div>
               <div className="text-xs uppercase tracking-wide text-sherryblossom-gold font-semibold">
-                50k APN
+                50k SBC
               </div>
             </div>
           </div>
@@ -83,7 +83,7 @@ export default function ContestPage() {
                 </div>
               </div>
               <div className="text-xs uppercase tracking-wide text-sherryblossom-gold font-semibold">
-                25k APN
+                25k SBC
               </div>
             </div>
           </div>

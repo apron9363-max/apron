@@ -262,7 +262,7 @@ export default function WithdrawPageClient() {
 
           <div className="relative">
             <Input
-              label="Withdrawal amount (APN)"
+              label="Withdrawal amount (SBC)"
               type="text"
               inputMode="numeric"
               autoComplete="off"
@@ -273,7 +273,7 @@ export default function WithdrawPageClient() {
               onChange={(e) => onAmountChange(e.target.value)}
             />
             <div className="pointer-events-none absolute right-3 bottom-[10px] text-xs text-white/50">
-              APN
+              SBC
             </div>
           </div>
 

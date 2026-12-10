@@ -347,7 +347,7 @@ export function SideMenu({ open, onClose, onOpen, triggerRef }: SideMenuProps) {
             </span>
             {profile != null && (
               <span className="text-xs font-semibold text-white/80">
-                {profile.balance.toFixed(2)} APN
+                {profile.balance.toFixed(2)} SBC
               </span>
             )}
           </div>

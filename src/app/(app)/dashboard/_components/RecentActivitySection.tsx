@@ -51,7 +51,7 @@ export function RecentActivitySection({
         {items.length === 0 ? (
           <Card>
             <CardContent className="text-center text-sm text-white/60">
-              No activity yet. Complete a task to earn APN coins.
+              No activity yet. Complete a task to earn SBC coins.
             </CardContent>
           </Card>
         ) : (

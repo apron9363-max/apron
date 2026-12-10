@@ -46,7 +46,7 @@ export function BalanceCardsSection({
           sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, balance), country)}`}
           valueClassName="text-gradient-gold"
           trend={availableTrend}
-          tooltip="Spendable APN coins. Use for tasks & withdrawals."
+          tooltip="Spendable SBC coins. Use for tasks & withdrawals."
           sparklineData={sparklineData}
           sparklineColor="#FFC400"
         />
@@ -70,7 +70,7 @@ export function BalanceCardsSection({
           value={formatAPN(historicalSum30d)}
           icon={<HistoryIcon size={18} />}
           iconColor="text-sherryblossom-gold"
-          tooltip="Total APN earned in the last 30 days."
+          tooltip="Total SBC earned in the last 30 days."
           trend={historicalTrend}
         />
       </div>

@@ -131,7 +131,7 @@ function LoginContent() {
       <div>
         <h1 className="text-2xl font-bold text-white">Welcome back</h1>
         <p className="mt-1 text-sm text-white/60">
-          Sign in to continue earning APN coins.
+          Sign in to continue earning SBC coins.
         </p>
       </div>
 

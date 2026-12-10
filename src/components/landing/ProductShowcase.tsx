@@ -91,7 +91,7 @@ function DashboardPreview() {
       {/* Stat cards */}
       <div className="grid grid-cols-3 gap-2">
         <Stat label="Tasks" value="18" />
-        <Stat label="APN" value="1,240" />
+        <Stat label="SBC" value="1,240" />
         <Stat label="Referrals" value="7" />
       </div>
 

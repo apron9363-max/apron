@@ -42,7 +42,7 @@ export default function QuizCenterClient({ initialQuizzes }: { initialQuizzes: Q
           <HelpCircle size={22} className="text-sherryblossom-gold" /> Daily Quiz Center
         </h1>
         <p className="mt-1 text-sm text-white/60">
-          Complete quizzes to earn APN rewards. Each quiz can be attempted once per 24 hours.
+          Complete quizzes to earn SBC rewards. Each quiz can be attempted once per 24 hours.
         </p>
       </div>
 

@@ -172,7 +172,7 @@ export default function QuizFlowRenderer({ quizId, onExit }: { quizId: string; o
         alreadyPaid: res.alreadyPaid,
       });
       if (res.passed && res.reward > 0) {
-        toast({ title: `Earned +${formatAPN(res.reward)} APN!`, variant: "success" });
+        toast({ title: `Earned +${formatAPN(res.reward)}!`, variant: "success" });
       }
       router.refresh();
     });
@@ -493,7 +493,7 @@ function FinalCard({
           {passed && reward > 0
             ? alreadyPaid
               ? "Reward was already claimed for this period."
-              : `Your reward of +${formatAPN(reward)} APN has been added to your Task Balance.`
+              : `Your reward of +${formatAPN(reward)} has been added to your Task Balance.`
             : passed
             ? "You passed but no reward was issued."
             : "You didn't reach the pass threshold this time."}

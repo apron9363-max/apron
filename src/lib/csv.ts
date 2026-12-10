@@ -48,7 +48,7 @@ const CSV_HEADER = [
   "Date",
   "Type",
   "Source/Status",
-  "Amount (APN or NGN)",
+  "Amount (SBC or NGN)",
   "Reference ID",
   "Note",
 ];

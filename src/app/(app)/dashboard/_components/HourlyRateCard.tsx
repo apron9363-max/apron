@@ -127,7 +127,7 @@ export function HourlyRateCard({ initialRate, planDoc }: HourlyRateCardProps) {
       <CardHeader className="flex-row items-start justify-between gap-3">
         <div>
           <CardTitle className="text-base">
-            Hourly APN rate Trend (24h)
+            Hourly SBC rate Trend (24h)
           </CardTitle>
           <p className="mt-0.5 text-xs text-white/60">
             {planDoc?.name ?? "Plan"} · live rate per hour

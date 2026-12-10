@@ -37,7 +37,7 @@ export const Header = React.forwardRef<HTMLButtonElement, HeaderProps>(
                   SHERRYBLOSSOM
                 </span>
                 <span className="text-[11px] text-white/60 truncate">
-                  Earn APN, daily
+                  Earn SBC, daily
                 </span>
               </div>
             )}

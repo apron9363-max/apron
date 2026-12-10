@@ -42,7 +42,7 @@ export default function SkillAcademyPage() {
           <GraduationCap size={22} className="text-sherryblossom-gold" /> Skill Academy
         </h1>
         <p className="mt-1 text-sm text-white/60">
-          Learn new skills, earn APN bonuses for completed courses.
+          Learn new skills, earn SBC bonuses for completed courses.
         </p>
       </div>
 
@@ -57,7 +57,7 @@ export default function SkillAcademyPage() {
                 Complete 3 courses this week to unlock a bonus.
               </div>
               <div className="mt-1 text-sm text-white/70">
-                Earn up to 500 APN extra.
+                Earn up to 500 SBC extra.
               </div>
             </div>
             <Award className="text-sherryblossom-gold" size={32} />
@@ -88,7 +88,7 @@ export default function SkillAcademyPage() {
               <div className="text-right shrink-0">
                 <div className="text-xs text-white/60">Earn</div>
                 <div className="text-base font-bold text-gradient-gold">
-                  +{c.coins} APN
+                  +{c.coins} SBC
                 </div>
               </div>
             </CardHeader>

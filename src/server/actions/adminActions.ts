@@ -9,6 +9,9 @@ import {
   updateUser as updateUserHelper,
   updateWithdrawalStatus,
   getWithdrawal,
+  getDeposit,
+  listDepositsByStatus,
+  updateDepositStatus,
   upsertPlan,
   upsertTask,
   updateSettings,
@@ -48,6 +51,7 @@ import {
   statusSchema,
   taskUpsertSchema,
   withdrawalDecisionSchema,
+  depositDecisionSchema,
   adminOverviewSchema,
   adminListUsersSchema,
   adminUpdateBalanceSchema,
@@ -61,6 +65,7 @@ import {
   adminListWithdrawalsSchema,
   adminExportWithdrawalsCsvSchema,
   adminExportUsersCsvSchema,
+  adminListDepositsSchema,
   adminUpdateSettingsSchema,
   adminListPlanVersionsSchema,
   adminCreateCoachSchema,
@@ -75,6 +80,7 @@ import type {
   AdminOpsTask,
   BalanceEditLog,
   CoachDoc,
+  DepositDoc,
   PlanDoc,
   PlanVersionLog,
   SettingsDoc,
@@ -124,7 +130,7 @@ async function requireAdmin(): Promise<ActorInfo> {
 async function audit(
   actor: ActorInfo,
   action: AdminAuditAction,
-  target: { kind: "user" | "withdrawal" | "plan" | "settings" | "admin_task" | "coach"; id: string },
+  target: { kind: "user" | "withdrawal" | "deposit" | "plan" | "settings" | "admin_task" | "coach"; id: string },
   payload?: Record<string, unknown>,
   note?: string,
 ) {
@@ -542,6 +548,115 @@ export async function adminRejectWithdrawalAction(
   return { ok: true };
 }
 
+export async function adminListDepositsAction(
+  input?: z.infer<typeof adminListDepositsSchema>,
+) {
+  await requireAdmin();
+  const parsed = adminListDepositsSchema.safeParse(input ?? {});
+  if (!parsed.success) return { ok: false, error: "Invalid filters", deposits: [] };
+  const q = parsed.data;
+  const statuses: DepositDoc["status"][] =
+    q.status === "all"
+      ? ["pending", "approved", "rejected"]
+      : ([q.status] as DepositDoc["status"][]);
+  const all: DepositDoc[] = [];
+  for (const s of statuses) all.push(...(await listDepositsByStatus(s, q.limit)));
+  let deposits = all.sort((a, b) => b.createdAt - a.createdAt).slice(0, q.limit);
+  let enriched = await enrichDepositsWithUsers(deposits);
+  if (q.search) {
+    const s = q.search.toLowerCase().trim();
+    enriched = enriched.filter(
+      (d) =>
+        (d.userName ?? "").toLowerCase().includes(s) ||
+        (d.userEmail ?? "").toLowerCase().includes(s) ||
+        (d.reference ?? "").toLowerCase().includes(s) ||
+        d.id.toLowerCase().includes(s),
+    );
+  }
+  return { ok: true, deposits: enriched };
+}
+
+async function enrichDepositsWithUsers(deposits: DepositDoc[]) {
+  const userIds = Array.from(new Set(deposits.map((d) => d.userId)));
+  const users = new Map<string, { name: string; email: string }>();
+  for (const uid of userIds) {
+    const u = await getUser(uid);
+    if (u) users.set(uid, { name: u.name, email: u.email });
+  }
+  return deposits.map((d) => ({
+    ...d,
+    userName: users.get(d.userId)?.name ?? "",
+    userEmail: users.get(d.userId)?.email ?? "",
+  }));
+}
+
+export async function adminApproveDepositAction(
+  input: z.infer<typeof depositDecisionSchema>,
+) {
+  const actor = await requireAdmin();
+  const parsed = depositDecisionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Invalid input" };
+  const { depositId } = parsed.data;
+  const d = await getDeposit(depositId);
+  if (!d) return { ok: false, error: "Deposit not found" };
+  if (d.status !== "pending") return { ok: false, error: "Not pending" };
+
+  const user = await getUser(d.userId);
+  if (!user) return { ok: false, error: "User not found" };
+
+  const db = getAdminDb();
+  await db.runTransaction(async (tx) => {
+    const ref = db.collection(COLLECTIONS.users).doc(d.userId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new Error("Missing user");
+    const cur = snap.data() as Pick<UserDoc, "balance">;
+    tx.update(ref, {
+      balance: (cur.balance ?? 0) + d.coins,
+      updatedAt: Date.now(),
+    });
+  });
+
+  await updateDepositStatus(depositId, {
+    status: "approved",
+    processedAt: Date.now(),
+  });
+  await audit(
+    actor,
+    "deposit.approve",
+    { kind: "deposit", id: depositId },
+    { coins: d.coins, amountNgn: d.amountNgn, reference: d.reference },
+  );
+  return { ok: true, coins: d.coins };
+}
+
+export async function adminRejectDepositAction(
+  input: z.infer<typeof depositDecisionSchema>,
+) {
+  const actor = await requireAdmin();
+  const parsed = depositDecisionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Invalid input" };
+  const { depositId, reason } = parsed.data;
+  const d = await getDeposit(depositId);
+  if (!d) return { ok: false, error: "Deposit not found" };
+  if (d.status !== "pending") return { ok: false, error: "Not pending" };
+  if (!reason || reason.trim().length < 3)
+    return { ok: false, error: "A rejection reason is required" };
+
+  await updateDepositStatus(depositId, {
+    status: "rejected",
+    processedAt: Date.now(),
+    rejectReason: reason,
+  });
+  await audit(
+    actor,
+    "deposit.reject",
+    { kind: "deposit", id: depositId },
+    { coins: d.coins, amountNgn: d.amountNgn, reference: d.reference },
+    reason,
+  );
+  return { ok: true };
+}
+
 export async function adminExportWithdrawalsCsvAction(
   input: z.infer<typeof adminExportWithdrawalsCsvSchema>,
 ) {
@@ -894,6 +1009,9 @@ export async function adminUpdateSettingsAction(
     maxWithdrawal: parsed.maxWithdrawal,
     duplicateWithdrawalWindowMs: parsed.duplicateWithdrawalWindowMs,
     maxBankAccounts: parsed.maxBankAccounts,
+    depositBankName: parsed.depositBankName,
+    depositBankAccountNumber: parsed.depositBankAccountNumber,
+    depositBankAccountName: parsed.depositBankAccountName,
     updatedAt: Date.now(),
     updatedBy: actor.uid,
   };

@@ -27,7 +27,7 @@ export function ReferralCardSection({
           <div>
             <CardTitle>My referral link & stats</CardTitle>
             <p className="mt-0.5 text-sm text-white/60">
-              Invite friends, earn bonus APN when they verify.
+              Invite friends, earn bonus SBC when they verify.
             </p>
           </div>
           <UserPlus size={20} className="text-sherryblossom-gold" />

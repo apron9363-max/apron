@@ -162,7 +162,7 @@ export function ReferralShareTwitter({ text }: { text: string }) {
   const [, startTx] = useTransition();
   const href = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
     text,
-  )}&text=Join+Sherryblossom+earn+daily+APN`;
+  )}&text=Join+Sherryblossom+earn+daily+SBC`;
   return (
     <a
       href={href}

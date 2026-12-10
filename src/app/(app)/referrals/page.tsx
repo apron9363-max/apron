@@ -17,8 +17,8 @@ export default async function ReferralsPage() {
   const totalRefBonus = refEarnings.reduce((s, e) => s + e.amount, 0);
   const country = resolveDisplayCountry(user.country, user.phone);
   const referralLink = `${SITE_URL}/register?ref=${user.referralCode}`;
-  const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn APN coins! Use my referral link: ${referralLink}`)}`;
-  const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn APN coins with my referral link: ${referralLink}`)}`;
+  const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins! Use my referral link: ${referralLink}`)}`;
+  const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins with my referral link: ${referralLink}`)}`;
 
   return (
     <div className="flex flex-col gap-5">
@@ -27,7 +27,7 @@ export default async function ReferralsPage() {
           <UserPlus size={22} className="text-sherryblossom-gold" /> Referrals
         </h1>
         <p className="mt-1 text-sm text-white/60">
-          Share your link. Earn APN when friends join & verify their email.
+          Share your link. Earn SBC when friends join & verify their email.
         </p>
       </div>
 

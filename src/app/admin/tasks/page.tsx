@@ -379,7 +379,7 @@ function ContentTasksTab() {
                           <span>·</span>
                           <span>plan: {t.plan}</span>
                           <span>·</span>
-                          <span className="text-sherryblossom-gold">+{t.reward ?? 0} APN</span>
+                          <span className="text-sherryblossom-gold">+{t.reward ?? 0} SBC</span>
                         </div>
                       </div>
                     </CardHeader>
@@ -471,7 +471,7 @@ function ContentTasksTab() {
                   reward: e.target.value.replace(/[^0-9.]/g, ""),
                 })
               }
-              placeholder="Reward (APN)"
+              placeholder="Reward (SBC)"
             />
             <Input
               value={taskForm.url}

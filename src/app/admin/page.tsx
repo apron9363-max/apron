@@ -264,7 +264,7 @@ export default function AdminOverviewClient() {
                 <div>
                   <CardTitle>Earnings (range)</CardTitle>
                   <p className="mt-0.5 text-xs text-white/60">
-                    Daily APN earned across all users.
+                    Daily SBC earned across all users.
                   </p>
                 </div>
                 <div className="text-[11px] text-white/50 flex items-center gap-1">
@@ -307,7 +307,7 @@ export default function AdminOverviewClient() {
                         stroke="#FFC400"
                         strokeWidth={2.5}
                         fill="url(#earnGrad)"
-                        name="Earnings (APN)"
+                        name="Earnings (SBC)"
                       />
                     </AreaChart>
                   </ResponsiveContainer>

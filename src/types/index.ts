@@ -3,6 +3,7 @@ export type UserStatus = "active" | "banned" | "pending";
 export type CoachStatus = "active" | "suspended";
 export type TaskType = "quiz" | "video" | "survey";
 export type WithdrawalStatus = "pending" | "paid" | "rejected";
+export type DepositStatus = "pending" | "approved" | "rejected";
 export type EarningSource = "task" | "referral" | "claim" | "quiz";
 export type PlanId = "starter" | "pro" | "elite";
 export type SubmissionStatus =
@@ -105,7 +106,7 @@ export interface CoachDoc {
   /** Admin uid that registered this coach. */
   createdBy: string;
   referralsCount: number;
-  /** Referral commission accrued from referred users (APN). */
+  /** Referral commission accrued from referred users (SBC). */
   balance?: number;
   taskBalance?: number;
   createdAt: number;
@@ -174,6 +175,26 @@ export interface WithdrawalDoc {
   processedAt?: number;
 }
 
+export interface DepositDoc {
+  id: string;
+  userId: string;
+  /** Fixed package identifier the user purchased. */
+  packageId: string;
+  /** Amount paid in NGN (bank transfer). */
+  amountNgn: number;
+  /** SherryBlossom Coin (SBC) to credit on approval. */
+  coins: number;
+  status: DepositStatus;
+  /** Transfer reference / narration supplied by the user. */
+  reference: string;
+  /** Optional proof note (e.g. sender name, screenshot link). */
+  proof?: string;
+  rejectReason?: string;
+  note?: string;
+  createdAt: number;
+  processedAt?: number;
+}
+
 export interface PlanDoc {
   id: PlanId | string;
   name: string;
@@ -207,6 +228,8 @@ export type AdminAuditAction =
   | "user.delete"
   | "withdrawal.approve"
   | "withdrawal.reject"
+  | "deposit.approve"
+  | "deposit.reject"
   | "plan.create"
   | "plan.update"
   | "plan.delete"
@@ -225,7 +248,7 @@ export interface AdminAuditLog {
   actorUid: string;
   actorName: string;
   action: AdminAuditAction;
-  targetKind: "user" | "withdrawal" | "plan" | "settings" | "admin_task" | "coach";
+  targetKind: "user" | "withdrawal" | "deposit" | "plan" | "settings" | "admin_task" | "coach";
   targetId: string;
   timestamp: number;
   payload?: Record<string, unknown>;
@@ -303,6 +326,10 @@ export interface SettingsDoc {
   maxBankAccounts?: number;
   hourlyInactivityDays: number;
   globalAccrualCapAPN: number;
+  /** Platform bank account users transfer to when buying coins. */
+  depositBankName?: string;
+  depositBankAccountNumber?: string;
+  depositBankAccountName?: string;
   updatedAt?: number;
   updatedBy?: string;
 }

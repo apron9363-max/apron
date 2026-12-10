@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 import type { BalanceSnapshot } from "@/types";
 import {
   APN_TO_NGN,
+  COIN_SYMBOL,
   COUNTRY_CURRENCY,
   DEFAULT_COUNTRY,
   LOCAL_PER_USD,
@@ -26,7 +27,7 @@ export function formatNaira(amount: number): string {
 }
 
 export function formatAPN(amount: number): string {
-  return `${amount.toFixed(2)} APN`;
+  return `${amount.toFixed(2)} ${COIN_SYMBOL}`;
 }
 
 /**
@@ -49,13 +50,13 @@ export function resolveDisplayCountry(
   return DEFAULT_COUNTRY;
 }
 
-/** APN → USD, using the platform peg (1 APN = ₦1) and the fixed NGN rate. */
+/** SBC → USD, using the platform peg (1 SBC = ₦1) and the fixed NGN rate. */
 export function apnToUsd(apnAmount: number): number {
   const ngn = apnAmount * APN_TO_NGN;
   return ngn / (LOCAL_PER_USD.NGN || 1);
 }
 
-/** APN → the local currency of the given country. */
+/** SBC → the local currency of the given country. */
 export function apnToLocal(apnAmount: number, country?: string | null): number {
   const resolved = resolveDisplayCountry(country);
   const { code } = COUNTRY_CURRENCY[resolved];
@@ -63,7 +64,7 @@ export function apnToLocal(apnAmount: number, country?: string | null): number {
 }
 
 /**
- * Dual-currency (USD + local) label for an APN amount, e.g. `$12.34 · ₦18,510`.
+ * Dual-currency (USD + local) label for an SBC amount, e.g. `$12.34 · ₦18,510`.
  * Both values derive from the fixed rates in `lib/constants.ts`.
  */
 export function formatDualCurrencyLine(

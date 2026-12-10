@@ -23,7 +23,7 @@ export default async function LoansPage() {
           <HandCoins size={22} className="text-sherryblossom-gold" /> Loans
         </h1>
         <p className="mt-1 text-sm text-white/60">
-          Borrow against your APN balance and repay later.
+          Borrow against your SBC balance and repay later.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export default async function LoansPage() {
             </span>
             <div>
               <div className="text-sm font-semibold text-white">Flexible repay</div>
-              <div className="text-xs text-white/60">Settle from your APN balance anytime.</div>
+              <div className="text-xs text-white/60">Settle from your SBC balance anytime.</div>
             </div>
           </div>
         </CardContent>

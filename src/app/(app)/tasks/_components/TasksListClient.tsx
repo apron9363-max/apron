@@ -167,7 +167,7 @@ export default function TasksListClient({ initialTasks }: { initialTasks: Enrich
           <ClipboardList size={22} className="text-sherryblossom-gold" /> Tasks
         </h1>
         <p className="mt-1 text-sm text-white/60">
-          Complete tasks to earn APN coins instantly.
+          Complete tasks to earn SBC coins instantly.
         </p>
       </div>
 
@@ -414,7 +414,7 @@ function TaskFlowDialog({
       setSubmitting(false);
       if (res.ok) {
         toast({
-          title: res.reward > 0 ? `Earned +${formatAPN(res.reward)} APN!` : "Task completed!",
+          title: res.reward > 0 ? `Earned +${formatAPN(res.reward)}!` : "Task completed!",
           variant: "success",
         });
         onDone();

@@ -12,6 +12,7 @@ export const COLLECTIONS = {
   plan_version_logs: "plan_version_logs",
   admin_ops_tasks: "admin_ops_tasks",
   coaches: "coaches",
+  deposits: "deposits",
 } as const;
 
 export const DEFAULT_REFERRAL_BONUS = Number(
@@ -38,6 +39,30 @@ export const SESSION_DURATION_SECONDS = Number(
 
 export const SESSION_COOKIE_NAME = "session";
 export const ADMIN_SESSION_COOKIE_NAME = "admin_session";
+
+export const COIN_NAME = "SherryBlossom Coin";
+export const COIN_SYMBOL = "SBC";
+
+export type DepositPackage = {
+  id: string;
+  label: string;
+  /** Price the user pays by bank transfer, in NGN. */
+  priceNgn: number;
+  /** SherryBlossom Coin (SBC) credited on approval (1 SBC = ₦1). */
+  coins: number;
+};
+
+/** Fixed coin packages users can buy. */
+export const DEPOSIT_PACKAGES: readonly DepositPackage[] = [
+  { id: "sbc-1000", label: "Starter", priceNgn: 1000, coins: 1000 },
+  { id: "sbc-5000", label: "Bronze", priceNgn: 5000, coins: 5000 },
+  { id: "sbc-10000", label: "Silver", priceNgn: 10000, coins: 10000 },
+  { id: "sbc-20000", label: "Gold", priceNgn: 20000, coins: 20000 },
+] as const;
+
+export function findDepositPackage(id: string): DepositPackage | undefined {
+  return DEPOSIT_PACKAGES.find((p) => p.id === id);
+}
 
 export const PLAN_IDS = {
   starter: "starter",
@@ -81,8 +106,8 @@ export const LOCAL_PER_USD: Record<string, number> = {
 };
 
 /**
- * Platform peg kept from the legacy display: 1 APN is shown as ₦1 (NGN).
- * All USD/local conversions derive from this single peg.
+ * Platform peg kept from the legacy display: 1 SherryBlossom Coin (SBC) is
+ * shown as ₦1 (NGN). All USD/local conversions derive from this single peg.
  */
 export const APN_TO_NGN = 1;
 

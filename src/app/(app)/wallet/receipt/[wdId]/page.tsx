@@ -222,7 +222,7 @@ export default function WalletReceiptPage() {
                 {formatDualCurrencyLine(withdrawal.netAmount, country)}
               </div>
               <div className="text-[11px] text-white/60 mt-0.5">
-                ≈ {formatAPN(withdrawal.netAmount)} APN
+                ≈ {formatAPN(withdrawal.netAmount)}
               </div>
             </div>
           </div>

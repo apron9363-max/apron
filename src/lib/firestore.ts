@@ -7,6 +7,7 @@ import type {
   TaskDoc,
   SubmissionDoc,
   WithdrawalDoc,
+  DepositDoc,
   PlanDoc,
   EarningDoc,
   SettingsDoc,
@@ -393,6 +394,60 @@ export async function updateWithdrawalStatus(
   await col(db, COLLECTIONS.withdrawals).doc(wdId).set(patch, { merge: true });
 }
 
+export async function createDeposit(
+  data: Omit<DepositDoc, "id">,
+): Promise<DepositDoc> {
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.deposits).doc();
+  await ref.set(data);
+  return { id: ref.id, ...data } as DepositDoc;
+}
+
+export async function getDeposit(depositId: string) {
+  if (typeof depositId !== "string" || depositId.length === 0) return null;
+  const db = getAdminDb();
+  const snap = await col(db, COLLECTIONS.deposits).doc(depositId).get();
+  return fromSnap<DepositDoc>(snap);
+}
+
+export async function listDepositsByUser(
+  userId: string,
+  limit = 50,
+): Promise<DepositDoc[]> {
+  const db = getAdminDb();
+  // Equality-only query (auto single-field index) then sort in memory to avoid
+  // requiring a composite (userId, createdAt) index for a new collection.
+  const snap = await col(db, COLLECTIONS.deposits)
+    .where("userId", "==", userId)
+    .limit(limit)
+    .get();
+  return snap.docs
+    .map((d) => withId(d.data(), d.id) as DepositDoc)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function listDepositsByStatus(
+  status?: DepositDoc["status"],
+  limit = 100,
+): Promise<DepositDoc[]> {
+  const db = getAdminDb();
+  let q: FirebaseFirestore.Query = col(db, COLLECTIONS.deposits);
+  if (status) q = q.where("status", "==", status);
+  q = q.limit(limit);
+  const snap = await q.get();
+  return snap.docs
+    .map((d) => withId(d.data(), d.id) as DepositDoc)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function updateDepositStatus(
+  depositId: string,
+  patch: Partial<Pick<DepositDoc, "status" | "rejectReason" | "processedAt">>,
+) {
+  const db = getAdminDb();
+  await col(db, COLLECTIONS.deposits).doc(depositId).set(patch, { merge: true });
+}
+
 export async function listPlans(): Promise<PlanDoc[]> {
   const db = getAdminDb();
   try {
@@ -463,6 +518,9 @@ export async function getSettings(): Promise<SettingsDoc> {
       minWithdrawal: raw.minWithdrawal ?? 1000,
       hourlyInactivityDays: raw.hourlyInactivityDays ?? 30,
       globalAccrualCapAPN: raw.globalAccrualCapAPN ?? 100_000,
+      depositBankName: raw.depositBankName,
+      depositBankAccountNumber: raw.depositBankAccountNumber,
+      depositBankAccountName: raw.depositBankAccountName,
     };
     return merged;
   } catch (e) {

@@ -215,7 +215,7 @@ export default function WalletPageClient() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-xs uppercase tracking-wide text-white/70">
-                Total Balance (APN)
+                Total Balance (SBC)
               </div>
               <div className="text-3xl font-bold text-gradient-gold mt-1">
                 {formatAPN(user.balance)}
@@ -227,6 +227,13 @@ export default function WalletPageClient() {
             <Link href="/wallet/withdraw">
               <Button size="lg">
                 Withdraw <ArrowRight size={16} />
+              </Button>
+            </Link>
+          </div>
+          <div className="mt-3 flex justify-end">
+            <Link href="/wallet/buy">
+              <Button size="sm" variant="outline">
+                <Coins size={14} /> Buy coins
               </Button>
             </Link>
           </div>

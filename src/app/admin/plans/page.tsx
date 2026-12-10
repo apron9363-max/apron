@@ -469,7 +469,7 @@ function PlanEditor({
         </div>
         <div>
           <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-            Hourly rate (APN)
+            Hourly rate (SBC)
           </label>
           <Input
             inputMode="decimal"

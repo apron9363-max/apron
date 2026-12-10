@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     template: "%s | Sherryblossom",
   },
   description:
-    "Complete daily tasks, take quizzes, and invite friends to earn APN coins on Sherryblossom. Join 12,000+ members earning every day. Free to start, withdraw anytime.",
+    "Complete daily tasks, take quizzes, and invite friends to earn SBC coins on Sherryblossom. Join 12,000+ members earning every day. Free to start, withdraw anytime.",
   applicationName: "Sherryblossom",
   keywords: [
     "earn money online",
     "daily tasks",
     "online quizzes",
     "referral program",
-    "APN coins",
+    "SBC coins",
     "side income",
     "Nigeria earning app",
     "make money daily",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sherryblossom — Earn daily with tasks, quizzes & referrals",
     description:
-      "Complete daily tasks, take quizzes, and invite friends to earn APN coins on Sherryblossom. Join 12,000+ members earning every day.",
+      "Complete daily tasks, take quizzes, and invite friends to earn SBC coins on Sherryblossom. Join 12,000+ members earning every day.",
     url: SITE_URL,
     siteName: "Sherryblossom",
     type: "website",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Sherryblossom — Earn daily with tasks, quizzes & referrals",
     description:
-      "Complete daily tasks, take quizzes, and invite friends to earn APN coins. Join 12,000+ members earning every day.",
+      "Complete daily tasks, take quizzes, and invite friends to earn SBC coins. Join 12,000+ members earning every day.",
     creator: "@sherryblossom",
   },
   icons: {

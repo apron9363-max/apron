@@ -542,7 +542,7 @@ export default function AdminCoachesClient() {
             </span>
           </div>
           <Input
-            label="Amount (APN)"
+            label="Amount (SBC)"
             type="number"
             placeholder="e.g. 1000 or -500"
             value={fundDelta}

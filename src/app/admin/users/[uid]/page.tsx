@@ -267,7 +267,7 @@ export default function AdminUserDetailClient() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatPill label="Balance (APN)" value={formatAPN(user.balance)} />
+        <StatPill label="Balance (SBC)" value={formatAPN(user.balance)} />
         <StatPill label="Task balance" value={formatAPN(user.taskBalance)} />
         <StatPill
           label="Referrals"
@@ -303,7 +303,7 @@ export default function AdminUserDetailClient() {
             <CardContent className="space-y-3">
               <Row label="Balance" value={formatAPN(user.balance)} />
               <Row label="Task balance" value={formatAPN(user.taskBalance)} />
-              <Row label="APN rate" value={`${user.apnRate} APN / NGN`} />
+              <Row label="SBC rate" value={`${user.apnRate} SBC / NGN`} />
               <Row label="Total withdrawals" value={withdrawals.length} />
               <Row
                 label="Pending withdrawals"
@@ -426,7 +426,7 @@ export default function AdminUserDetailClient() {
                     <tr className="text-left text-[10px] uppercase tracking-wide text-white/50 border-b border-white/5">
                       <th className="py-2 pr-2">Date</th>
                       <th className="py-2 pr-2">Task</th>
-                      <th className="py-2 pr-2">Amount (APN)</th>
+                      <th className="py-2 pr-2">Amount (SBC)</th>
                       <th className="py-2 pr-2">Type</th>
                     </tr>
                   </thead>
@@ -542,7 +542,7 @@ export default function AdminUserDetailClient() {
         <div className="space-y-3">
           <div>
             <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-              Delta (APN, use negative to subtract)
+              Delta (SBC, use negative to subtract)
             </label>
             <Input
               inputMode="decimal"
