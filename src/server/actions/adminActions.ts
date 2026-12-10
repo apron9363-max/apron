@@ -1047,6 +1047,28 @@ export async function adminGenerateUserReferralCodeAction(
   return { ok: true as const, referralCode };
 }
 
+/**
+ * Generate and assign a fresh referral code to a coach. Coaches normally get a
+ * code when their account is created; this lets an admin issue a new one.
+ */
+export async function adminGenerateCoachReferralCodeAction(
+  input: z.infer<typeof userIdSchema>,
+) {
+  const actor = await requireAdmin();
+  const { uid } = userIdSchema.parse(input);
+  const coach = await getCoach(uid);
+  if (!coach) throw new Error("Coach not found");
+  const referralCode = await generateUniqueCoachReferralCode();
+  await updateCoach(uid, { referralCode });
+  await audit(
+    actor,
+    "coach.generate_referral_code",
+    { kind: "coach", id: uid },
+    { referralCode },
+  );
+  return { ok: true as const, referralCode };
+}
+
 export async function adminUpdateSettingsAction(
   input: z.infer<typeof adminUpdateSettingsSchema>,
 ) {

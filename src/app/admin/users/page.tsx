@@ -15,6 +15,7 @@ import {
   ChevronUp,
   Wallet,
   Trash2,
+  RefreshCw,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +24,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
 import { FormAlert } from "@/components/ui/Form";
+import { useToast } from "@/components/ui/Toast";
 import {
   adminListUsersAction,
   adminSetUserStatusAction,
@@ -30,6 +32,7 @@ import {
   adminExportUsersCsvAction,
   adminUpdateUserBalanceAction,
   adminDeleteUserAction,
+  adminGenerateUserReferralCodeAction,
 } from "@/server/actions/adminActions";
 import { formatAPN, formatDateTime, cn } from "@/lib/utils";
 import type { UserDoc } from "@/types";
@@ -49,6 +52,7 @@ const SORTS = [
 type Sort = (typeof SORTS)[number];
 
 export default function AdminUsersClient() {
+  const { toast } = useToast();
   const [users, setUsers] = useState<UserDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -134,6 +138,45 @@ export default function AdminUsersClient() {
     if ((res as any).ok) {
       setOpenRole(null);
       refresh();
+    }
+  }
+
+  async function handleGenerateCode(user: UserDoc) {
+    setBusy(`code-${user.uid}`);
+    try {
+      const res = (await adminGenerateUserReferralCodeAction({
+        uid: user.uid,
+      })) as { ok?: boolean; referralCode?: string; error?: string };
+      if (res?.ok && res.referralCode) {
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.uid === user.uid ? { ...u, referralCode: res.referralCode! } : u,
+          ),
+        );
+        toast({
+          variant: "success",
+          title: "Referral code generated",
+          description: `${user.name}: ${res.referralCode}`,
+        });
+      } else {
+        toast({
+          variant: "error",
+          title: "Failed to generate code",
+          description: res?.error ?? "Please try again.",
+        });
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      toast({
+        variant: "error",
+        title: "Failed to generate code",
+        description:
+          msg === "Forbidden"
+            ? "Your admin session has expired. Please sign in again."
+            : msg || "Please try again.",
+      });
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -447,6 +490,14 @@ export default function AdminUsersClient() {
                               <Ban size={12} /> Ban
                             </Button>
                           )}
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            loading={busy === `code-${u.uid}`}
+                            onClick={() => handleGenerateCode(u)}
+                          >
+                            <RefreshCw size={12} /> Code
+                          </Button>
                           <Button
                             size="xs"
                             variant="outline"

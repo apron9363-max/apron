@@ -262,6 +262,7 @@ export type AdminAuditAction =
   | "coach.create"
   | "coach.set_status"
   | "coach.update_balance"
+  | "coach.generate_referral_code"
   | "coach.delete";
 
 export interface AdminAuditLog {

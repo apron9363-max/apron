@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Wallet,
   Trash2,
+  RefreshCw,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -26,6 +27,7 @@ import {
   adminSetCoachStatusAction,
   adminUpdateCoachBalanceAction,
   adminDeleteCoachAction,
+  adminGenerateCoachReferralCodeAction,
 } from "@/server/actions/adminActions";
 import { adminCreateCoachSchema, REGISTER_COUNTRIES } from "@/lib/validations/schemas";
 import { buildReferralLink } from "@/lib/constants";
@@ -128,6 +130,45 @@ export default function AdminCoachesClient() {
       }
     } catch {
       // Ignore; the row keeps its previous status.
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleGenerateCode(coach: CoachDoc) {
+    setBusy(`code-${coach.uid}`);
+    try {
+      const res = (await adminGenerateCoachReferralCodeAction({
+        uid: coach.uid,
+      })) as { ok?: boolean; referralCode?: string; error?: string };
+      if (res?.ok && res.referralCode) {
+        setCoaches((prev) =>
+          prev.map((c) =>
+            c.uid === coach.uid ? { ...c, referralCode: res.referralCode! } : c,
+          ),
+        );
+        toast({
+          variant: "success",
+          title: "New referral code",
+          description: `${coach.name}: ${res.referralCode}`,
+        });
+      } else {
+        toast({
+          variant: "error",
+          title: "Failed to generate code",
+          description: res?.error ?? "Please try again.",
+        });
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      toast({
+        variant: "error",
+        title: "Failed to generate code",
+        description:
+          msg === "Forbidden"
+            ? "Your admin session has expired. Please sign in again."
+            : msg || "Please try again.",
+      });
     } finally {
       setBusy(null);
     }
@@ -417,6 +458,14 @@ export default function AdminCoachesClient() {
                                 <UserCheck size={14} /> Activate
                               </>
                             )}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            loading={busy === `code-${c.uid}`}
+                            onClick={() => handleGenerateCode(c)}
+                          >
+                            <RefreshCw size={14} /> New code
                           </Button>
                           <Button
                             size="sm"
