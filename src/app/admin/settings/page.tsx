@@ -282,7 +282,6 @@ export default function AdminSettingsClient() {
                 decimals
                 value={form.withdrawalFeePct}
                 onChange={(v) => setForm({ ...form, withdrawalFeePct: v })}
-                suffix="%"
               />
               <NumField
                 label="Processing fee %"
@@ -290,21 +289,18 @@ export default function AdminSettingsClient() {
                 decimals
                 value={form.withdrawalProcessingFeePct}
                 onChange={(v) => setForm({ ...form, withdrawalProcessingFeePct: v })}
-                suffix="%"
               />
               <NumField
                 label="Minimum withdrawal (NGN)"
                 sub="Requests below this amount are rejected."
                 value={form.minWithdrawal}
                 onChange={(v) => setForm({ ...form, minWithdrawal: v })}
-                suffix="₦"
               />
               <NumField
                 label="Maximum withdrawal (NGN)"
                 sub="Single-request ceiling."
                 value={form.maxWithdrawal}
                 onChange={(v) => setForm({ ...form, maxWithdrawal: v })}
-                suffix="₦"
               />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -400,57 +396,45 @@ export default function AdminSettingsClient() {
                   key={row.id}
                   className="grid grid-cols-1 gap-2 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end rounded-xl border border-white/10 bg-white/[0.03] p-3"
                 >
-                  <div>
-                    <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
-                      Label
-                    </label>
-                    <Input
-                      value={row.label}
-                      onChange={(e) =>
-                        setPkgs(
-                          pkgs.map((r, idx) =>
-                            idx === i ? { ...r, label: e.target.value } : r,
-                          ),
-                        )
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
-                      Price (₦)
-                    </label>
-                    <Input
-                      inputMode="numeric"
-                      value={row.price}
-                      onChange={(e) =>
-                        setPkgs(
-                          pkgs.map((r, idx) =>
-                            idx === i
-                              ? { ...r, price: e.target.value.replace(/[^0-9]/g, "") }
-                              : r,
-                          ),
-                        )
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
-                      Coins (SBC)
-                    </label>
-                    <Input
-                      inputMode="numeric"
-                      value={row.coins}
-                      onChange={(e) =>
-                        setPkgs(
-                          pkgs.map((r, idx) =>
-                            idx === i
-                              ? { ...r, coins: e.target.value.replace(/[^0-9]/g, "") }
-                              : r,
-                          ),
-                        )
-                      }
-                    />
-                  </div>
+                  <Input
+                    label="Label"
+                    value={row.label}
+                    onChange={(e) =>
+                      setPkgs(
+                        pkgs.map((r, idx) =>
+                          idx === i ? { ...r, label: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    label="Price (₦)"
+                    inputMode="numeric"
+                    value={row.price}
+                    onChange={(e) =>
+                      setPkgs(
+                        pkgs.map((r, idx) =>
+                          idx === i
+                            ? { ...r, price: e.target.value.replace(/[^0-9]/g, "") }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    label="Coins (SBC)"
+                    inputMode="numeric"
+                    value={row.coins}
+                    onChange={(e) =>
+                      setPkgs(
+                        pkgs.map((r, idx) =>
+                          idx === i
+                            ? { ...r, coins: e.target.value.replace(/[^0-9]/g, "") }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
                   <Button
                     size="sm"
                     variant="outline"
@@ -571,28 +555,23 @@ function NumField({
   sub,
   value,
   onChange,
-  suffix,
   decimals,
 }: {
   label: string;
   sub?: string;
   value: string;
   onChange: (v: string) => void;
-  suffix?: string;
   decimals?: boolean;
 }) {
   return (
     <div>
-      <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block flex items-center justify-between gap-2">
-        <span>{label}</span>
-        {suffix ? <span className="text-white/50">{suffix}</span> : null}
-      </label>
       <Input
+        label={label}
         inputMode={decimals ? "decimal" : "numeric"}
         value={value}
         onChange={(e) => onChange(decimals ? e.target.value.replace(/[^0-9.]/g, "") : e.target.value.replace(/[^0-9]/g, ""))}
       />
-      {sub ? <div className="mt-1 text-[10px] text-white/50">{sub}</div> : null}
+      {sub ? <div className="mt-1.5 text-[11px] text-white/50">{sub}</div> : null}
     </div>
   );
 }
@@ -610,11 +589,8 @@ function TextField({
 }) {
   return (
     <div>
-      <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-        {label}
-      </label>
-      <Input value={value} onChange={(e) => onChange(e.target.value)} />
-      {sub ? <div className="mt-1 text-[10px] text-white/50">{sub}</div> : null}
+      <Input label={label} value={value} onChange={(e) => onChange(e.target.value)} />
+      {sub ? <div className="mt-1.5 text-[11px] text-white/50">{sub}</div> : null}
     </div>
   );
 }

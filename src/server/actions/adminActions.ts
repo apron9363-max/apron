@@ -41,6 +41,7 @@ import {
   deleteUserDoc,
   deleteCoachDoc,
   generateUniqueCoachReferralCode,
+  createCoachProfileDoc,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import { verifySessionCookie } from "@/lib/server/session";
@@ -89,7 +90,9 @@ import type {
   WithdrawalDoc,
 } from "@/types";
 import { generateTransactionId } from "@/lib/utils";
-import { COLLECTIONS } from "@/lib/constants";
+import { COLLECTIONS, SITE_URL } from "@/lib/constants";
+import { sendMail } from "@/lib/server/mailer";
+import { buildCoachWelcomeEmail } from "@/lib/server/emails";
 
 type ActorInfo = { uid: string; name: string; email?: string };
 
@@ -1133,6 +1136,14 @@ export async function adminCreateCoachAction(
       updatedAt: now,
     });
 
+    // Give the coach a mirror `users` profile so they get the full member
+    // dashboard (tasks, wallet, history, referrals, ...).
+    try {
+      await createCoachProfileDoc(coach);
+    } catch {
+      // Non-fatal: the coach account itself is still usable.
+    }
+
     await audit(
       me,
       "coach.create",
@@ -1140,7 +1151,28 @@ export async function adminCreateCoachAction(
       { email: normalizedEmail, referralCode },
     );
 
-    return { ok: true as const, coach };
+    // Email the coach their sign-in credentials. Non-fatal: the account exists
+    // regardless, and the admin UI surfaces the result for manual follow-up.
+    const loginUrl = `${SITE_URL}/login`;
+    const mail = buildCoachWelcomeEmail({
+      name,
+      email: normalizedEmail,
+      password,
+      referralCode,
+      loginUrl,
+      siteUrl: SITE_URL,
+    });
+    const mailResult = await sendMail({
+      to: normalizedEmail,
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+    });
+    const email = mailResult.ok
+      ? { sent: true }
+      : { sent: false, skipped: mailResult.skipped, error: mailResult.error };
+
+    return { ok: true as const, coach, email };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Failed to create coach";
     if (/email.*already|already.*exists/i.test(msg)) {
@@ -1197,6 +1229,11 @@ export async function adminUpdateCoachBalanceAction(
   const newTask = Math.max(0, oldTask + delta);
 
   await updateCoach(uid, { balance: newBalance, taskBalance: newTask });
+  // Keep the coach's mirror member profile in sync so the balance shown on the
+  // unified dashboard/wallet matches what the admin sees here.
+  if (await getUser(uid)) {
+    await updateUserHelper(uid, { balance: newBalance, taskBalance: newTask });
+  }
   await audit(
     me,
     "coach.update_balance",
@@ -1231,6 +1268,8 @@ export async function adminDeleteCoachAction(
     if (code !== "auth/user-not-found") throw e;
   }
   await deleteCoachDoc(uid);
+  // Remove the coach's mirror member profile as well.
+  await deleteUserDoc(uid).catch(() => undefined);
   await audit(
     me,
     "coach.delete",

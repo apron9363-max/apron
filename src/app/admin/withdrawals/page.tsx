@@ -500,20 +500,18 @@ export default function AdminWithdrawalsClient() {
                 increased by the original withdrawal amount to restore what was deducted.
               </div>
             </div>
-            <div>
-              <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-                Rejection reason (minimum 3 characters)
-              </label>
-              <Textarea
-                rows={4}
-                placeholder="Why is this withdrawal being rejected? (insufficient balance, suspicious activity, missing KYC, bank details mismatch…)"
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-              />
-              {rejectReason && rejectReason.trim().length < 3 ? (
-                <div className="mt-1 text-[11px] text-red-300">Please enter a valid rejection reason.</div>
-              ) : null}
-            </div>
+            <Textarea
+              label="Rejection reason (minimum 3 characters)"
+              rows={4}
+              placeholder="Why is this withdrawal being rejected? (insufficient balance, suspicious activity, missing KYC, bank details mismatch…)"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              error={
+                rejectReason.trim().length > 0 && rejectReason.trim().length < 3
+                  ? "Please enter a valid rejection reason."
+                  : undefined
+              }
+            />
           </div>
         ) : null}
       </Modal>

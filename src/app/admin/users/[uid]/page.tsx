@@ -541,10 +541,8 @@ export default function AdminUserDetailClient() {
       >
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-              Delta (SBC, use negative to subtract)
-            </label>
             <Input
+              label="Delta (SBC, use negative to subtract)"
               inputMode="decimal"
               placeholder="e.g. +1000 or -500"
               value={deltaStr}
@@ -574,22 +572,18 @@ export default function AdminUserDetailClient() {
               </div>
             ) : null}
           </div>
-          <div>
-            <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-              Reason (minimum 2 characters, mandatory for audit)
-            </label>
-            <Textarea
-              rows={4}
-              placeholder="Why is this balance being adjusted? (manual refund, bonus, withdrawal correction, admin credit, etc.)"
-              value={balanceReason}
-              onChange={(e) => setBalanceReason(e.target.value)}
-            />
-            {balanceReason && balanceReason.trim().length < 2 ? (
-              <div className="mt-1 text-[11px] text-red-300">
-                Please enter a valid reason.
-              </div>
-            ) : null}
-          </div>
+          <Textarea
+            label="Reason (minimum 2 characters, mandatory for audit)"
+            rows={4}
+            placeholder="Why is this balance being adjusted? (manual refund, bonus, withdrawal correction, admin credit, etc.)"
+            value={balanceReason}
+            onChange={(e) => setBalanceReason(e.target.value)}
+            error={
+              balanceReason.trim().length > 0 && balanceReason.trim().length < 2
+                ? "Please enter a valid reason."
+                : undefined
+            }
+          />
         </div>
       </Modal>
 
@@ -613,14 +607,17 @@ export default function AdminUserDetailClient() {
         }
       >
         <Textarea
+          label="Reason for the ban (minimum 2 characters)"
           rows={4}
-          placeholder="Reason for the ban (minimum 2 chars)…"
+          placeholder="Why is this user being banned?"
           value={banReason}
           onChange={(e) => setBanReason(e.target.value)}
+          error={
+            banReason.trim().length > 0 && banReason.trim().length < 2
+              ? "Please enter a valid reason."
+              : undefined
+          }
         />
-        {banReason.trim() && banReason.trim().length < 2 ? (
-          <div className="mt-1 text-[11px] text-red-300">Please enter a valid reason.</div>
-        ) : null}
       </Modal>
 
       <Modal
@@ -636,6 +633,7 @@ export default function AdminUserDetailClient() {
         }
       >
         <Select
+          label="Role"
           value={roleInput}
           options={[
             { value: "user", label: "User" },

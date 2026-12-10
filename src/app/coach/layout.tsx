@@ -16,9 +16,6 @@ export default async function CoachLayout({
 }) {
   const session = await verifySessionCookie();
   if (!session) redirect("/login");
-  // Only registered coaches may access the coach dashboard. Everyone else
-  // (regular users, admins, unassigned accounts) is redirected away.
-  if (session.role !== "coach") redirect("/dashboard");
 
   return (
     <AppShell variant="admin">

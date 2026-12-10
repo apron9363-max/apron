@@ -535,14 +535,17 @@ export default function AdminUsersClient() {
         }
       >
         <Textarea
+          label="Reason for the ban (minimum 2 characters)"
           rows={4}
-          placeholder="Reason for the ban (minimum 2 chars)…"
+          placeholder="Why is this user being banned?"
           value={banReason}
           onChange={(e) => setBanReason(e.target.value)}
+          error={
+            banReason.trim().length > 0 && banReason.trim().length < 2
+              ? "Please enter a valid reason."
+              : undefined
+          }
         />
-        {banReason.trim() && banReason.trim().length < 2 ? (
-          <div className="mt-2 text-[11px] text-red-300">Please enter a valid reason.</div>
-        ) : null}
       </Modal>
 
       <Modal
@@ -560,6 +563,7 @@ export default function AdminUsersClient() {
         }
       >
         <Select
+          label="Role"
           value={roleInput}
           options={[
             { value: "user", label: "User" },
@@ -609,8 +613,9 @@ export default function AdminUsersClient() {
             onChange={(e) => setFundDelta(e.target.value)}
           />
           <Textarea
+            label="Reason (minimum 2 characters)"
             rows={3}
-            placeholder="Reason (minimum 2 chars)…"
+            placeholder="Why is this balance being adjusted?"
             value={fundReason}
             onChange={(e) => setFundReason(e.target.value)}
           />
@@ -644,8 +649,9 @@ export default function AdminUsersClient() {
             </div>
           ) : null}
           <Textarea
+            label="Reason (optional)"
             rows={3}
-            placeholder="Reason (optional)…"
+            placeholder="Why is this user being deleted?"
             value={deleteReason}
             onChange={(e) => setDeleteReason(e.target.value)}
           />

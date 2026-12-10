@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
+import { useToast } from "@/components/ui/Toast";
 import {
   adminListCoachesAction,
   adminCreateCoachAction,
@@ -28,7 +29,7 @@ import {
 import { adminCreateCoachSchema, REGISTER_COUNTRIES } from "@/lib/validations/schemas";
 import { SITE_URL } from "@/lib/constants";
 import { formatDateTime, formatAPN, cn } from "@/lib/utils";
-import type { CoachDoc } from "@/types";
+import type { CoachDoc, CoachEmailResult } from "@/types";
 
 type FormState = {
   name: string;
@@ -56,6 +57,7 @@ const COUNTRY_DIAL_CODES: Record<string, string> = Object.fromEntries(
 );
 
 export default function AdminCoachesClient() {
+  const { toast } = useToast();
   const [coaches, setCoaches] = useState<CoachDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -147,12 +149,39 @@ export default function AdminCoachesClient() {
       const res = (await adminCreateCoachAction(parsed.data)) as {
         ok?: boolean;
         coach?: CoachDoc;
+        email?: CoachEmailResult;
         error?: unknown;
       };
       if (res?.ok) {
         setOpenCreate(false);
         setForm(EMPTY_FORM);
         void refresh();
+        const email = res.email;
+        const coachEmail = res.coach?.email ?? parsed.data.email;
+        if (email?.sent) {
+          toast({
+            variant: "success",
+            title: "Coach created",
+            description: `Sign-in details were emailed to ${coachEmail}.`,
+          });
+        } else if (email?.skipped) {
+          toast({
+            variant: "warning",
+            title: "Coach created — email not sent",
+            description:
+              "Email is not configured. Share the credentials with the coach manually.",
+            duration: 10000,
+          });
+        } else {
+          toast({
+            variant: "error",
+            title: "Coach created — email failed",
+            description:
+              email?.error ??
+              `Could not email ${coachEmail}. Share the credentials manually.`,
+            duration: 10000,
+          });
+        }
         return;
       }
       const err = res?.error;
@@ -549,8 +578,9 @@ export default function AdminCoachesClient() {
             onChange={(e) => setFundDelta(e.target.value)}
           />
           <Textarea
+            label="Reason (minimum 2 characters)"
             rows={3}
-            placeholder="Reason (minimum 2 chars)…"
+            placeholder="Why is this balance being adjusted?"
             value={fundReason}
             onChange={(e) => setFundReason(e.target.value)}
           />
@@ -584,8 +614,9 @@ export default function AdminCoachesClient() {
             </div>
           ) : null}
           <Textarea
+            label="Reason (optional)"
             rows={3}
-            placeholder="Reason (optional)…"
+            placeholder="Why is this coach being deleted?"
             value={deleteReason}
             onChange={(e) => setDeleteReason(e.target.value)}
           />

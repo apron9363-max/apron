@@ -92,6 +92,11 @@ export interface UserDoc {
   referralClicks?: number;
   referralSignups?: number;
   referralsCount?: number;
+  /**
+   * True for the mirror profile document created for a coach so they share the
+   * same dashboard, wallet, and task features as regular members.
+   */
+  isCoach?: boolean;
 }
 
 export interface CoachDoc {
@@ -113,18 +118,11 @@ export interface CoachDoc {
   updatedAt: number;
 }
 
-export interface CoachDashboardData {
-  name: string;
-  email: string;
-  phone: string;
-  /** Resolved display country (stored country, else phone dial code). */
-  country: string;
-  referralCode: string;
-  referralsCount: number;
-  balance: number;
-  taskBalance: number;
-  status: string;
-  createdAt: number;
+/** Result of attempting to email a newly created coach their credentials. */
+export interface CoachEmailResult {
+  sent: boolean;
+  skipped?: boolean;
+  error?: string;
 }
 
 export interface TaskDoc {

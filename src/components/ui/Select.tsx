@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export interface SelectProps
   extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "onChange"> {
-  label?: string;
+  label?: React.ReactNode;
   error?: string;
   wrapperClassName?: string;
   options?: Array<{ value: string; label: string; disabled?: boolean }>;

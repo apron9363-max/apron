@@ -436,11 +436,13 @@ function ContentTasksTab() {
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Select
+              label="Task type"
               value={taskForm.type}
               options={CONTENT_TASK_TYPES.map((t) => ({ value: t.value, label: t.label }))}
               onChange={(v) => setTaskForm({ ...taskForm, type: v as TaskDoc["type"] })}
             />
             <Select
+              label="Plan"
               value={taskForm.plan}
               options={[
                 { value: "basic", label: "Basic" },
@@ -451,11 +453,13 @@ function ContentTasksTab() {
             />
           </div>
           <Input
+            label="Title"
             value={taskForm.title}
             onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
-            placeholder="Task title (required)"
+            placeholder="e.g. Watch the launch video"
           />
           <Textarea
+            label="Description"
             rows={3}
             value={taskForm.description}
             onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
@@ -463,6 +467,7 @@ function ContentTasksTab() {
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
+              label="Reward (SBC)"
               inputMode="decimal"
               value={taskForm.reward}
               onChange={(e) =>
@@ -471,25 +476,22 @@ function ContentTasksTab() {
                   reward: e.target.value.replace(/[^0-9.]/g, ""),
                 })
               }
-              placeholder="Reward (SBC)"
+              placeholder="e.g. 100"
             />
             <Input
+              label="External URL (optional)"
               value={taskForm.url}
               onChange={(e) => setTaskForm({ ...taskForm, url: e.target.value })}
-              placeholder="External URL (optional)"
+              placeholder="https://…"
             />
           </div>
-          <div>
-            <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-              Metadata JSON (optional)
-            </label>
-            <Textarea
-              rows={4}
-              value={taskForm.metadata}
-              onChange={(e) => setTaskForm({ ...taskForm, metadata: e.target.value })}
-              placeholder='{ "durationMinutes": 10 }'
-            />
-          </div>
+          <Textarea
+            label="Metadata JSON (optional)"
+            rows={4}
+            value={taskForm.metadata}
+            onChange={(e) => setTaskForm({ ...taskForm, metadata: e.target.value })}
+            placeholder='{ "durationMinutes": 10 }'
+          />
           <div className="glass !p-3 flex items-center justify-between">
             <div>
               <div className="text-xs font-medium text-white">Active</div>
@@ -1129,11 +1131,13 @@ function OpsTaskEditor({
   return (
     <div className="space-y-3">
       <Input
+        label="Title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Task title (required)"
+        placeholder="e.g. Review withdrawal backlog"
       />
       <Textarea
+        label="Description"
         rows={3}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
@@ -1141,88 +1145,87 @@ function OpsTaskEditor({
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Select
+          label="Category"
           value={category}
           options={OPS_CATEGORIES.map((c) => ({ value: c.value, label: c.label }))}
           onChange={(v) => setCategory(v as AdminOpsTask["category"])}
         />
         <Select
+          label="Priority"
           value={priority}
           options={OPS_PRIORITIES.map((p) => ({ value: p.value, label: p.label }))}
           onChange={(v) => setPriority(v as AdminOpsTask["priority"])}
         />
         <Select
+          label="Status"
           value={status}
           options={OPS_STATUSES.map((s) => ({ value: s.value, label: s.label }))}
           onChange={(v) => setStatus(v as AdminOpsTask["status"])}
         />
       </div>
-      <div>
-        <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-          Assignee
-        </label>
-        <Select
-          value={assigneeUid}
-          options={[
-            { value: "", label: "— Unassigned —" },
-            ...users.map((u) => ({
-              value: u.uid,
-              label: `${u.name} · ${u.email}`,
-            })),
-          ]}
-          onChange={(v) => setAssigneeUid(v)}
-        />
-      </div>
+      <Select
+        label="Assignee"
+        value={assigneeUid}
+        options={[
+          { value: "", label: "— Unassigned —" },
+          ...users.map((u) => ({
+            value: u.uid,
+            label: `${u.name} · ${u.email}`,
+          })),
+        ]}
+        onChange={(v) => setAssigneeUid(v)}
+      />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block flex items-center gap-1">
-            <CalendarClock size={11} /> Deadline
-          </label>
-          <div className="grid grid-cols-3 gap-1.5">
-            <Input
-              type="date"
-              value={deadlineDate}
-              onChange={(e) => setDeadlineDate(e.target.value)}
-              className="h-9 text-xs col-span-2"
-            />
-            <Input
-              type="time"
-              value={deadlineTime}
-              onChange={(e) => setDeadlineTime(e.target.value)}
-              className="h-9 text-xs"
-            />
-          </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          <Input
+            label={
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarClock size={13} /> Deadline
+              </span>
+            }
+            wrapperClassName="col-span-2"
+            type="date"
+            value={deadlineDate}
+            onChange={(e) => setDeadlineDate(e.target.value)}
+            className="h-9 text-xs"
+          />
+          <Input
+            label="Time"
+            type="time"
+            value={deadlineTime}
+            onChange={(e) => setDeadlineTime(e.target.value)}
+            className="h-9 text-xs"
+          />
         </div>
-        <div>
-          <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block flex items-center gap-1">
-            <Clock size={11} /> Reminder
-          </label>
-          <div className="grid grid-cols-3 gap-1.5">
-            <Input
-              type="date"
-              value={reminderDate}
-              onChange={(e) => setReminderDate(e.target.value)}
-              className="h-9 text-xs col-span-2"
-            />
-            <Input
-              type="time"
-              value={reminderTime}
-              onChange={(e) => setReminderTime(e.target.value)}
-              className="h-9 text-xs"
-            />
-          </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          <Input
+            label={
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={13} /> Reminder
+              </span>
+            }
+            wrapperClassName="col-span-2"
+            type="date"
+            value={reminderDate}
+            onChange={(e) => setReminderDate(e.target.value)}
+            className="h-9 text-xs"
+          />
+          <Input
+            label="Time"
+            type="time"
+            value={reminderTime}
+            onChange={(e) => setReminderTime(e.target.value)}
+            className="h-9 text-xs"
+          />
         </div>
       </div>
-      <div>
-        <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-          {commentLabel}
-        </label>
-        <Textarea
-          rows={3}
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          placeholder="Add a note visible in history…"
-        />
-      </div>
+      <Textarea
+        label={commentLabel}
+        rows={3}
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+        placeholder="Add a note visible in history…"
+      />
     </div>
   );
 }
@@ -1405,6 +1408,7 @@ function OpsTaskRow({
         }
       >
         <Textarea
+          label="Note (optional)"
           rows={4}
           value={commentValue}
           onChange={(e) => setCommentValue(e.target.value)}

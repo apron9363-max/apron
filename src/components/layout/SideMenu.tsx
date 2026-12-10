@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Trophy,
   History,
-  UserCog,
   Crown,
   Banknote,
   GraduationCap,
@@ -377,21 +376,6 @@ export function SideMenu({ open, onClose, onOpen, triggerRef }: SideMenuProps) {
           })}
 
           <Link
-            href="/account-settings"
-            onClick={onClose}
-            tabIndex={open ? 0 : -1}
-            className={cn(
-              "flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium transition",
-              pathname === "/account-settings" || pathname?.startsWith("/account-settings/")
-                ? "bg-white/10 text-white border border-white/15"
-                : "text-white/70 hover:bg-white/5 hover:text-white",
-            )}
-          >
-            <UserCog size={18} />
-            Account Settings
-          </Link>
-
-          <Link
             href="/settings"
             onClick={onClose}
             tabIndex={open ? 0 : -1}
@@ -403,7 +387,7 @@ export function SideMenu({ open, onClose, onOpen, triggerRef }: SideMenuProps) {
             )}
           >
             <Settings size={18} />
-            Settings
+            Account Settings
           </Link>
 
           <div className="my-3 h-px w-full bg-white/10" />

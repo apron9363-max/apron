@@ -76,8 +76,22 @@ export async function verifySessionCookie(
       const auth = getAdminAuth();
       const decoded = await auth.verifySessionCookie(cookie, true);
       const doc = await getUser(decoded.uid);
+      if (doc?.isCoach) {
+        // Coach mirror profile: resolve the coach role (and live suspension
+        // state) from the coaches collection so the full dashboard is gated.
+        const coach = await getCoach(decoded.uid);
+        const active = coach ? coach.status === "active" : doc.status !== "banned";
+        return {
+          uid: decoded.uid,
+          email: doc.email,
+          name: doc.name,
+          role: "coach",
+          status: active ? "active" : "banned",
+          emailVerified: true,
+        };
+      }
       if (!doc) {
-        // Coaches live in a separate `coaches` collection and have no `users`
+        // Coaches created before the mirror profile existed have no `users`
         // document. Resolve them here so coach sessions carry the "coach" role.
         const coach = await getCoach(decoded.uid);
         if (coach && coach.status === "active") {

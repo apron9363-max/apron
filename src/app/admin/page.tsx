@@ -161,34 +161,26 @@ export default function AdminOverviewClient() {
             ))}
           </div>
           <div className="flex items-end gap-2">
-            <div>
-              <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
-                From
-              </label>
-              <Input
-                type="date"
-                value={fromStr}
-                onChange={(e) => {
-                  setFromStr(e.target.value);
-                  setPreset("" as any);
-                }}
-                className="h-9 text-xs"
-              />
-            </div>
-            <div>
-              <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
-                To
-              </label>
-              <Input
-                type="date"
-                value={toStr}
-                onChange={(e) => {
-                  setToStr(e.target.value);
-                  setPreset("" as any);
-                }}
-                className="h-9 text-xs"
-              />
-            </div>
+            <Input
+              label="From"
+              type="date"
+              value={fromStr}
+              onChange={(e) => {
+                setFromStr(e.target.value);
+                setPreset("" as any);
+              }}
+              className="h-9 text-xs"
+            />
+            <Input
+              label="To"
+              type="date"
+              value={toStr}
+              onChange={(e) => {
+                setToStr(e.target.value);
+                setPreset("" as any);
+              }}
+              className="h-9 text-xs"
+            />
             <Button size="sm" onClick={load}>
               <Calendar size={14} /> Apply
             </Button>

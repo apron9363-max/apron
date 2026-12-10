@@ -442,85 +442,61 @@ function PlanEditor({
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-            Name
-          </label>
-          <Input
-            value={value.name}
-            onChange={(e) => onChange({ ...value, name: e.target.value })}
-            placeholder="e.g. VIP Gold"
-          />
-        </div>
-        <div>
-          <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-            Price (NGN)
-          </label>
-          <Input
-            inputMode="numeric"
-            value={String(value.price ?? "")}
-            onChange={(e) =>
-              onChange({
-                ...value,
-                price: Number(e.target.value.replace(/[^0-9.]/g, "") || 0),
-              })
-            }
-          />
-        </div>
-        <div>
-          <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-            Hourly rate (SBC)
-          </label>
-          <Input
-            inputMode="decimal"
-            value={String(value.hourlyRate ?? "")}
-            onChange={(e) =>
-              onChange({
-                ...value,
-                hourlyRate: Number(e.target.value.replace(/[^0-9.]/g, "") || 0),
-              })
-            }
-          />
-        </div>
-        <div>
-          <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-            Duration (days, optional)
-          </label>
-          <Input
-            inputMode="numeric"
-            value={String(value.durationDays ?? "")}
-            onChange={(e) =>
-              onChange({
-                ...value,
-                durationDays: Number(e.target.value.replace(/[^0-9]/g, "") || 0),
-              })
-            }
-            placeholder="30 / 90 / 365 (leave empty for lifetime)"
-          />
-        </div>
-      </div>
-      <div>
-        <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-          Description (optional)
-        </label>
-        <Textarea
-          rows={2}
-          value={value.description ?? ""}
-          onChange={(e) => onChange({ ...value, description: e.target.value })}
-          placeholder="Short plan description displayed on the pricing page."
+        <Input
+          label="Name"
+          value={value.name}
+          onChange={(e) => onChange({ ...value, name: e.target.value })}
+          placeholder="e.g. VIP Gold"
+        />
+        <Input
+          label="Price (NGN)"
+          inputMode="numeric"
+          value={String(value.price ?? "")}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              price: Number(e.target.value.replace(/[^0-9.]/g, "") || 0),
+            })
+          }
+        />
+        <Input
+          label="Hourly rate (SBC)"
+          inputMode="decimal"
+          value={String(value.hourlyRate ?? "")}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              hourlyRate: Number(e.target.value.replace(/[^0-9.]/g, "") || 0),
+            })
+          }
+        />
+        <Input
+          label="Duration (days, optional)"
+          inputMode="numeric"
+          value={String(value.durationDays ?? "")}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              durationDays: Number(e.target.value.replace(/[^0-9]/g, "") || 0),
+            })
+          }
+          placeholder="30 / 90 / 365 (leave empty for lifetime)"
         />
       </div>
-      <div>
-        <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-          Features (one per line)
-        </label>
-        <Textarea
-          rows={6}
-          value={value.features}
-          onChange={(e) => onChange({ ...value, features: e.target.value })}
-          placeholder={"- Feature one\n- Feature two\n- Feature three"}
-        />
-      </div>
+      <Textarea
+        label="Description (optional)"
+        rows={2}
+        value={value.description ?? ""}
+        onChange={(e) => onChange({ ...value, description: e.target.value })}
+        placeholder="Short plan description displayed on the pricing page."
+      />
+      <Textarea
+        label="Features (one per line)"
+        rows={6}
+        value={value.features}
+        onChange={(e) => onChange({ ...value, features: e.target.value })}
+        placeholder={"- Feature one\n- Feature two\n- Feature three"}
+      />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="glass !p-3 flex items-center justify-between">
           <div>
@@ -547,16 +523,12 @@ function PlanEditor({
             />
           </button>
         </div>
-        <div>
-          <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-            Change note (optional)
-          </label>
-          <Input
-            value={value.note ?? ""}
-            onChange={(e) => onChange({ ...value, note: e.target.value })}
-            placeholder="Why is this change being made?"
-          />
-        </div>
+        <Input
+          label="Change note (optional)"
+          value={value.note ?? ""}
+          onChange={(e) => onChange({ ...value, note: e.target.value })}
+          placeholder="Why is this change being made?"
+        />
       </div>
     </div>
   );

@@ -157,6 +157,54 @@ export async function updateCoach(
     .set({ ...patch, updatedAt: Date.now() }, { merge: true });
 }
 
+/**
+ * Create (or refresh) a coach's mirror `users` profile document. Coaches live
+ * in their own `coaches` collection, but giving them a matching `users` doc lets
+ * them use the same dashboard, wallet, task, and history features as members.
+ * The referral code is intentionally shared with the coach document so referral
+ * links resolve to the coach (commission accrues on the coach record).
+ */
+export async function createCoachProfileDoc(coach: CoachDoc): Promise<UserDoc> {
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.users).doc(coach.uid);
+  const now = Date.now();
+  const doc: Omit<UserDoc, "uid" | "id"> = {
+    name: coach.name,
+    email: coach.email,
+    phone: coach.phone,
+    country: coach.country,
+    role: "user",
+    plan: "starter",
+    planExpiresAt: null,
+    balance: coach.balance ?? 0,
+    taskBalance: coach.taskBalance ?? 0,
+    apnRate: 0.1,
+    referralCode: coach.referralCode,
+    referredBy: null,
+    referralPaidOut: false,
+    bankDetails: null,
+    status: "active",
+    emailVerified: true,
+    createdAt: coach.createdAt,
+    updatedAt: now,
+    isCoach: true,
+  };
+  await ref.set({ ...doc, uid: coach.uid }, { merge: true });
+  return { ...doc, uid: coach.uid, id: coach.uid } as UserDoc;
+}
+
+/**
+ * Ensure a coach has the mirror `users` document described above. Used to
+ * backfill coaches created before the mirror existed. Safe to call often.
+ */
+export async function ensureCoachProfileDoc(uid: string): Promise<void> {
+  const existing = await getUser(uid);
+  if (existing) return;
+  const coach = await getCoach(uid);
+  if (!coach) return;
+  await createCoachProfileDoc(coach);
+}
+
 export async function deleteUserDoc(uid: string): Promise<boolean> {
   const db = getAdminDb();
   const ref = col(db, COLLECTIONS.users).doc(uid);
@@ -1182,7 +1230,9 @@ export async function listAdminUsers(
   }
 
   const docs = snap.docs.map((d) => withId(d.data() as FirebaseFirestore.DocumentData & { id?: string }, d.id) as unknown as UserDoc);
-  let users = docs;
+  // Coach mirror documents are managed from the Coaches console, so keep them
+  // out of the regular user management list to avoid duplicate entries.
+  let users = docs.filter((u) => !u.isCoach);
   if (search) {
     const s = search.toLowerCase().trim();
     users = users.filter(

@@ -197,14 +197,23 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
       const now = Date.now();
 
       if (coachSnap.exists) {
-        // The referrer is a coach: they live in the `coaches` collection and
-        // have no `users` document, so the commission accrues on their doc.
+        // The referrer is a coach. The commission accrues on their `coaches`
+        // doc; also mirror it onto the member profile so the unified dashboard
+        // balance stays consistent.
         const coach = coachSnap.data() as Pick<CoachDoc, "balance" | "taskBalance">;
         tx.update(coachRef, {
           balance: (coach.balance ?? 0) + bonus,
           taskBalance: (coach.taskBalance ?? 0) + bonus,
           updatedAt: now,
         });
+        if (referrerSnap.exists) {
+          const mirror = referrerSnap.data() as Pick<UserDoc, "balance" | "taskBalance">;
+          tx.update(referrerRef, {
+            balance: (mirror.balance ?? 0) + bonus,
+            taskBalance: (mirror.taskBalance ?? 0) + bonus,
+            updatedAt: now,
+          });
+        }
       } else if (referrerSnap.exists) {
         const referrerDoc = referrerSnap.data() as Pick<UserDoc, "balance" | "taskBalance">;
         tx.update(referrerRef, {

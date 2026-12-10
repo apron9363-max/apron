@@ -56,7 +56,7 @@ function LoginContent() {
         return;
       }
       if (sess?.role === "coach") {
-        router.push("/coach");
+        router.push("/dashboard");
         return;
       }
       if (!sess?.emailVerified) {
@@ -107,7 +107,7 @@ function LoginContent() {
         return;
       }
       if (sess?.role === "coach") {
-        router.push("/coach");
+        router.push("/dashboard");
         return;
       }
       if (!sess?.emailVerified) {
