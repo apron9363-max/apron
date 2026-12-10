@@ -24,6 +24,7 @@ import {
 } from "@/lib/validations/schemas";
 import { DEFAULT_REFERRAL_BONUS, PLAN_IDS, COLLECTIONS } from "@/lib/constants";
 import type { CoachDoc, EarningDoc, UserDoc } from "@/types";
+import type { FieldValue as FV } from "firebase-admin/firestore";
 import { verifySessionCookie, createSessionCookie, clearSessionCookie } from "@/lib/server/session";
 import {
   setAdminSessionCookie,
@@ -181,6 +182,37 @@ export async function lookupReferrerAction(referralCode: string) {
 export async function listRegistrationPlansAction() {
   const plans = await listPlans();
   return plans.filter((p) => p.active !== false);
+}
+
+/**
+ * Record that someone opened a referral link. This is public (the visitor is
+ * not signed in): the link owner is resolved from the code and their click
+ * counter is incremented. Coaches and members share the same `users` document,
+ * so a single counter covers both.
+ */
+export async function recordReferralClickAction(referralCode: string) {
+  const code = (referralCode ?? "").trim();
+  if (!code) return { ok: false as const };
+
+  let ownerUid: string | null = null;
+  const coach = await getCoachByReferralCode(code);
+  if (coach) ownerUid = coach.uid;
+  else {
+    const referrer = await getUserByReferralCode(code);
+    if (referrer) ownerUid = referrer.uid;
+  }
+  if (!ownerUid) return { ok: false as const };
+
+  const db = getAdminDb();
+  const FieldValue = (await import("firebase-admin/firestore")).FieldValue;
+  await db.collection(COLLECTIONS.users).doc(ownerUid).set(
+    {
+      referralClicks: (FieldValue as typeof FV).increment(1),
+      updatedAt: Date.now(),
+    },
+    { merge: true },
+  );
+  return { ok: true as const };
 }
 
 export async function markEmailVerifiedAction(input: z.infer<typeof userIdSchema>) {

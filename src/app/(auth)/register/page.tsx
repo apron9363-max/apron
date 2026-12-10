@@ -23,6 +23,7 @@ import {
   sendVerificationEmailAction,
   lookupReferrerAction,
   listRegistrationPlansAction,
+  recordReferralClickAction,
 } from "@/server/actions/authActions";
 import { cn, formatAPN, formatDualCurrencyLine } from "@/lib/utils";
 import type { PlanDoc } from "@/types";
@@ -108,6 +109,22 @@ function RegisterContent() {
       active = false;
     };
   }, [refCode, refNameFromUrl]);
+
+  // Record one click per session when this browser opens a referral link, so
+  // the referrer's "Clicks" stat reflects real visits to their link.
+  useEffect(() => {
+    if (!refCode) return;
+    const key = `ref_click_${refCode}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // sessionStorage unavailable (e.g. private mode) — still record once
+    }
+    recordReferralClickAction(refCode).catch(() => {
+      // clicking is best-effort; never block registration
+    });
+  }, [refCode]);
 
   // Load the plans offered at registration (defaults to the free tier).
   useEffect(() => {
@@ -292,17 +309,6 @@ function RegisterContent() {
             Please contact a coach to obtain one before creating your account.
           </Link>
         </div>
-
-        <Link href="/coaches" className="block">
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-auto min-h-[3.5rem] w-full whitespace-normal px-4 py-3 text-center text-sm leading-snug md:text-base"
-          >
-            Please contact a coach to obtain a referral code
-          </Button>
-        </Link>
 
         <input type="hidden" {...register("planId")} />
 

@@ -12,10 +12,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { formatAPN } from "@/lib/utils";
-import {
-  incrementReferralClickAction,
-  refreshDashboardRateAction,
-} from "@/server/actions/userActions";
+import { refreshDashboardRateAction } from "@/server/actions/userActions";
 
 export function HeroRateRefresh() {
   const [, startTx] = useTransition();
@@ -132,25 +129,11 @@ export function CopyReferral({ text }: { text: string }) {
 }
 
 export function ReferralShareWhatsApp({ text }: { text: string }) {
-  const [, startTx] = useTransition();
   const href = `https://wa.me/?text=${encodeURIComponent(
     "Join Sherryblossom with my referral: " + text,
   )}`;
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => {
-        startTx(async () => {
-          try {
-            await incrementReferralClickAction();
-          } catch {
-            // ignore
-          }
-        });
-      }}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer">
       <Button variant="outline" size="sm" type="button" className="gap-1.5">
         <MessageCircle size={14} /> WhatsApp
       </Button>
@@ -159,25 +142,11 @@ export function ReferralShareWhatsApp({ text }: { text: string }) {
 }
 
 export function ReferralShareTwitter({ text }: { text: string }) {
-  const [, startTx] = useTransition();
   const href = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
     text,
   )}&text=Join+Sherryblossom+earn+daily+SBC`;
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => {
-        startTx(async () => {
-          try {
-            await incrementReferralClickAction();
-          } catch {
-            // ignore
-          }
-        });
-      }}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer">
       <Button variant="outline" size="sm" type="button" className="gap-1.5">
         <Twitter size={14} /> Twitter
       </Button>

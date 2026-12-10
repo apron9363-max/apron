@@ -61,7 +61,6 @@ import type {
   UserDoc,
   VerifiedBankAccount,
 } from "@/types";
-import type { FieldValue as FV } from "firebase-admin/firestore";
 
 const MS_30_DAYS = 30 * 24 * 60 * 60 * 1000;
 const MS_24_H = 24 * 60 * 60 * 1000;
@@ -101,12 +100,17 @@ function normalizeQuickLinks(raw: QuickLink[] | undefined | null): QuickLink[] {
   return filtered.map((l, i) => ({ ...l, order: i }));
 }
 
+/**
+ * Count the people who registered through this user's referral link/code.
+ * This counts every sign-up (matching the "Sign-ups" stat) — it must not
+ * require email verification, otherwise a freshly referred member shows as 0
+ * until they confirm their address. Verification only gates the bonus payout.
+ */
 async function countReferralSignups(uid: string): Promise<number> {
   const db = getAdminDb();
   const snap = await db
     .collection("users")
     .where("referredBy", "==", uid)
-    .where("emailVerified", "==", true)
     .count()
     .get();
   return Number(snap.data().count ?? 0);
@@ -512,19 +516,6 @@ export async function saveQuickLinksAction(
   }));
   await updateUser(session.uid, { quickLinks: cleaned });
   return { ok: true, links: cleaned };
-}
-
-export async function incrementReferralClickAction() {
-  const session = await verifySessionCookie();
-  if (!session) return { ok: false, error: "Unauthenticated" };
-  const db = getAdminDb();
-  const FieldValue = (await import("firebase-admin/firestore")).FieldValue;
-  const ref = db.collection("users").doc(session.uid);
-  await ref.set(
-    { referralClicks: (FieldValue as typeof FV).increment(1), updatedAt: Date.now() },
-    { merge: true },
-  );
-  return { ok: true };
 }
 
 export async function appendBalanceSnapshotAction(

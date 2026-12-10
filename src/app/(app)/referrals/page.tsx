@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { UserPlus, Gift, ArrowRight, Coins } from "lucide-react";
+import { UserPlus, Gift, ArrowRight, Coins, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
@@ -10,7 +10,7 @@ import { getCurrentUserDataAction } from "@/server/actions/userActions";
 export const dynamic = "force-dynamic";
 
 export default async function ReferralsPage() {
-  const { user, earnings } = await getCurrentUserDataAction();
+  const { user, earnings, referralSignupsCount } = await getCurrentUserDataAction();
   if (!user) return null;
 
   const refEarnings = earnings.filter((e) => e.source === "referral");
@@ -31,13 +31,19 @@ export default async function ReferralsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard
           label="Referrals earned"
           value={formatAPN(totalRefBonus)}
           sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, totalRefBonus), country)}`}
           icon={<Gift size={18} />}
           iconColor="text-sherryblossom-gold"
+        />
+        <StatCard
+          label="People referred"
+          value={referralSignupsCount}
+          icon={<Users size={18} />}
+          iconColor="text-emerald-400"
         />
         <StatCard
           label="My code"
@@ -77,7 +83,8 @@ export default async function ReferralsPage() {
         <CardContent>
           {refEarnings.length === 0 ? (
             <div className="text-sm text-white/60 text-center py-4">
-              No referral earnings yet. Share your link to invite friends!
+              No referral bonuses yet. Bonuses are credited after the people you
+              invite verify their email. Share your link to invite friends!
               <div className="mt-3">
                 <Link href="/dashboard">
                   <Button size="sm">
