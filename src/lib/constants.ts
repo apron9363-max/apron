@@ -13,6 +13,7 @@ export const COLLECTIONS = {
   admin_ops_tasks: "admin_ops_tasks",
   coaches: "coaches",
   deposits: "deposits",
+  notifications: "notifications",
 } as const;
 
 export const DEFAULT_REFERRAL_BONUS = Number(
@@ -62,6 +63,13 @@ export const DEPOSIT_PACKAGES: readonly DepositPackage[] = [
 
 export function findDepositPackage(id: string): DepositPackage | undefined {
   return DEPOSIT_PACKAGES.find((p) => p.id === id);
+}
+
+/** Resolve the active packages: admin-managed list when present, else defaults. */
+export function resolveDepositPackages(
+  list?: DepositPackage[] | null,
+): DepositPackage[] {
+  return Array.isArray(list) && list.length > 0 ? list : [...DEPOSIT_PACKAGES];
 }
 
 export const PLAN_IDS = {

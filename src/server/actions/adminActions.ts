@@ -12,6 +12,7 @@ import {
   getDeposit,
   listDepositsByStatus,
   updateDepositStatus,
+  createNotification,
   upsertPlan,
   upsertTask,
   updateSettings,
@@ -620,6 +621,18 @@ export async function adminApproveDepositAction(
     status: "approved",
     processedAt: Date.now(),
   });
+  try {
+    await createNotification({
+      userId: d.userId,
+      title: "Deposit approved",
+      body: `${d.coins.toLocaleString()} SBC has been added to your wallet for your ₦${d.amountNgn.toLocaleString()} payment.`,
+      kind: "deposit",
+      read: false,
+      createdAt: Date.now(),
+    });
+  } catch {
+    // Notification is best-effort; never block the approval.
+  }
   await audit(
     actor,
     "deposit.approve",
@@ -647,6 +660,18 @@ export async function adminRejectDepositAction(
     processedAt: Date.now(),
     rejectReason: reason,
   });
+  try {
+    await createNotification({
+      userId: d.userId,
+      title: "Deposit rejected",
+      body: `Your deposit of ₦${d.amountNgn.toLocaleString()} was rejected. Reason: ${reason}`,
+      kind: "deposit",
+      read: false,
+      createdAt: Date.now(),
+    });
+  } catch {
+    // Notification is best-effort; never block the rejection.
+  }
   await audit(
     actor,
     "deposit.reject",
@@ -1012,6 +1037,7 @@ export async function adminUpdateSettingsAction(
     depositBankName: parsed.depositBankName,
     depositBankAccountNumber: parsed.depositBankAccountNumber,
     depositBankAccountName: parsed.depositBankAccountName,
+    depositPackages: parsed.depositPackages,
     updatedAt: Date.now(),
     updatedBy: actor.uid,
   };

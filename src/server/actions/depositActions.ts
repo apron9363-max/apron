@@ -8,7 +8,7 @@ import {
   listDepositsByUser,
 } from "@/lib/firestore";
 import { verifySessionCookie } from "@/lib/server/session";
-import { DEPOSIT_PACKAGES, findDepositPackage } from "@/lib/constants";
+import { resolveDepositPackages } from "@/lib/constants";
 import { depositRequestSchema } from "@/lib/validations/schemas";
 import type { DepositDoc, SettingsDoc } from "@/types";
 
@@ -27,7 +27,7 @@ export async function getDepositConfigAction(): Promise<
   return {
     ok: true,
     config: {
-      packages: DEPOSIT_PACKAGES.map((p) => ({ ...p })),
+      packages: resolveDepositPackages(s.depositPackages),
       bank: {
         bankName: s.depositBankName ?? "",
         accountNumber: s.depositBankAccountNumber ?? "",
@@ -52,7 +52,9 @@ export async function requestDepositAction(
     };
   }
 
-  const pkg = findDepositPackage(parsed.data.packageId);
+  const pkg = resolveDepositPackages(
+    ((await getSettings()) as SettingsDoc).depositPackages,
+  ).find((p) => p.id === parsed.data.packageId);
   if (!pkg) return { ok: false, error: "Unknown package" };
 
   const user = await getUser(session.uid);

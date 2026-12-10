@@ -8,6 +8,7 @@ import type {
   SubmissionDoc,
   WithdrawalDoc,
   DepositDoc,
+  NotificationDoc,
   PlanDoc,
   EarningDoc,
   SettingsDoc,
@@ -448,6 +449,53 @@ export async function updateDepositStatus(
   await col(db, COLLECTIONS.deposits).doc(depositId).set(patch, { merge: true });
 }
 
+export async function createNotification(
+  data: Omit<NotificationDoc, "id">,
+): Promise<NotificationDoc> {
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.notifications).doc();
+  await ref.set(data);
+  return { id: ref.id, ...data } as NotificationDoc;
+}
+
+export async function listNotificationsByUser(
+  userId: string,
+  limit = 30,
+): Promise<NotificationDoc[]> {
+  const db = getAdminDb();
+  const snap = await col(db, COLLECTIONS.notifications)
+    .where("userId", "==", userId)
+    .limit(limit)
+    .get();
+  return snap.docs
+    .map((d) => withId(d.data(), d.id) as NotificationDoc)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function markNotificationRead(
+  userId: string,
+  notificationId: string,
+): Promise<void> {
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.notifications).doc(notificationId);
+  const snap = await ref.get();
+  if (!snap.exists) return;
+  if ((snap.data() as NotificationDoc).userId !== userId) return;
+  await ref.set({ read: true }, { merge: true });
+}
+
+export async function markAllNotificationsRead(userId: string): Promise<void> {
+  const db = getAdminDb();
+  const snap = await col(db, COLLECTIONS.notifications)
+    .where("userId", "==", userId)
+    .where("read", "==", false)
+    .get();
+  if (snap.empty) return;
+  const batch = db.batch();
+  snap.docs.forEach((d) => batch.set(d.ref, { read: true }, { merge: true }));
+  await batch.commit();
+}
+
 export async function listPlans(): Promise<PlanDoc[]> {
   const db = getAdminDb();
   try {
@@ -521,6 +569,7 @@ export async function getSettings(): Promise<SettingsDoc> {
       depositBankName: raw.depositBankName,
       depositBankAccountNumber: raw.depositBankAccountNumber,
       depositBankAccountName: raw.depositBankAccountName,
+      depositPackages: raw.depositPackages,
     };
     return merged;
   } catch (e) {

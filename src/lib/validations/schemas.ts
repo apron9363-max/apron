@@ -451,6 +451,17 @@ export const adminUpdateSettingsSchema = z.object({
   depositBankName: z.string().max(80).optional().or(z.literal("")),
   depositBankAccountNumber: z.string().max(20).optional().or(z.literal("")),
   depositBankAccountName: z.string().max(100).optional().or(z.literal("")),
+  depositPackages: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        label: z.string().min(1).max(40),
+        priceNgn: z.number().int().positive().max(100_000_000),
+        coins: z.number().int().positive().max(100_000_000),
+      }),
+    )
+    .max(12)
+    .optional(),
   note: z.string().max(500).optional().or(z.literal("")),
 });
 export type AdminUpdateSettingsInput = z.infer<typeof adminUpdateSettingsSchema>;

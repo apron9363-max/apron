@@ -195,6 +195,18 @@ export interface DepositDoc {
   processedAt?: number;
 }
 
+export type NotificationKind = "deposit" | "withdrawal" | "system";
+
+export interface NotificationDoc {
+  id: string;
+  userId: string;
+  title: string;
+  body: string;
+  kind: NotificationKind;
+  read: boolean;
+  createdAt: number;
+}
+
 export interface PlanDoc {
   id: PlanId | string;
   name: string;
@@ -330,6 +342,8 @@ export interface SettingsDoc {
   depositBankName?: string;
   depositBankAccountNumber?: string;
   depositBankAccountName?: string;
+  /** Admin-managed fixed coin packages. Falls back to defaults when empty. */
+  depositPackages?: Array<{ id: string; label: string; priceNgn: number; coins: number }>;
   updatedAt?: number;
   updatedBy?: string;
 }

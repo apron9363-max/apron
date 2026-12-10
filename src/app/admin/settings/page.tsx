@@ -11,6 +11,8 @@ import {
   Banknote,
   Shield,
   Wallet,
+  Plus,
+  Trash2,
   Settings as SettingsIcon,
   Crown,
 } from "lucide-react";
@@ -22,8 +24,23 @@ import {
   adminGetReferralBonusAction,
   adminUpdateSettingsAction,
 } from "@/server/actions/adminActions";
+import { DEPOSIT_PACKAGES } from "@/lib/constants";
 import { formatDateTime, cn } from "@/lib/utils";
 import type { SettingsDoc } from "@/types";
+
+type PkgRow = { id: string; label: string; price: string; coins: string };
+
+function toPkgRows(
+  list?: Array<{ id: string; label: string; priceNgn: number; coins: number }> | null,
+): PkgRow[] {
+  const src = Array.isArray(list) && list.length > 0 ? list : DEPOSIT_PACKAGES;
+  return src.map((p) => ({
+    id: p.id,
+    label: p.label,
+    price: String(p.priceNgn),
+    coins: String(p.coins),
+  }));
+}
 
 type FormState = {
   referralBonus: string;
@@ -56,6 +73,8 @@ const DEFAULTS: FormState = {
 export default function AdminSettingsClient() {
   const [form, setForm] = useState<FormState>(DEFAULTS);
   const [initial, setInitial] = useState<FormState>(DEFAULTS);
+  const [pkgs, setPkgs] = useState<PkgRow[]>([]);
+  const [initialPkgs, setInitialPkgs] = useState<PkgRow[]>([]);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [updatedBy, setUpdatedBy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,6 +114,9 @@ export default function AdminSettingsClient() {
         };
         setForm(next);
         setInitial(next);
+        const nextPkgs = toPkgRows(s.depositPackages);
+        setPkgs(nextPkgs);
+        setInitialPkgs(nextPkgs);
         setUpdatedAt(s.updatedAt ?? null);
         setUpdatedBy(s.updatedBy ?? null);
       }
@@ -113,9 +135,10 @@ export default function AdminSettingsClient() {
     form.maxBankAccounts !== initial.maxBankAccounts ||
     form.depositBankName !== initial.depositBankName ||
     form.depositBankAccountNumber !== initial.depositBankAccountNumber ||
-    form.depositBankAccountName !== initial.depositBankAccountName;
+    form.depositBankAccountName !== initial.depositBankAccountName ||
+    JSON.stringify(pkgs) !== JSON.stringify(initialPkgs);
 
-  const validation = validate(form);
+  const validation = validate(form, pkgs);
 
   async function handleSave() {
     if (!validation.ok) {
@@ -136,6 +159,14 @@ export default function AdminSettingsClient() {
         if (form[k] !== initial[k]) payload[k] = form[k].trim();
       },
     );
+    if (JSON.stringify(pkgs) !== JSON.stringify(initialPkgs)) {
+      payload.depositPackages = pkgs.map((r) => ({
+        id: r.id,
+        label: r.label.trim(),
+        priceNgn: Number(r.price),
+        coins: Number(r.coins),
+      }));
+    }
     const res = (await adminUpdateSettingsAction(payload)) as any;
     setSaving(false);
     if (res.ok) {
@@ -330,6 +361,113 @@ export default function AdminSettingsClient() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
+              <Crown size={16} />
+            </span>
+            <div>
+              <CardTitle>Coin packages</CardTitle>
+              <p className="mt-0.5 text-xs text-white/60">
+                Fixed amounts users can buy. 1 SBC = ₦1, so coins usually equal the price.
+              </p>
+            </div>
+            <div className="ml-auto">
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() =>
+                  setPkgs([
+                    ...pkgs,
+                    {
+                      id: `pkg-${Math.random().toString(36).slice(2, 8)}`,
+                      label: "New package",
+                      price: "",
+                      coins: "",
+                    },
+                  ])
+                }
+              >
+                <Plus size={12} /> Add package
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {pkgs.length === 0 ? (
+              <div className="text-xs text-white/50 py-4 text-center">
+                No packages configured yet.
+              </div>
+            ) : (
+              pkgs.map((row, i) => (
+                <div
+                  key={row.id}
+                  className="grid grid-cols-1 gap-2 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                >
+                  <div>
+                    <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
+                      Label
+                    </label>
+                    <Input
+                      value={row.label}
+                      onChange={(e) =>
+                        setPkgs(
+                          pkgs.map((r, idx) =>
+                            idx === i ? { ...r, label: e.target.value } : r,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
+                      Price (₦)
+                    </label>
+                    <Input
+                      inputMode="numeric"
+                      value={row.price}
+                      onChange={(e) =>
+                        setPkgs(
+                          pkgs.map((r, idx) =>
+                            idx === i
+                              ? { ...r, price: e.target.value.replace(/[^0-9]/g, "") }
+                              : r,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase tracking-wide text-white/50 mb-1 block">
+                      Coins (SBC)
+                    </label>
+                    <Input
+                      inputMode="numeric"
+                      value={row.coins}
+                      onChange={(e) =>
+                        setPkgs(
+                          pkgs.map((r, idx) =>
+                            idx === i
+                              ? { ...r, coins: e.target.value.replace(/[^0-9]/g, "") }
+                              : r,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label="Remove package"
+                    onClick={() => setPkgs(pkgs.filter((_, idx) => idx !== i))}
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex-row items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <Shield size={16} />
             </span>
             <div>
@@ -385,7 +523,7 @@ export default function AdminSettingsClient() {
   );
 }
 
-function validate(form: FormState): { ok: boolean; errors: string[] } {
+function validate(form: FormState, pkgs: PkgRow[]): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
   const num = (s: string) => Number(s);
   if (!isFinite(num(form.referralBonus)) || num(form.referralBonus) < 0)
@@ -411,6 +549,20 @@ function validate(form: FormState): { ok: boolean; errors: string[] } {
     errors.push("Deposit bank details must include bank name, account number and account name (or leave all blank).");
   if (dNum && (!/^\d+$/.test(dNum) || dNum.length < 8))
     errors.push("Deposit account number must be at least 8 digits.");
+  if (pkgs.length === 0) errors.push("Add at least one coin package.");
+  const seenIds = new Set<string>();
+  pkgs.forEach((r, i) => {
+    const label = r.label.trim();
+    const price = Number(r.price);
+    const coins = Number(r.coins);
+    if (!label) errors.push(`Package ${i + 1}: label is required.`);
+    if (!isFinite(price) || price <= 0 || !Number.isInteger(price))
+      errors.push(`Package ${i + 1}: price must be a positive whole number.`);
+    if (!isFinite(coins) || coins <= 0 || !Number.isInteger(coins))
+      errors.push(`Package ${i + 1}: coins must be a positive whole number.`);
+    if (seenIds.has(r.id)) errors.push(`Package ${i + 1}: duplicate id.`);
+    seenIds.add(r.id);
+  });
   return { ok: errors.length === 0, errors };
 }
 
