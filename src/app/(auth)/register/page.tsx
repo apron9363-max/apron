@@ -53,6 +53,7 @@ function RegisterContent() {
   const [referrerName, setReferrerName] = useState<string | null>(
     refNameFromUrl || null,
   );
+  const [referrerIsCoach, setReferrerIsCoach] = useState(false);
   const [plans, setPlans] = useState<PlanDoc[]>([]);
 
   const {
@@ -99,8 +100,13 @@ function RegisterContent() {
     lookupReferrerAction(refCode)
       .then((res) => {
         if (!active) return;
-        if (res.ok && res.name) setReferrerName(res.name);
-        else if (!refNameFromUrl) setReferrerName(null);
+        if (res.ok && res.name) {
+          setReferrerName(res.name);
+          setReferrerIsCoach(res.isCoach);
+        } else if (!refNameFromUrl) {
+          setReferrerName(null);
+          setReferrerIsCoach(false);
+        }
       })
       .catch(() => {
         // keep whatever the link provided
@@ -126,15 +132,13 @@ function RegisterContent() {
     });
   }, [refCode]);
 
-  // Load the plans offered at registration (defaults to the free tier).
+  // Load the plans offered at registration. The user must pick one explicitly.
   useEffect(() => {
     let active = true;
     listRegistrationPlansAction()
       .then((res) => {
         if (!active) return;
         setPlans(res);
-        const free = res.find((p) => p.price === 0) ?? res[0];
-        if (free) setValue("planId", free.id);
       })
       .catch(() => {
         // leave the plan section empty when plans can't be loaded
@@ -142,7 +146,7 @@ function RegisterContent() {
     return () => {
       active = false;
     };
-  }, [setValue]);
+  }, []);
 
   const onSubmit = useCallback(
     async (v: FormValues) => {
@@ -230,7 +234,15 @@ function RegisterContent() {
         </p>
       </div>
 
-      {referrerName ? (
+      {referrerName && referrerIsCoach ? (
+        <div className="flex items-center gap-3 rounded-xl border border-sherryblossom-gold/40 bg-sherryblossom-gold/10 p-3 text-sm">
+          <Crown size={18} className="shrink-0 text-sherryblossom-gold" />
+          <span className="text-white/85">
+            You will be registered under coach{" "}
+            <span className="font-semibold text-white">{referrerName}</span>.
+          </span>
+        </div>
+      ) : referrerName ? (
         <div className="flex items-center gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-sm">
           <UserCheck size={18} className="shrink-0 text-emerald-400" />
           <span className="text-white/85">
@@ -312,73 +324,79 @@ function RegisterContent() {
 
         <input type="hidden" {...register("planId")} />
 
-        {plans.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <div>
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-white">
+              <Sparkles size={15} className="text-sherryblossom-gold" />
+              Choose a plan *
+            </h2>
+            <p className="mt-0.5 text-xs text-white/60">
+              You must select a plan to continue. Paid plans are activated by
+              support once payment is confirmed.
+            </p>
+          </div>
           <div className="flex flex-col gap-2">
-            <div>
-              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-white">
-                <Sparkles size={15} className="text-sherryblossom-gold" />
-                Choose a plan
-              </h2>
-              <p className="mt-0.5 text-xs text-white/60">
-                Pick your plan. Paid plans are activated by support once payment
-                is confirmed.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2">
-              {plans.map((plan) => {
-                const selected = selectedPlanId === plan.id;
-                return (
-                  <button
-                    key={plan.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setValue("planId", plan.id)}
+            {plans.map((plan) => {
+              const selected = selectedPlanId === plan.id;
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    setValue("planId", plan.id, { shouldValidate: true })
+                  }
+                  className={cn(
+                    "flex w-full items-start gap-3 rounded-xl border p-3 text-left transition",
+                    selected
+                      ? "border-sherryblossom-gold bg-sherryblossom-gold/10"
+                      : "border-white/10 bg-white/5 hover:border-white/25",
+                  )}
+                >
+                  <span
                     className={cn(
-                      "flex w-full items-start gap-3 rounded-xl border p-3 text-left transition",
+                      "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
                       selected
-                        ? "border-sherryblossom-gold bg-sherryblossom-gold/10"
-                        : "border-white/10 bg-white/5 hover:border-white/25",
+                        ? "bg-sherryblossom-gold text-sherryblossom-bg-dark"
+                        : "bg-white/10 text-sherryblossom-gold",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                        selected
-                          ? "bg-sherryblossom-gold text-sherryblossom-bg-dark"
-                          : "bg-white/10 text-sherryblossom-gold",
-                      )}
-                    >
-                      {selected ? <Check size={16} /> : <Crown size={16} />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-white">
-                          {plan.name}
-                        </span>
-                        <span className="text-sm font-semibold text-sherryblossom-gold">
-                          {plan.price === 0
-                            ? "Free"
-                            : formatDualCurrencyLine(
-                                plan.price,
-                                selectedCountry || undefined,
-                              )}
-                        </span>
+                    {selected ? <Check size={16} /> : <Crown size={16} />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-white">
+                        {plan.name}
                       </span>
-                      <span className="mt-0.5 block text-xs text-white/60">
-                        Earns {formatAPN(plan.hourlyRate)} per hour
+                      <span className="text-sm font-semibold text-sherryblossom-gold">
+                        {plan.price === 0
+                          ? "Free"
+                          : formatDualCurrencyLine(
+                              plan.price,
+                              selectedCountry || undefined,
+                            )}
                       </span>
-                      {plan.features?.length ? (
-                        <span className="mt-1 block text-xs text-white/50">
-                          {plan.features.slice(0, 3).join(" · ")}
-                        </span>
-                      ) : null}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="mt-0.5 block text-xs text-white/60">
+                      Earns {formatAPN(plan.hourlyRate)} per hour
+                    </span>
+                    {plan.features?.length ? (
+                      <span className="mt-1 block text-xs text-white/50">
+                        {plan.features.slice(0, 3).join(" · ")}
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              );
+            })}
+            {plans.length === 0 ? (
+              <p className="text-xs text-white/50">Loading plans…</p>
+            ) : null}
           </div>
-        ) : null}
+          {errors.planId ? (
+            <span className="text-xs text-red-400">{errors.planId.message}</span>
+          ) : null}
+        </div>
 
         <Button type="submit" size="lg" loading={submitting} className="mt-2 w-full">
           {submitting ? "Creating account…" : "Create account"}

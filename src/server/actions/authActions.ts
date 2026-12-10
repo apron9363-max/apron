@@ -166,16 +166,17 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
 /**
  * Resolve the owner of a referral code so the registration page can show who
  * invited the new user. Checks coaches first (a code may belong to a coach),
- * then regular members.
+ * then regular members. `isCoach` lets the page tell the new user they will be
+ * registered under that coach.
  */
 export async function lookupReferrerAction(referralCode: string) {
   const code = (referralCode ?? "").trim();
-  if (!code) return { ok: false as const, name: null };
+  if (!code) return { ok: false as const, name: null, isCoach: false };
   const coach = await getCoachByReferralCode(code);
-  if (coach) return { ok: true as const, name: coach.name };
+  if (coach) return { ok: true as const, name: coach.name, isCoach: true };
   const referrer = await getUserByReferralCode(code);
-  if (referrer) return { ok: true as const, name: referrer.name };
-  return { ok: false as const, name: null };
+  if (referrer) return { ok: true as const, name: referrer.name, isCoach: false };
+  return { ok: false as const, name: null, isCoach: false };
 }
 
 /** Active plans offered on the public registration page. */
