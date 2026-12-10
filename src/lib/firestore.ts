@@ -155,6 +155,24 @@ export async function updateCoach(
     .set({ ...patch, updatedAt: Date.now() }, { merge: true });
 }
 
+export async function deleteUserDoc(uid: string): Promise<boolean> {
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.users).doc(uid);
+  const snap = await ref.get();
+  if (!snap.exists) return false;
+  await ref.delete();
+  return true;
+}
+
+export async function deleteCoachDoc(uid: string): Promise<boolean> {
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.coaches).doc(uid);
+  const snap = await ref.get();
+  if (!snap.exists) return false;
+  await ref.delete();
+  return true;
+}
+
 export async function listCoaches(opts?: {
   search?: string;
   status?: CoachDoc["status"] | "all";

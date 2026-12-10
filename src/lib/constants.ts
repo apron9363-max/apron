@@ -86,7 +86,7 @@ export const LOCAL_PER_USD: Record<string, number> = {
  */
 export const APN_TO_NGN = 1;
 
-const FALLBACK_SITE_URL = "https://apron-two.vercel.app";
+const FALLBACK_SITE_URL = "https://sherryblossom.com";
 
 /**
  * Resolve the public base URL used to build shareable links (referrals, email

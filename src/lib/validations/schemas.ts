@@ -320,6 +320,12 @@ export const adminUpdateBalanceSchema = z.object({
 });
 export type AdminUpdateBalanceInput = z.infer<typeof adminUpdateBalanceSchema>;
 
+export const adminDeleteUserSchema = z.object({
+  uid: z.string().min(1),
+  reason: z.string().min(2, "Reason required").max(500).optional(),
+});
+export type AdminDeleteUserInput = z.infer<typeof adminDeleteUserSchema>;
+
 export const adminCreatePlanSchema = z.object({
   id: z.string().min(1).max(32).optional(),
   name: z.string().min(1).max(40),
@@ -462,3 +468,18 @@ export const adminSetCoachStatusSchema = z.object({
   status: coachStatusSchema,
 });
 export type AdminSetCoachStatusInput = z.infer<typeof adminSetCoachStatusSchema>;
+
+export const adminUpdateCoachBalanceSchema = z.object({
+  uid: z.string().min(1),
+  delta: z.number(),
+  reason: z.string().min(2, "Reason required").max(500),
+});
+export type AdminUpdateCoachBalanceInput = z.infer<
+  typeof adminUpdateCoachBalanceSchema
+>;
+
+export const adminDeleteCoachSchema = z.object({
+  uid: z.string().min(1),
+  reason: z.string().min(2, "Reason required").max(500).optional(),
+});
+export type AdminDeleteCoachInput = z.infer<typeof adminDeleteCoachSchema>;

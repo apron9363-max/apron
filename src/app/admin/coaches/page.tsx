@@ -9,20 +9,25 @@ import {
   Copy,
   Check,
   GraduationCap,
+  Wallet,
+  Trash2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
 import {
   adminListCoachesAction,
   adminCreateCoachAction,
   adminSetCoachStatusAction,
+  adminUpdateCoachBalanceAction,
+  adminDeleteCoachAction,
 } from "@/server/actions/adminActions";
 import { adminCreateCoachSchema, REGISTER_COUNTRIES } from "@/lib/validations/schemas";
 import { SITE_URL } from "@/lib/constants";
-import { formatDateTime, cn } from "@/lib/utils";
+import { formatDateTime, formatAPN, cn } from "@/lib/utils";
 import type { CoachDoc } from "@/types";
 
 type FormState = {
@@ -63,6 +68,14 @@ export default function AdminCoachesClient() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const [openFund, setOpenFund] = useState<{ coach: CoachDoc } | null>(null);
+  const [fundDelta, setFundDelta] = useState("");
+  const [fundReason, setFundReason] = useState("");
+  const [fundError, setFundError] = useState<string | null>(null);
+  const [openDelete, setOpenDelete] = useState<{ coach: CoachDoc } | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -170,6 +183,73 @@ export default function AdminCoachesClient() {
     }
   }
 
+  async function handleFund() {
+    if (!openFund) return;
+    setFundError(null);
+    const delta = Number(fundDelta);
+    if (!Number.isFinite(delta) || delta === 0) {
+      setFundError("Enter a non-zero amount.");
+      return;
+    }
+    if (fundReason.trim().length < 2) {
+      setFundError("Reason must be at least 2 characters.");
+      return;
+    }
+    setBusy(`fund-${openFund.coach.uid}`);
+    try {
+      const res = (await adminUpdateCoachBalanceAction({
+        uid: openFund.coach.uid,
+        delta,
+        reason: fundReason.trim(),
+      })) as { ok: boolean; error?: string };
+      if (res.ok) {
+        setOpenFund(null);
+        setFundDelta("");
+        setFundReason("");
+        void refresh();
+        return;
+      }
+      setFundError(res.error ?? "Failed to update coach balance");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      setFundError(
+        msg === "Forbidden"
+          ? "Your admin session has expired. Please sign in again."
+          : msg || "Failed to update coach balance.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleDelete() {
+    if (!openDelete) return;
+    setDeleteError(null);
+    setBusy(`delete-${openDelete.coach.uid}`);
+    try {
+      const res = (await adminDeleteCoachAction({
+        uid: openDelete.coach.uid,
+        reason: deleteReason.trim() || undefined,
+      })) as { ok: boolean; error?: string };
+      if (res.ok) {
+        setOpenDelete(null);
+        setDeleteReason("");
+        void refresh();
+        return;
+      }
+      setDeleteError(res.error ?? "Failed to delete coach");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      setDeleteError(
+        msg === "Forbidden"
+          ? "Your admin session has expired. Please sign in again."
+          : msg || "Failed to delete coach.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -226,13 +306,14 @@ export default function AdminCoachesClient() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-sm">
+              <table className="w-full min-w-[880px] text-left text-sm">
                 <thead>
                   <tr className="text-xs uppercase tracking-wide text-white/50">
                     <th className="px-3 py-2">Coach</th>
                     <th className="px-3 py-2">Phone</th>
                     <th className="px-3 py-2">Referral code</th>
                     <th className="px-3 py-2">Referrals</th>
+                    <th className="px-3 py-2 text-right">Balance</th>
                     <th className="px-3 py-2">Status</th>
                     <th className="px-3 py-2">Joined</th>
                     <th className="px-3 py-2 text-right">Actions</th>
@@ -271,6 +352,9 @@ export default function AdminCoachesClient() {
                       <td className="px-3 py-3 text-white/80">
                         {c.referralsCount ?? 0}
                       </td>
+                      <td className="px-3 py-3 text-right text-xs font-medium text-white">
+                        {formatAPN(c.balance ?? 0)}
+                      </td>
                       <td className="px-3 py-3">
                         <span
                           className={cn(
@@ -287,22 +371,48 @@ export default function AdminCoachesClient() {
                         {formatDateTime(c.createdAt)}
                       </td>
                       <td className="px-3 py-3 text-right">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          loading={busy === `status-${c.uid}`}
-                          onClick={() => handleToggleStatus(c)}
-                        >
-                          {c.status === "active" ? (
-                            <>
-                              <Ban size={14} /> Suspend
-                            </>
-                          ) : (
-                            <>
-                              <UserCheck size={14} /> Activate
-                            </>
-                          )}
-                        </Button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            loading={busy === `status-${c.uid}`}
+                            onClick={() => handleToggleStatus(c)}
+                          >
+                            {c.status === "active" ? (
+                              <>
+                                <Ban size={14} /> Suspend
+                              </>
+                            ) : (
+                              <>
+                                <UserCheck size={14} /> Activate
+                              </>
+                            )}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setOpenFund({ coach: c });
+                              setFundDelta("");
+                              setFundReason("");
+                              setFundError(null);
+                            }}
+                          >
+                            <Wallet size={14} /> Fund
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            loading={busy === `delete-${c.uid}`}
+                            onClick={() => {
+                              setOpenDelete({ coach: c });
+                              setDeleteReason("");
+                              setDeleteError(null);
+                            }}
+                          >
+                            <Trash2 size={14} /> Delete
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -397,6 +507,88 @@ export default function AdminCoachesClient() {
             letter and one number. The coach can sign in immediately with these
             credentials.
           </p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={!!openFund}
+        onOpenChange={(o) => !o && setOpenFund(null)}
+        title={`Fund coach: ${openFund?.coach.name ?? ""}`}
+        description="Adjust this coach's dashboard balance. Positive values credit, negative values debit."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpenFund(null)}>
+              Cancel
+            </Button>
+            <Button
+              loading={busy === `fund-${openFund?.coach.uid}`}
+              onClick={handleFund}
+            >
+              Apply
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          {fundError ? (
+            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
+              {fundError}
+            </div>
+          ) : null}
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white/70">
+            Current balance:{" "}
+            <span className="font-medium text-white">
+              {formatAPN(openFund?.coach.balance ?? 0)}
+            </span>
+          </div>
+          <Input
+            label="Amount (APN)"
+            type="number"
+            placeholder="e.g. 1000 or -500"
+            value={fundDelta}
+            onChange={(e) => setFundDelta(e.target.value)}
+          />
+          <Textarea
+            rows={3}
+            placeholder="Reason (minimum 2 chars)…"
+            value={fundReason}
+            onChange={(e) => setFundReason(e.target.value)}
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        open={!!openDelete}
+        onOpenChange={(o) => !o && setOpenDelete(null)}
+        title={`Delete coach: ${openDelete?.coach.name ?? ""}`}
+        description="This permanently removes the coach account and their sign-in access. This cannot be undone."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpenDelete(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              loading={busy === `delete-${openDelete?.coach.uid}`}
+              onClick={handleDelete}
+            >
+              <Trash2 size={14} /> Delete coach
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {deleteError ? (
+            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
+              {deleteError}
+            </div>
+          ) : null}
+          <Textarea
+            rows={3}
+            placeholder="Reason (optional)…"
+            value={deleteReason}
+            onChange={(e) => setDeleteReason(e.target.value)}
+          />
         </div>
       </Modal>
     </div>

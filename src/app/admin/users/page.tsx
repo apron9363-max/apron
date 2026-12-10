@@ -13,6 +13,8 @@ import {
   Filter,
   ChevronDown,
   ChevronUp,
+  Wallet,
+  Trash2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -25,6 +27,8 @@ import {
   adminSetUserStatusAction,
   adminSetUserRoleAction,
   adminExportUsersCsvAction,
+  adminUpdateUserBalanceAction,
+  adminDeleteUserAction,
 } from "@/server/actions/adminActions";
 import { formatAPN, formatDateTime, cn } from "@/lib/utils";
 import type { UserDoc } from "@/types";
@@ -60,6 +64,14 @@ export default function AdminUsersClient() {
   const [openRole, setOpenRole] = useState<{ user: UserDoc } | null>(null);
   const [roleInput, setRoleInput] = useState<UserDoc["role"]>("user");
   const [busy, setBusy] = useState<string | null>(null);
+
+  const [openFund, setOpenFund] = useState<{ user: UserDoc } | null>(null);
+  const [fundDelta, setFundDelta] = useState("");
+  const [fundReason, setFundReason] = useState("");
+  const [fundError, setFundError] = useState<string | null>(null);
+  const [openDelete, setOpenDelete] = useState<{ user: UserDoc } | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const effectiveSearch = query.trim();
 
@@ -121,6 +133,73 @@ export default function AdminUsersClient() {
     if ((res as any).ok) {
       setOpenRole(null);
       refresh();
+    }
+  }
+
+  async function handleFundUser() {
+    if (!openFund) return;
+    setFundError(null);
+    const delta = Number(fundDelta);
+    if (!Number.isFinite(delta) || delta === 0) {
+      setFundError("Enter a non-zero amount.");
+      return;
+    }
+    if (fundReason.trim().length < 2) {
+      setFundError("Reason must be at least 2 characters.");
+      return;
+    }
+    setBusy(`fund-${openFund.user.uid}`);
+    try {
+      const res = (await adminUpdateUserBalanceAction({
+        uid: openFund.user.uid,
+        delta,
+        reason: fundReason.trim(),
+      })) as { ok?: boolean; error?: string };
+      if (res?.ok) {
+        setOpenFund(null);
+        setFundDelta("");
+        setFundReason("");
+        refresh();
+        return;
+      }
+      setFundError(res?.error ?? "Failed to update user balance");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      setFundError(
+        msg === "Forbidden"
+          ? "Your admin session has expired. Please sign in again."
+          : msg || "Failed to update user balance.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleDeleteUser() {
+    if (!openDelete) return;
+    setDeleteError(null);
+    setBusy(`delete-${openDelete.user.uid}`);
+    try {
+      const res = (await adminDeleteUserAction({
+        uid: openDelete.user.uid,
+        reason: deleteReason.trim() || undefined,
+      })) as { ok?: boolean; error?: string };
+      if (res?.ok) {
+        setOpenDelete(null);
+        setDeleteReason("");
+        refresh();
+        return;
+      }
+      setDeleteError(res?.error ?? "Failed to delete user");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      setDeleteError(
+        msg === "Forbidden"
+          ? "Your admin session has expired. Please sign in again."
+          : msg || "Failed to delete user.",
+      );
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -367,6 +446,31 @@ export default function AdminUsersClient() {
                               <Ban size={12} /> Ban
                             </Button>
                           )}
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            onClick={() => {
+                              setOpenFund({ user: u });
+                              setFundDelta("");
+                              setFundReason("");
+                              setFundError(null);
+                            }}
+                          >
+                            <Wallet size={12} /> Fund
+                          </Button>
+                          {u.role !== "admin" ? (
+                            <Button
+                              size="xs"
+                              variant="danger"
+                              onClick={() => {
+                                setOpenDelete({ user: u });
+                                setDeleteReason("");
+                                setDeleteError(null);
+                              }}
+                            >
+                              <Trash2 size={12} /> Delete
+                            </Button>
+                          ) : null}
                         </div>
                       </td>
                     </tr>
@@ -464,6 +568,88 @@ export default function AdminUsersClient() {
           ]}
           onChange={(v) => setRoleInput(v as UserDoc["role"])}
         />
+      </Modal>
+
+      <Modal
+        open={!!openFund}
+        onOpenChange={(o) => !o && setOpenFund(null)}
+        title={`Fund user: ${openFund?.user.name ?? ""}`}
+        description="Adjust this user's dashboard balance. Positive values credit, negative values debit."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpenFund(null)}>
+              Cancel
+            </Button>
+            <Button
+              loading={busy === `fund-${openFund?.user.uid}`}
+              onClick={handleFundUser}
+            >
+              Apply
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          {fundError ? (
+            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
+              {fundError}
+            </div>
+          ) : null}
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white/70">
+            Current balance:{" "}
+            <span className="font-medium text-white">
+              {formatAPN(openFund?.user.balance ?? 0)}
+            </span>
+          </div>
+          <Input
+            label="Amount (APN)"
+            type="number"
+            placeholder="e.g. 1000 or -500"
+            value={fundDelta}
+            onChange={(e) => setFundDelta(e.target.value)}
+          />
+          <Textarea
+            rows={3}
+            placeholder="Reason (minimum 2 chars)…"
+            value={fundReason}
+            onChange={(e) => setFundReason(e.target.value)}
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        open={!!openDelete}
+        onOpenChange={(o) => !o && setOpenDelete(null)}
+        title={`Delete user: ${openDelete?.user.name ?? ""}`}
+        description="This permanently removes the user account and their sign-in access. This cannot be undone."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpenDelete(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              loading={busy === `delete-${openDelete?.user.uid}`}
+              onClick={handleDeleteUser}
+            >
+              <Trash2 size={14} /> Delete user
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {deleteError ? (
+            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
+              {deleteError}
+            </div>
+          ) : null}
+          <Textarea
+            rows={3}
+            placeholder="Reason (optional)…"
+            value={deleteReason}
+            onChange={(e) => setDeleteReason(e.target.value)}
+          />
+        </div>
       </Modal>
     </div>
   );

@@ -204,6 +204,7 @@ export type AdminAuditAction =
   | "user.update_balance"
   | "user.set_status"
   | "user.set_role"
+  | "user.delete"
   | "withdrawal.approve"
   | "withdrawal.reject"
   | "plan.create"
@@ -215,7 +216,9 @@ export type AdminAuditAction =
   | "admin_task.delete"
   | "admin_task.assign"
   | "coach.create"
-  | "coach.set_status";
+  | "coach.set_status"
+  | "coach.update_balance"
+  | "coach.delete";
 
 export interface AdminAuditLog {
   id: string;

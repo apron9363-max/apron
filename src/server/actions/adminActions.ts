@@ -34,6 +34,8 @@ import {
   createCoachDoc,
   listCoaches as listCoachesHelper,
   updateCoach,
+  deleteUserDoc,
+  deleteCoachDoc,
   generateUniqueCoachReferralCode,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
@@ -64,6 +66,9 @@ import {
   adminCreateCoachSchema,
   adminListCoachesSchema,
   adminSetCoachStatusSchema,
+  adminUpdateCoachBalanceSchema,
+  adminDeleteCoachSchema,
+  adminDeleteUserSchema,
 } from "@/lib/validations/schemas";
 import type {
   AdminAuditAction,
@@ -345,6 +350,39 @@ export async function adminUpdateUserBalanceAction(
     reason,
   );
   return { ok: true };
+}
+
+export async function adminDeleteUserAction(
+  input: z.infer<typeof adminDeleteUserSchema>,
+) {
+  const me = await requireAdmin();
+  const parsed = adminDeleteUserSchema.safeParse(input);
+  if (!parsed.success) return { ok: false as const, error: "Invalid request" };
+  const { uid, reason } = parsed.data;
+  if (uid === me.uid) {
+    return { ok: false as const, error: "You cannot delete your own account" };
+  }
+  const user = await getUser(uid);
+  if (!user) return { ok: false as const, error: "User not found" };
+  if (user.role === "admin") {
+    return { ok: false as const, error: "Cannot delete an admin account" };
+  }
+
+  try {
+    await getAdminAuth().deleteUser(uid);
+  } catch (e) {
+    const code = (e as WithCodeErr)?.code;
+    if (code !== "auth/user-not-found") throw e;
+  }
+  await deleteUserDoc(uid);
+  await audit(
+    me,
+    "user.delete",
+    { kind: "user", id: uid },
+    { email: user.email, role: user.role },
+    reason,
+  );
+  return { ok: true as const };
 }
 
 export async function adminSetUserRoleAction(input: z.infer<typeof roleSchema>) {
@@ -995,5 +1033,66 @@ export async function adminSetCoachStatusAction(
   }
 
   await audit(me, "coach.set_status", { kind: "coach", id: uid }, { status });
+  return { ok: true as const };
+}
+
+export async function adminUpdateCoachBalanceAction(
+  input: z.infer<typeof adminUpdateCoachBalanceSchema>,
+) {
+  const me = await requireAdmin();
+  const parsed = adminUpdateCoachBalanceSchema.safeParse(input);
+  if (!parsed.success) return { ok: false as const, error: "Invalid request" };
+  const { uid, delta, reason } = parsed.data;
+
+  const coach = await getCoach(uid);
+  if (!coach) return { ok: false as const, error: "Coach not found" };
+
+  const oldBalance = coach.balance ?? 0;
+  const oldTask = coach.taskBalance ?? 0;
+  const newBalance = Math.max(0, oldBalance + delta);
+  const newTask = Math.max(0, oldTask + delta);
+
+  await updateCoach(uid, { balance: newBalance, taskBalance: newTask });
+  await audit(
+    me,
+    "coach.update_balance",
+    { kind: "coach", id: uid },
+    {
+      delta,
+      oldBalance,
+      newBalance,
+      oldTaskBalance: oldTask,
+      newTaskBalance: newTask,
+    },
+    reason,
+  );
+  return { ok: true as const };
+}
+
+export async function adminDeleteCoachAction(
+  input: z.infer<typeof adminDeleteCoachSchema>,
+) {
+  const me = await requireAdmin();
+  const parsed = adminDeleteCoachSchema.safeParse(input);
+  if (!parsed.success) return { ok: false as const, error: "Invalid request" };
+  const { uid, reason } = parsed.data;
+
+  const coach = await getCoach(uid);
+  if (!coach) return { ok: false as const, error: "Coach not found" };
+
+  try {
+    await getAdminAuth().deleteUser(uid);
+  } catch (e) {
+    const code = (e as WithCodeErr)?.code;
+    if (code !== "auth/user-not-found") throw e;
+  }
+  await deleteCoachDoc(uid);
+  await audit(
+    me,
+    "coach.delete",
+    { kind: "coach", id: uid },
+    { email: coach.email, referralCode: coach.referralCode },
+    reason,
+  );
   return { ok: true as const };
 }
