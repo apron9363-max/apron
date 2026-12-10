@@ -65,15 +65,36 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
   const auth = getAdminAuth();
   const { password } = parsed.data;
 
+  // A brand-new Google sign-in creates the Firebase Auth account before the
+  // user finishes registration. If that account has no profile document yet
+  // (i.e. it was only ever created by Google, not by a completed signup),
+  // adopt it and set the chosen password instead of failing.
+  let adoptedUid: string | null = null;
   try {
-    const userRecord = await auth.createUser({
-      email,
-      password,
-      displayName: name,
-      phoneNumber: phone.startsWith("+") ? phone : undefined,
-      emailVerified: false,
-      disabled: false,
-    });
+    const preAuth = await auth.getUserByEmail(email);
+    const googleOnly =
+      preAuth.providerData.length > 0 &&
+      preAuth.providerData.every((p) => p.providerId === "google.com");
+    if (googleOnly && !(await getUser(preAuth.uid))) adoptedUid = preAuth.uid;
+  } catch {
+    // Not present in Firebase Auth → normal creation path below.
+  }
+
+  try {
+    const userRecord = adoptedUid
+      ? await auth.updateUser(adoptedUid, {
+          password,
+          displayName: name,
+          phoneNumber: phone.startsWith("+") ? phone : undefined,
+        })
+      : await auth.createUser({
+          email,
+          password,
+          displayName: name,
+          phoneNumber: phone.startsWith("+") ? phone : undefined,
+          emailVerified: false,
+          disabled: false,
+        });
 
     const starter = {
       plan: PLAN_IDS.starter,

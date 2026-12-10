@@ -61,7 +61,11 @@ function RegisterContent() {
   });
 
   useEffect(() => {
-    if (refCode) setValue("referralCode", refCode);
+    // Keep the form in sync with the URL on every arrival (including the
+    // Google login redirect, which carries no `ref`). Always assign the
+    // referral code so the field starts empty when there is no `ref`,
+    // overriding any browser-restored or autofilled value.
+    setValue("referralCode", refCode);
     if (prefillName) setValue("name", prefillName);
     if (prefillEmail) setValue("email", prefillEmail);
   }, [refCode, prefillName, prefillEmail, setValue]);
@@ -209,6 +213,7 @@ function RegisterContent() {
         <Input
           label="Referral code *"
           placeholder="e.g. K77UHTTD"
+          autoComplete="off"
           error={errors.referralCode?.message}
           {...register("referralCode")}
         />
