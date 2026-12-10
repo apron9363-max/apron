@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
+import { FormAlert } from "@/components/ui/Form";
 import { useToast } from "@/components/ui/Toast";
 import {
   adminListCoachesAction,
@@ -454,8 +455,8 @@ export default function AdminCoachesClient() {
 
       <Modal
         open={openCreate}
-        onClose={() => {
-          if (saving) return;
+        onOpenChange={(o) => {
+          if (o || saving) return;
           setOpenCreate(false);
           setForm(EMPTY_FORM);
           setFormErrors({});
@@ -466,7 +467,7 @@ export default function AdminCoachesClient() {
         footer={
           <>
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={() => setOpenCreate(false)}
               disabled={saving}
             >
@@ -478,11 +479,9 @@ export default function AdminCoachesClient() {
           </>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className="space-y-3">
           {formError ? (
-            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
-              {formError}
-            </div>
+            <FormAlert variant="error">{formError}</FormAlert>
           ) : null}
           <Input
             label="Full name *"
@@ -530,12 +529,8 @@ export default function AdminCoachesClient() {
             value={form.password}
             onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
             error={formErrors.password}
+            hint="At least 8 characters with one uppercase letter and one number. The coach can sign in immediately with these credentials."
           />
-          <p className="text-xs text-white/50">
-            Password must be at least 8 characters and include one uppercase
-            letter and one number. The coach can sign in immediately with these
-            credentials.
-          </p>
         </div>
       </Modal>
 
@@ -558,12 +553,8 @@ export default function AdminCoachesClient() {
           </>
         }
       >
-        <div className="flex flex-col gap-4">
-          {fundError ? (
-            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
-              {fundError}
-            </div>
-          ) : null}
+        <div className="space-y-3">
+          {fundError ? <FormAlert variant="error">{fundError}</FormAlert> : null}
           <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white/70">
             Current balance:{" "}
             <span className="font-medium text-white">
@@ -607,11 +598,9 @@ export default function AdminCoachesClient() {
           </>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className="space-y-3">
           {deleteError ? (
-            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
-              {deleteError}
-            </div>
+            <FormAlert variant="error">{deleteError}</FormAlert>
           ) : null}
           <Textarea
             label="Reason (optional)"

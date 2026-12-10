@@ -3,8 +3,6 @@
 import { useEffect, useState, useTransition } from "react";
 import {
   Save,
-  CheckCircle2,
-  AlertCircle,
   RefreshCw,
   Sparkles,
   FileText,
@@ -20,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { FormAlert } from "@/components/ui/Form";
 import {
   adminGetReferralBonusAction,
   adminUpdateSettingsAction,
@@ -212,31 +211,22 @@ export default function AdminSettingsClient() {
       </div>
 
       {toast ? (
-        <div
-          className={cn(
-            "rounded-xl border p-3 text-xs flex items-start gap-2",
-            toast.ok
-              ? "bg-green-500/10 border-green-400/30 text-green-200"
-              : "bg-red-500/10 border-red-400/30 text-red-200",
-          )}
+        <FormAlert
+          variant={toast.ok ? "success" : "error"}
+          onDismiss={() => setToast(null)}
         >
-          {toast.ok ? <CheckCircle2 size={14} className="shrink-0 mt-0.5" /> : <AlertCircle size={14} className="shrink-0 mt-0.5" />}
-          <div className="flex-1">{toast.message}</div>
-          <button onClick={() => setToast(null)} className="text-white/50 hover:text-white">
-            <X size={14} />
-          </button>
-        </div>
+          {toast.message}
+        </FormAlert>
       ) : null}
 
       {!validation.ok && validation.errors.length > 0 ? (
-        <div className="rounded-xl border border-yellow-400/20 bg-yellow-500/10 p-3 text-xs text-yellow-200 flex items-start gap-2">
-          <AlertCircle size={14} className="shrink-0 mt-0.5" />
+        <FormAlert variant="warning">
           <ul className="list-disc list-inside space-y-0.5">
             {validation.errors.map((e, idx) => (
               <li key={idx}>{e}</li>
             ))}
           </ul>
-        </div>
+        </FormAlert>
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -564,15 +554,13 @@ function NumField({
   decimals?: boolean;
 }) {
   return (
-    <div>
-      <Input
-        label={label}
-        inputMode={decimals ? "decimal" : "numeric"}
-        value={value}
-        onChange={(e) => onChange(decimals ? e.target.value.replace(/[^0-9.]/g, "") : e.target.value.replace(/[^0-9]/g, ""))}
-      />
-      {sub ? <div className="mt-1.5 text-[11px] text-white/50">{sub}</div> : null}
-    </div>
+    <Input
+      label={label}
+      hint={sub}
+      inputMode={decimals ? "decimal" : "numeric"}
+      value={value}
+      onChange={(e) => onChange(decimals ? e.target.value.replace(/[^0-9.]/g, "") : e.target.value.replace(/[^0-9]/g, ""))}
+    />
   );
 }
 
@@ -588,10 +576,7 @@ function TextField({
   onChange: (v: string) => void;
 }) {
   return (
-    <div>
-      <Input label={label} value={value} onChange={(e) => onChange(e.target.value)} />
-      {sub ? <div className="mt-1.5 text-[11px] text-white/50">{sub}</div> : null}
-    </div>
+    <Input label={label} hint={sub} value={value} onChange={(e) => onChange(e.target.value)} />
   );
 }
 
@@ -616,24 +601,5 @@ function InfoTile({
         <div className={cn("text-sm font-semibold truncate", accent)}>{value}</div>
       </div>
     </div>
-  );
-}
-
-function X({ size }: { size: number }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="18" y1="6" x2="6" y2="18"></line>
-      <line x1="6" y1="6" x2="18" y2="18"></line>
-    </svg>
   );
 }

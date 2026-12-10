@@ -10,9 +10,7 @@ import {
   Search,
   Download,
   Filter,
-  AlertTriangle,
   UserCheck,
-  ExternalLink,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +18,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
+import { FormAlert } from "@/components/ui/Form";
 import {
   adminListWithdrawalsAction,
   adminApproveWithdrawalAction,
@@ -455,14 +454,11 @@ export default function AdminWithdrawalsClient() {
                 <div>{approveOpen.note ?? "—"}</div>
               </div>
             ) : null}
-            <div className="rounded-xl border border-green-400/20 bg-green-500/10 p-3 text-green-300 flex items-start gap-2">
-              <CheckCircle2 size={14} className="shrink-0 mt-0.5" />
-              <div>
-                On confirm, the balance refund will NOT be issued — the user&apos;s
-                balance was already deducted at the time of request. An audit log
-                entry will be written and user notification will be queued.
-              </div>
-            </div>
+            <FormAlert variant="success">
+              On confirm, the balance refund will NOT be issued — the user&apos;s
+              balance was already deducted at the time of request. An audit log
+              entry will be written and user notification will be queued.
+            </FormAlert>
           </div>
         ) : null}
       </Modal>
@@ -492,14 +488,13 @@ export default function AdminWithdrawalsClient() {
               <Mini label="Amount" value={formatNaira(rejectOpen.amount)} />
               <Mini label="Refund to user" value={rejectOpen.userName ?? rejectOpen.userId} />
             </div>
-            <div className="rounded-xl border border-yellow-400/20 bg-yellow-500/10 p-3 text-yellow-200 flex items-start gap-2">
-              <AlertTriangle size={14} className="shrink-0 mt-0.5" />
+            <FormAlert variant="warning">
               <div>
                 Both <code className="text-white px-1 rounded bg-white/10">balance</code> and{" "}
                 <code className="text-white px-1 rounded bg-white/10">taskBalance</code> will be
                 increased by the original withdrawal amount to restore what was deducted.
               </div>
-            </div>
+            </FormAlert>
             <Textarea
               label="Rejection reason (minimum 3 characters)"
               rows={4}

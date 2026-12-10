@@ -9,6 +9,7 @@ import { Shield } from "lucide-react";
 import * as z from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { FormAlert } from "@/components/ui/Form";
 import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
 
 export const dynamic = "force-dynamic";
@@ -91,9 +92,7 @@ function AdminLoginContent() {
           </div>
 
           {error ? (
-            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
-              {error}
-            </div>
+            <FormAlert variant="error">{error}</FormAlert>
           ) : null}
 
           <form

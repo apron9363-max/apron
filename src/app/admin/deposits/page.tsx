@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
+import { FormAlert } from "@/components/ui/Form";
 import {
   adminListDepositsAction,
   adminApproveDepositAction,
@@ -329,18 +330,16 @@ export default function AdminDepositsClient() {
       >
         {approveOpen ? (
           <div className="space-y-3 text-xs">
+            {error ? <FormAlert variant="error">{error}</FormAlert> : null}
             <div className="glass !p-3 grid grid-cols-2 gap-3">
               <Mini label="Coins to credit" value={`${approveOpen.coins.toLocaleString()} SBC`} />
               <Mini label="Amount paid" value={`₦${approveOpen.amountNgn.toLocaleString()}`} />
               <Mini label="User" value={approveOpen.userName ?? approveOpen.userId} />
               <Mini label="Reference" value={approveOpen.reference} />
             </div>
-            <div className="rounded-xl border border-green-400/20 bg-green-500/10 p-3 text-green-300 flex items-start gap-2">
-              <CheckCircle2 size={14} className="shrink-0 mt-0.5" />
-              <div>
-                Only approve after you have verified the bank transfer landed in the platform account.
-              </div>
-            </div>
+            <FormAlert variant="success">
+              Only approve after you have verified the bank transfer landed in the platform account.
+            </FormAlert>
           </div>
         ) : null}
       </Modal>
@@ -366,26 +365,23 @@ export default function AdminDepositsClient() {
       >
         {rejectOpen ? (
           <div className="space-y-3 text-xs">
+            {error ? <FormAlert variant="error">{error}</FormAlert> : null}
             <div className="glass !p-3 grid grid-cols-2 gap-3">
               <Mini label="Amount" value={`₦${rejectOpen.amountNgn.toLocaleString()}`} />
               <Mini label="User" value={rejectOpen.userName ?? rejectOpen.userId} />
             </div>
-            <div>
-              <label className="text-[11px] uppercase tracking-wide text-white/60 mb-1 block">
-                Rejection reason (minimum 3 characters)
-              </label>
-              <Textarea
-                rows={4}
-                placeholder="Why is this deposit being rejected? (payment not received, amount mismatch, duplicate…)"
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-              />
-              {rejectReason && rejectReason.trim().length < 3 ? (
-                <div className="mt-1 text-[11px] text-red-300">
-                  Please enter a valid rejection reason.
-                </div>
-              ) : null}
-            </div>
+            <Textarea
+              label="Rejection reason (minimum 3 characters)"
+              rows={4}
+              placeholder="Why is this deposit being rejected? (payment not received, amount mismatch, duplicate…)"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              error={
+                rejectReason && rejectReason.trim().length < 3
+                  ? "Please enter a valid rejection reason."
+                  : undefined
+              }
+            />
           </div>
         ) : null}
       </Modal>

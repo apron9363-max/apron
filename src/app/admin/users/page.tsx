@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
+import { FormAlert } from "@/components/ui/Form";
 import {
   adminListUsersAction,
   adminSetUserStatusAction,
@@ -593,11 +594,9 @@ export default function AdminUsersClient() {
           </>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className="space-y-3">
           {fundError ? (
-            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
-              {fundError}
-            </div>
+            <FormAlert variant="error">{fundError}</FormAlert>
           ) : null}
           <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white/70">
             Current balance:{" "}
@@ -642,11 +641,9 @@ export default function AdminUsersClient() {
           </>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className="space-y-3">
           {deleteError ? (
-            <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
-              {deleteError}
-            </div>
+            <FormAlert variant="error">{deleteError}</FormAlert>
           ) : null}
           <Textarea
             label="Reason (optional)"

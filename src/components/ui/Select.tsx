@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 export interface SelectProps
   extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "onChange"> {
   label?: React.ReactNode;
+  hint?: React.ReactNode;
   error?: string;
   wrapperClassName?: string;
   options?: Array<{ value: string; label: string; disabled?: boolean }>;
@@ -13,7 +14,7 @@ export interface SelectProps
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   (
-    { className, wrapperClassName, label, error, options, placeholder, id, onChange, ...props },
+    { className, wrapperClassName, label, hint, error, options, placeholder, id, onChange, ...props },
     ref,
   ) => {
     const selectId = id ?? props.name;
@@ -53,6 +54,9 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             (props as any).children
           )}
         </select>
+        {hint ? (
+          <span className="text-[11px] leading-snug text-white/50">{hint}</span>
+        ) : null}
         {error ? <span className="text-xs text-red-400">{error}</span> : null}
       </div>
     );

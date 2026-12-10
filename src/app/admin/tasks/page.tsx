@@ -31,6 +31,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
 import { Sheet } from "@/components/ui/Sheet";
+import { ToggleField } from "@/components/ui/Form";
 import {
   adminListTasksAction,
   adminUpsertTaskAction,
@@ -492,31 +493,12 @@ function ContentTasksTab() {
             onChange={(e) => setTaskForm({ ...taskForm, metadata: e.target.value })}
             placeholder='{ "durationMinutes": 10 }'
           />
-          <div className="glass !p-3 flex items-center justify-between">
-            <div>
-              <div className="text-xs font-medium text-white">Active</div>
-              <div className="text-[11px] text-white/50">
-                Inactive tasks are hidden from all users.
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setTaskForm({ ...taskForm, active: !taskForm.active })}
-              className={cn(
-                "relative h-6 w-11 rounded-full border transition",
-                taskForm.active
-                  ? "bg-sherryblossom-gold/30 border-sherryblossom-gold/50"
-                  : "bg-white/5 border-white/10",
-              )}
-            >
-              <span
-                className={cn(
-                  "absolute top-[2px] left-[2px] h-5 w-5 rounded-full bg-white transition-transform",
-                  taskForm.active ? "translate-x-5" : "translate-x-0",
-                )}
-              />
-            </button>
-          </div>
+          <ToggleField
+            label="Active"
+            description="Inactive tasks are hidden from all users."
+            checked={taskForm.active}
+            onChange={(active) => setTaskForm({ ...taskForm, active })}
+          />
         </div>
       </Modal>
     </div>

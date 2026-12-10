@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
 import { Sheet } from "@/components/ui/Sheet";
 import { Select } from "@/components/ui/Select";
+import { ToggleField } from "@/components/ui/Form";
 import {
   adminListPlansAction,
   adminCreatePlanAction,
@@ -498,31 +499,12 @@ function PlanEditor({
         placeholder={"- Feature one\n- Feature two\n- Feature three"}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="glass !p-3 flex items-center justify-between">
-          <div>
-            <div className="text-xs font-medium text-white">Active</div>
-            <div className="text-[11px] text-white/50">
-              Inactive plans are hidden from the pricing page.
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onChange({ ...value, active: !value.active })}
-            className={cn(
-              "relative h-6 w-11 rounded-full border transition",
-              value.active
-                ? "bg-sherryblossom-gold/30 border-sherryblossom-gold/50"
-                : "bg-white/5 border-white/10",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-[2px] left-[2px] h-5 w-5 rounded-full bg-white transition-transform",
-                value.active ? "translate-x-5" : "translate-x-0",
-              )}
-            />
-          </button>
-        </div>
+        <ToggleField
+          label="Active"
+          description="Inactive plans are hidden from the pricing page."
+          checked={value.active}
+          onChange={(active) => onChange({ ...value, active })}
+        />
         <Input
           label="Change note (optional)"
           value={value.note ?? ""}
