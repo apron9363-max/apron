@@ -91,6 +91,22 @@ export async function getUserByReferralCode(
   }
 }
 
+export async function getUserByName(name: string): Promise<UserDoc | null> {
+  if (typeof name !== "string" || name.trim().length === 0) return null;
+  const db = getAdminDb();
+  try {
+    const snap = await col(db, COLLECTIONS.users)
+      .where("name", "==", name.trim())
+      .limit(1)
+      .get();
+    if (snap.empty) return null;
+    return fromSnap<UserDoc>(snap.docs[0]);
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
 export async function getCoach(uid: string): Promise<CoachDoc | null> {
   if (typeof uid !== "string" || uid.length === 0) return null;
   const db = getAdminDb();
@@ -111,6 +127,22 @@ export async function getCoachByReferralCode(
   try {
     const snap = await col(db, COLLECTIONS.coaches)
       .where("referralCode", "==", code.toUpperCase())
+      .limit(1)
+      .get();
+    if (snap.empty) return null;
+    return fromSnap<CoachDoc>(snap.docs[0]);
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
+export async function getCoachByName(name: string): Promise<CoachDoc | null> {
+  if (typeof name !== "string" || name.trim().length === 0) return null;
+  const db = getAdminDb();
+  try {
+    const snap = await col(db, COLLECTIONS.coaches)
+      .where("name", "==", name.trim())
       .limit(1)
       .get();
     if (snap.empty) return null;
@@ -1241,7 +1273,7 @@ export async function listAdminUsers(
         u.email.toLowerCase().includes(s) ||
         u.phone.includes(s) ||
         u.uid.toLowerCase().includes(s) ||
-        u.referralCode.toLowerCase().includes(s),
+        (u.referralCode?.toLowerCase().includes(s) ?? false),
     );
   }
   const hasMore = docs.length > limit;

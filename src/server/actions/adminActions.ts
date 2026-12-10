@@ -40,6 +40,7 @@ import {
   updateCoach,
   deleteUserDoc,
   deleteCoachDoc,
+  generateUniqueReferralCode,
   generateUniqueCoachReferralCode,
   createCoachProfileDoc,
 } from "@/lib/firestore";
@@ -57,6 +58,7 @@ import {
   adminOverviewSchema,
   adminListUsersSchema,
   adminUpdateBalanceSchema,
+  userIdSchema,
   adminCreatePlanSchema,
   adminUpdatePlanSchema,
   adminDeletePlanSchema,
@@ -1021,6 +1023,28 @@ export async function adminUpdateReferralBonusAction(
     { referralBonus: { before: before.referralBonus, after: amount } },
   );
   return { ok: true };
+}
+
+/**
+ * Generate and assign a fresh referral code to a user. Codes are no longer
+ * created automatically at signup, so admins issue them on demand.
+ */
+export async function adminGenerateUserReferralCodeAction(
+  input: z.infer<typeof userIdSchema>,
+) {
+  const actor = await requireAdmin();
+  const { uid } = userIdSchema.parse(input);
+  const user = await getUser(uid);
+  if (!user) throw new Error("User not found");
+  const referralCode = await generateUniqueReferralCode();
+  await updateUserHelper(uid, { referralCode, updatedAt: Date.now() });
+  await audit(
+    actor,
+    "user.generate_referral_code",
+    { kind: "user", id: uid },
+    { referralCode },
+  );
+  return { ok: true as const, referralCode };
 }
 
 export async function adminUpdateSettingsAction(

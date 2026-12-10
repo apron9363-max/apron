@@ -18,7 +18,7 @@ export function ReferralCardSection({
   user,
   referralSignupsCount,
 }: ReferralCardSectionProps) {
-  const referralLink = buildReferralLink(user.referralCode, user.name);
+  const referralLink = buildReferralLink(user.name);
 
   return (
     <section>
@@ -55,25 +55,15 @@ export function ReferralCardSection({
             </span>
             <CopyReferral text={referralLink} />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/20 px-3 py-2">
-            <div className="flex items-center gap-3 text-xs text-white/80">
-              <span>
-                Your code:{" "}
-                <span className="font-mono font-semibold text-sherryblossom-gold">
-                  {user.referralCode}
-                </span>
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <ReferralShareWhatsApp text={referralLink} />
-              <ReferralShareTwitter text={referralLink} />
-              <Link
-                href="/referrals"
-                className="text-xs flex items-center gap-1 text-sherryblossom-gold hover:underline ml-1"
-              >
-                View referrals <ArrowRight size={14} />
-              </Link>
-            </div>
+          <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/20 px-3 py-2">
+            <ReferralShareWhatsApp text={referralLink} />
+            <ReferralShareTwitter text={referralLink} />
+            <Link
+              href="/referrals"
+              className="ml-1 flex items-center gap-1 text-xs text-sherryblossom-gold hover:underline"
+            >
+              View referrals <ArrowRight size={14} />
+            </Link>
           </div>
         </CardContent>
       </Card>

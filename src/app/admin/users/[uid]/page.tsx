@@ -29,6 +29,7 @@ import {
   adminSetUserStatusAction,
   adminSetUserRoleAction,
   adminUpdateUserBalanceAction,
+  adminGenerateUserReferralCodeAction,
 } from "@/server/actions/adminActions";
 import {
   formatAPN,
@@ -37,7 +38,7 @@ import {
   cn,
 } from "@/lib/utils";
 import type { BalanceEditLog, UserDoc, WithdrawalDoc } from "@/types";
-import { Crown, Copy } from "lucide-react";
+import { Crown, Copy, RefreshCw } from "lucide-react";
 
 type Params = { uid: string };
 
@@ -136,6 +137,14 @@ export default function AdminUserDetailClient() {
       setRoleOpen(false);
       load();
     }
+  }
+
+  async function handleGenerateReferralCode() {
+    if (!user) return;
+    setBusy("referral");
+    const res = (await adminGenerateUserReferralCodeAction({ uid: user.uid })) as any;
+    setBusy(null);
+    if (res?.ok) load();
   }
 
   if (loading) {
@@ -268,6 +277,15 @@ export default function AdminUserDetailClient() {
           >
             <Wallet size={12} /> Adjust balance
           </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleGenerateReferralCode}
+            loading={busy === "referral"}
+          >
+            <RefreshCw size={12} />{" "}
+            {user.referralCode ? "New referral code" : "Generate referral code"}
+          </Button>
         </div>
       </div>
 
@@ -277,7 +295,7 @@ export default function AdminUserDetailClient() {
         <StatPill
           label="Referrals"
           value={user.referralsCount ?? 0}
-          sub={user.referralCode}
+          sub={user.referralCode ?? "Not assigned"}
         />
         <StatPill label="Joined" value={formatDateTime(user.createdAt)} />
       </div>

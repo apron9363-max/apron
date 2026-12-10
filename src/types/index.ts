@@ -77,7 +77,11 @@ export interface UserDoc {
   balance: number;
   taskBalance: number;
   apnRate: number;
-  referralCode: string;
+  /**
+   * Referral code assigned by an admin. No longer generated automatically at
+   * signup, so it can be missing until an admin creates one.
+   */
+  referralCode?: string;
   referredBy: string | null;
   referralPaidOut: boolean;
   /**
@@ -242,6 +246,7 @@ export type AdminAuditAction =
   | "user.set_status"
   | "user.set_role"
   | "user.delete"
+  | "user.generate_referral_code"
   | "withdrawal.approve"
   | "withdrawal.reject"
   | "deposit.approve"

@@ -12,7 +12,6 @@ import {
   updateUser,
   getUser,
   getAdminDb,
-  generateUniqueReferralCode,
   listTasks,
   listSubmissionsByUser,
   listHistoryActionWithFilters,
@@ -308,19 +307,6 @@ export async function listHistoryAction(limit = 30) {
     listWithdrawalsByUser(session.uid, limit),
   ]);
   return { earnings, withdrawals };
-}
-
-export async function ensureReferralCode() {
-  const session = await verifySessionCookie();
-  if (!session) return null;
-  const u = await getUser(session.uid);
-  if (!u) return null;
-  if (!u.referralCode) {
-    const code = await generateUniqueReferralCode();
-    await updateUser(session.uid, { referralCode: code });
-    return code;
-  }
-  return u.referralCode;
 }
 
 export async function claimHourlyAccrualAction(

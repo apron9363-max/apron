@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { UserPlus, Gift, ArrowRight, Coins, Users } from "lucide-react";
+import { UserPlus, Gift, ArrowRight, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
@@ -16,7 +16,7 @@ export default async function ReferralsPage() {
   const refEarnings = earnings.filter((e) => e.source === "referral");
   const totalRefBonus = refEarnings.reduce((s, e) => s + e.amount, 0);
   const country = resolveDisplayCountry(user.country, user.phone);
-  const referralLink = buildReferralLink(user.referralCode, user.name);
+  const referralLink = buildReferralLink(user.name);
   const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins! Use my referral link: ${referralLink}`)}`;
   const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins with my referral link: ${referralLink}`)}`;
 
@@ -31,7 +31,7 @@ export default async function ReferralsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3">
         <StatCard
           label="Referrals earned"
           value={formatAPN(totalRefBonus)}
@@ -44,12 +44,6 @@ export default async function ReferralsPage() {
           value={referralSignupsCount}
           icon={<Users size={18} />}
           iconColor="text-emerald-400"
-        />
-        <StatCard
-          label="My code"
-          value={user.referralCode}
-          icon={<Coins size={18} />}
-          valueClassName="font-mono text-sherryblossom-gold text-base"
         />
       </div>
 

@@ -7,7 +7,9 @@ import {
   createUserDoc,
   getUser,
   getUserByReferralCode,
+  getUserByName,
   getCoachByReferralCode,
+  getCoachByName,
   incrementCoachReferrals,
   updateUser,
   createEarning,
@@ -15,7 +17,6 @@ import {
   getSettings,
   getPlan,
   listPlans,
-  generateUniqueReferralCode,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import {
@@ -118,8 +119,6 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       taskBalance: 0,
     };
 
-    const referral = await generateUniqueReferralCode();
-
     await createUserDoc(userRecord.uid, {
       name,
       email,
@@ -131,7 +130,6 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       balance: starter.balance,
       taskBalance: starter.taskBalance,
       apnRate: starter.apnRate,
-      referralCode: referral,
       referredBy: referredByUid,
       referralPaidOut: false,
       ...(requestedPlan ? { requestedPlan } : {}),
@@ -149,7 +147,6 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
     return {
       ok: true as const,
       uid: userRecord.uid,
-      referralCode: referral,
     };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Registration failed";
@@ -164,17 +161,19 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
 }
 
 /**
- * Resolve the owner of a referral code so the registration page can show who
- * invited the new user. Checks coaches first (a code may belong to a coach),
- * then regular members. `isCoach` lets the page tell the new user they will be
- * registered under that coach.
+ * Resolve the owner of a referral name so the registration page can show who
+ * invited the new user. Referral links carry the referrer's display name only
+ * (`ref_name`); referral codes are admin-issued and never exposed in the URL.
+ * Checks coaches first (a name may belong to a coach), then regular members.
+ * `isCoach` lets the page tell the new user they will be registered under that
+ * coach.
  */
-export async function lookupReferrerAction(referralCode: string) {
-  const code = (referralCode ?? "").trim();
-  if (!code) return { ok: false as const, name: null, isCoach: false };
-  const coach = await getCoachByReferralCode(code);
+export async function lookupReferrerByNameAction(referrerName: string) {
+  const name = (referrerName ?? "").trim();
+  if (!name) return { ok: false as const, name: null, isCoach: false };
+  const coach = await getCoachByName(name);
   if (coach) return { ok: true as const, name: coach.name, isCoach: true };
-  const referrer = await getUserByReferralCode(code);
+  const referrer = await getUserByName(name);
   if (referrer) return { ok: true as const, name: referrer.name, isCoach: false };
   return { ok: false as const, name: null, isCoach: false };
 }
@@ -187,19 +186,19 @@ export async function listRegistrationPlansAction() {
 
 /**
  * Record that someone opened a referral link. This is public (the visitor is
- * not signed in): the link owner is resolved from the code and their click
- * counter is incremented. Coaches and members share the same `users` document,
- * so a single counter covers both.
+ * not signed in): the link owner is resolved from the referrer's name and their
+ * click counter is incremented. Coaches and members share the same `users`
+ * document, so a single counter covers both.
  */
-export async function recordReferralClickAction(referralCode: string) {
-  const code = (referralCode ?? "").trim();
-  if (!code) return { ok: false as const };
+export async function recordReferralClickByNameAction(referrerName: string) {
+  const name = (referrerName ?? "").trim();
+  if (!name) return { ok: false as const };
 
   let ownerUid: string | null = null;
-  const coach = await getCoachByReferralCode(code);
+  const coach = await getCoachByName(name);
   if (coach) ownerUid = coach.uid;
   else {
-    const referrer = await getUserByReferralCode(code);
+    const referrer = await getUserByName(name);
     if (referrer) ownerUid = referrer.uid;
   }
   if (!ownerUid) return { ok: false as const };
@@ -533,9 +532,8 @@ export async function createUserDocOnSignupAction(input: {
   }
   const existing = await getUser(uid);
   if (existing) {
-    return { ok: true, uid, alreadyExisted: true, referralCode: existing.referralCode };
+    return { ok: true, uid, alreadyExisted: true };
   }
-  const referral = await generateUniqueReferralCode();
   await createUserDoc(uid, {
     name,
     email,
@@ -546,7 +544,6 @@ export async function createUserDocOnSignupAction(input: {
     balance: 0,
     taskBalance: 0,
     apnRate: 0.1,
-    referralCode: referral,
     referredBy: referredByUid,
     referralPaidOut: false,
     bankDetails: null,
@@ -558,7 +555,7 @@ export async function createUserDocOnSignupAction(input: {
   if (coachReferrerUid) {
     await incrementCoachReferrals(coachReferrerUid);
   }
-  return { ok: true, uid, referralCode: referral };
+  return { ok: true, uid };
 }
 
 export async function syncGoogleUserDocAction(input: {

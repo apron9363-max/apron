@@ -99,13 +99,13 @@ export default function AdminCoachesClient() {
     void refresh();
   }, [refresh]);
 
-  function coachLink(code: string, name?: string) {
-    return buildReferralLink(code, name);
+  function coachLink(name?: string) {
+    return buildReferralLink(name);
   }
 
   async function handleCopy(code: string, name?: string) {
     try {
-      await navigator.clipboard.writeText(coachLink(code, name));
+      await navigator.clipboard.writeText(coachLink(name));
       setCopied(code);
       setTimeout(() => setCopied((c) => (c === code ? null : c)), 1500);
     } catch {

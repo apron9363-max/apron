@@ -21,9 +21,9 @@ import {
 import {
   registerUserAction,
   sendVerificationEmailAction,
-  lookupReferrerAction,
+  lookupReferrerByNameAction,
   listRegistrationPlansAction,
-  recordReferralClickAction,
+  recordReferralClickByNameAction,
 } from "@/server/actions/authActions";
 import { cn, formatAPN, formatDualCurrencyLine } from "@/lib/utils";
 import type { PlanDoc } from "@/types";
@@ -44,7 +44,6 @@ const COUNTRY_DIAL_CODES: Record<string, string> = Object.fromEntries(
 function RegisterContent() {
   const router = useRouter();
   const params = useSearchParams();
-  const refCode = params.get("ref") ?? "";
   const refNameFromUrl = params.get("ref_name") ?? "";
   const prefillName = params.get("name") ?? "";
   const prefillEmail = params.get("email") ?? "";
@@ -72,7 +71,7 @@ function RegisterContent() {
       country: "",
       password: "",
       confirmPassword: "",
-      referralCode: refCode,
+      referralCode: "",
       planId: "",
     },
   });
@@ -82,30 +81,27 @@ function RegisterContent() {
 
   useEffect(() => {
     // Keep the form in sync with the URL on every arrival (including the
-    // Google login redirect, which carries no `ref`). Always assign the
-    // referral code so the field starts empty when there is no `ref`,
-    // overriding any browser-restored or autofilled value.
-    setValue("referralCode", refCode);
+    // Google login redirect, which carries no prefill). The referral code is
+    // admin-issued and never arrives via the URL, so it always starts empty.
+    setValue("referralCode", "");
     if (prefillName) setValue("name", prefillName);
     if (prefillEmail) setValue("email", prefillEmail);
-  }, [refCode, prefillName, prefillEmail, setValue]);
+  }, [prefillName, prefillEmail, setValue]);
 
-  // Show the owner of the referral code so the new user can see who invited
-  // them. The name arrives on the link (`ref_name`) and is confirmed against
-  // the database lookup.
+  // Show the owner of the referral link so the new user can see who invited
+  // them. The referrer is identified by display name (`ref_name`), which is
+  // confirmed against the database lookup to detect coaches.
   useEffect(() => {
     setReferrerName(refNameFromUrl || null);
-    if (!refCode) return;
+    setReferrerIsCoach(false);
+    if (!refNameFromUrl) return;
     let active = true;
-    lookupReferrerAction(refCode)
+    lookupReferrerByNameAction(refNameFromUrl)
       .then((res) => {
         if (!active) return;
         if (res.ok && res.name) {
           setReferrerName(res.name);
           setReferrerIsCoach(res.isCoach);
-        } else if (!refNameFromUrl) {
-          setReferrerName(null);
-          setReferrerIsCoach(false);
         }
       })
       .catch(() => {
@@ -114,23 +110,23 @@ function RegisterContent() {
     return () => {
       active = false;
     };
-  }, [refCode, refNameFromUrl]);
+  }, [refNameFromUrl]);
 
   // Record one click per session when this browser opens a referral link, so
   // the referrer's "Clicks" stat reflects real visits to their link.
   useEffect(() => {
-    if (!refCode) return;
-    const key = `ref_click_${refCode}`;
+    if (!refNameFromUrl) return;
+    const key = `ref_click_${refNameFromUrl}`;
     try {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");
     } catch {
       // sessionStorage unavailable (e.g. private mode) — still record once
     }
-    recordReferralClickAction(refCode).catch(() => {
+    recordReferralClickByNameAction(refNameFromUrl).catch(() => {
       // clicking is best-effort; never block registration
     });
-  }, [refCode]);
+  }, [refNameFromUrl]);
 
   // Load the plans offered at registration. The user must pick one explicitly.
   useEffect(() => {

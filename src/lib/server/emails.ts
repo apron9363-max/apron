@@ -37,7 +37,7 @@ export function buildCoachWelcomeEmail(
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safePassword = escapeHtml(password);
-  const referralLink = `${siteUrl}/register?ref=${encodeURIComponent(referralCode)}&ref_name=${encodeURIComponent(name)}`;
+  const referralLink = `${siteUrl}/register?ref_name=${encodeURIComponent(name)}`;
 
   const subject = "Your Sherryblossom coach account is ready";
 

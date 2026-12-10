@@ -146,12 +146,13 @@ function resolveSiteUrl(): string {
 export const SITE_URL = resolveSiteUrl();
 
 /**
- * Build a referral registration link. The referrer's display name is attached
- * as `ref_name` so the registration page can show who invited the new user.
+ * Build a referral registration link. The referrer is identified by their
+ * display name only (`ref_name`) so the registration page can show who invited
+ * the new user. Referral codes are admin-issued and never appear in the URL.
  */
-export function buildReferralLink(code: string, name?: string | null): string {
-  const params = new URLSearchParams({ ref: code });
+export function buildReferralLink(name?: string | null): string {
   const trimmed = name?.trim();
-  if (trimmed) params.set("ref_name", trimmed);
+  if (!trimmed) return `${SITE_URL}/register`;
+  const params = new URLSearchParams({ ref_name: trimmed });
   return `${SITE_URL}/register?${params.toString()}`;
 }

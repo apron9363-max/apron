@@ -131,7 +131,7 @@ export default function AdminOverviewClient() {
       !query ||
       u.name.toLowerCase().includes(query.toLowerCase()) ||
       u.email.toLowerCase().includes(query.toLowerCase()) ||
-      u.referralCode.toLowerCase().includes(query.toLowerCase()),
+      (u.referralCode?.toLowerCase().includes(query.toLowerCase()) ?? false),
   );
 
   return (
