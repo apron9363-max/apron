@@ -6,7 +6,7 @@ import Section from "./Section";
  * and a gold reward line. Reveal-on-scroll via the Section wrapper.
  */
 const CARDS = [
-  { title: "Hourly coins", reward: "Claim every hour" },
+  { title: "Daily coins", reward: "Claim once a day" },
   { title: "Daily quiz", reward: "₦50 per quiz" },
   { title: "Referrals", reward: "₦500 per friend" },
   { title: "Social tasks", reward: "Up to ₦200 each" },

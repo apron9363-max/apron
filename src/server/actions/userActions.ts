@@ -336,16 +336,22 @@ export async function claimHourlyAccrualAction(
   if (!user) return { ok: false, error: "No user" };
 
   const hasPrior = typeof user.lastHourlyClaimAt === "number";
-  if (hasPrior && user.lastHourlyClaimAt! + MS_1_H > nowMs) {
-    const waitMs = user.lastHourlyClaimAt! + MS_1_H - nowMs;
-    const waitMin = Math.ceil(waitMs / 60000);
+  if (hasPrior && user.lastHourlyClaimAt! + MS_24_H > nowMs) {
+    const waitMs = user.lastHourlyClaimAt! + MS_24_H - nowMs;
+    const waitH = Math.floor(waitMs / MS_1_H);
+    const waitMin = Math.ceil((waitMs % MS_1_H) / 60000);
     await createTxLog({
       event: "hourly_claim_skip",
       userId: user.uid,
-      payload: { reason: "cooldown", waitMin, skipAt: nowMs },
+      payload: { reason: "cooldown", waitH, waitMin, skipAt: nowMs },
       at: nowMs,
     });
-    return { ok: false, error: `Cooldown active. Try again in ${waitMin}m`, cooldown: true, waitMs };
+    return {
+      ok: false,
+      error: `You can only claim once a day. Try again in ${waitH}h ${waitMin}m`,
+      cooldown: true,
+      waitMs,
+    };
   }
 
   const [settings, planDoc] = await Promise.all([

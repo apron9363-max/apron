@@ -79,10 +79,12 @@ export const PLAN_IDS = {
 } as const;
 
 /**
- * Country → local currency mapping. Keys MUST match `REGISTER_COUNTRIES` in
- * `lib/validations/schemas.ts` so the country selected at onboarding maps to a
- * currency. `dialCode` mirrors the registration list and is used to resolve a
- * country for accounts created before `country` was persisted.
+ * Country → local currency mapping. The registerable countries MUST match
+ * `REGISTER_COUNTRIES` in `lib/validations/schemas.ts` so the country selected
+ * at onboarding maps to a currency. `dialCode` mirrors the registration list and
+ * is used to resolve a country for accounts created before `country` was
+ * persisted. `United States` is not registerable: it is the USD fallback shown
+ * when a stored country is missing or unrecognised.
  */
 export const COUNTRY_CURRENCY: Record<
   string,
@@ -95,15 +97,17 @@ export const COUNTRY_CURRENCY: Record<
   "Burkina Faso": { code: "XOF", locale: "fr-BF", dialCode: "+226", decimals: 0 },
   "South Africa": { code: "ZAR", locale: "en-ZA", dialCode: "+27", decimals: 2 },
   Malawi: { code: "MWK", locale: "en-MW", dialCode: "+265", decimals: 2 },
+  "United States": { code: "USD", locale: "en-US", dialCode: "+1", decimals: 2 },
 };
 
-export const DEFAULT_COUNTRY = "Nigeria";
+export const DEFAULT_COUNTRY = "United States";
 
 /**
  * Fixed FX rates: local currency units per 1 USD. Static by design (no network
  * dependency) — update these constants when the rates change.
  */
 export const LOCAL_PER_USD: Record<string, number> = {
+  USD: 1,
   NGN: 1500,
   UGX: 3800,
   GHS: 15.5,

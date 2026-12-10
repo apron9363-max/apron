@@ -46,7 +46,7 @@ const SOURCE_OPTIONS: { value: SourceFilter; label: string }[] = [
   { value: "all", label: "All sources" },
   { value: "task", label: "Tasks" },
   { value: "quiz", label: "Quizzes" },
-  { value: "claim", label: "Hourly claims" },
+  { value: "claim", label: "Daily claims" },
   { value: "referral", label: "Referrals" },
   { value: "withdrawal", label: "Withdrawals" },
 ];

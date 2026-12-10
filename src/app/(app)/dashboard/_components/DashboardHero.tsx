@@ -16,7 +16,7 @@ interface DashboardHeroProps {
   planDoc?: PlanDoc | null;
 }
 
-const COOLDOWN_MS = 60 * 60 * 1000;
+const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 // Convert a possibly-serialized Firestore Timestamp or number into ms.
 function toTimestampMs(value: unknown): number | null {
@@ -77,7 +77,7 @@ export function DashboardHero({ user, apnRate, planDoc }: DashboardHeroProps) {
           setLastClaimAt(Date.now());
           toast({
             variant: "success",
-            title: "Hourly coins claimed!",
+            title: "Daily coins claimed!",
             description: `${formatAPN(res.amount ?? 0)} added to your balance.`,
           });
           router.refresh();

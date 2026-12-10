@@ -33,7 +33,8 @@ export function formatAPN(amount: number): string {
 /**
  * Resolve the country a balance should be displayed in: the stored `country`
  * when recognised, otherwise inferred from the phone dial code (covers
- * accounts created before `country` was persisted).
+ * accounts created before `country` was persisted). When neither is recognised
+ * the USD fallback (`DEFAULT_COUNTRY`) is used.
  */
 export function resolveDisplayCountry(
   country?: string | null,
@@ -84,6 +85,9 @@ export function formatDualCurrencyLine(
   const resolved = resolveDisplayCountry(country);
   const { code, locale, decimals } = COUNTRY_CURRENCY[resolved];
   const usd = formatCurrencyAmount(apnToUsd(apnAmount), "USD", "en-US", 2);
+  // When the resolved currency is already USD (unknown country fallback), the
+  // local amount would duplicate the USD amount — show it once.
+  if (code === "USD") return usd;
   const local = formatCurrencyAmount(
     apnToLocal(apnAmount, resolved),
     code,
