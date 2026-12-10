@@ -7,7 +7,7 @@ import {
   History as HistoryIcon,
 } from "lucide-react";
 import { StatCard } from "@/components/ui/StatCard";
-import { formatAPN, formatDualCurrencyLine } from "@/lib/utils";
+import { formatAPN, formatLocalCurrency } from "@/lib/utils";
 
 interface Trend {
   value: number;
@@ -41,36 +41,38 @@ export function BalanceCardsSection({
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Available Balance"
-          value={formatAPN(balance)}
+          value={formatLocalCurrency(Math.max(0, balance), country)}
           icon={<Wallet size={18} />}
-          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, balance), country)}`}
+          sublabel={formatAPN(balance)}
           valueClassName="text-gradient-gold"
           trend={availableTrend}
-          tooltip="Spendable SBC coins. Use for tasks & withdrawals."
+          tooltip="Spendable balance in your local currency. Use for tasks & withdrawals."
           sparklineData={sparklineData}
           sparklineColor="#FFC400"
         />
         <StatCard
           label="Task Balance"
-          value={formatAPN(taskBalance)}
+          value={formatLocalCurrency(Math.max(0, taskBalance), country)}
           icon={<Coins size={18} />}
           iconColor="text-sherryblossom-pink"
-          sublabel="Available for tasks"
+          sublabel={formatAPN(taskBalance)}
           tooltip="Reserved for task submissions."
         />
         <StatCard
           label="Pending (Unpaid)"
-          value={formatAPN(pendingBalanceSum)}
+          value={formatLocalCurrency(Math.max(0, pendingBalanceSum), country)}
           icon={<Clock size={18} />}
           iconColor="text-white/70"
+          sublabel={formatAPN(pendingBalanceSum)}
           tooltip="Submitted earnings pending admin approval."
         />
         <StatCard
           label="30-Day Earned"
-          value={formatAPN(historicalSum30d)}
+          value={formatLocalCurrency(Math.max(0, historicalSum30d), country)}
           icon={<HistoryIcon size={18} />}
           iconColor="text-sherryblossom-gold"
-          tooltip="Total SBC earned in the last 30 days."
+          sublabel={formatAPN(historicalSum30d)}
+          tooltip="Total earned in the last 30 days."
           trend={historicalTrend}
         />
       </div>

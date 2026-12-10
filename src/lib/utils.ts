@@ -63,6 +63,16 @@ export function apnToLocal(apnAmount: number, country?: string | null): number {
   return apnToUsd(apnAmount) * (LOCAL_PER_USD[code] ?? LOCAL_PER_USD.NGN);
 }
 
+/** SBC → the local currency of the given country, e.g. `₦18,510` or `GH₵1,200`. */
+export function formatLocalCurrency(
+  apnAmount: number,
+  country?: string | null,
+): string {
+  const resolved = resolveDisplayCountry(country);
+  const { code, locale, decimals } = COUNTRY_CURRENCY[resolved];
+  return formatCurrencyAmount(apnToLocal(apnAmount, resolved), code, locale, decimals);
+}
+
 /**
  * Dual-currency (USD + local) label for an SBC amount, e.g. `$12.34 · ₦18,510`.
  * Both values derive from the fixed rates in `lib/constants.ts`.
