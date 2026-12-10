@@ -277,7 +277,7 @@ export default function AdminUserDetailClient() {
         <StatPill label="Joined" value={formatDateTime(user.createdAt)} />
       </div>
 
-      <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1 w-fit">
+      <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
         {(["overview", "withdrawals", "earnings", "balance_logs"] as const).map((t) => (
           <button
             key={t}
@@ -364,7 +364,7 @@ export default function AdminUserDetailClient() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className="w-full min-w-[680px] text-xs">
                   <thead>
                     <tr className="text-left text-[10px] uppercase tracking-wide text-white/50 border-b border-white/5">
                       <th className="py-2 pr-2">Date</th>
@@ -421,7 +421,7 @@ export default function AdminUserDetailClient() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className="w-full min-w-[680px] text-xs">
                   <thead>
                     <tr className="text-left text-[10px] uppercase tracking-wide text-white/50 border-b border-white/5">
                       <th className="py-2 pr-2">Date</th>

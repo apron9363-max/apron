@@ -247,7 +247,7 @@ export default function AdminUsersClient() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && resetPageAndRefresh()}
-              className="pl-9 h-9 min-w-[220px]"
+              className="pl-9 h-9 py-0 min-w-[220px]"
             />
           </div>
           <Button size="sm" onClick={resetPageAndRefresh}>
@@ -266,7 +266,7 @@ export default function AdminUsersClient() {
               <Filter size={12} /> Filters
             </span>
             <Select
-              className="h-8 text-xs min-w-[120px]"
+              className="h-8 py-0 text-xs min-w-[120px]"
               value={statusFilter}
               options={[
                 { value: "all", label: "All statuses" },
@@ -280,7 +280,7 @@ export default function AdminUsersClient() {
               }}
             />
             <Select
-              className="h-8 text-xs min-w-[120px]"
+              className="h-8 py-0 text-xs min-w-[120px]"
               value={roleFilter}
               options={[
                 { value: "all", label: "All roles" },
@@ -294,7 +294,7 @@ export default function AdminUsersClient() {
               }}
             />
             <Select
-              className="h-8 text-xs min-w-[150px]"
+              className="h-8 py-0 text-xs min-w-[150px]"
               value={sortLabel ?? SORTS[0].label}
               options={SORTS.map((s) => ({
                 value: `${s.by}|${s.dir}`,
@@ -314,7 +314,7 @@ export default function AdminUsersClient() {
           <div className="flex items-center gap-2 text-xs text-white/60">
             <span>{total.toLocaleString()} total</span>
             <Select
-              className="h-8 w-[96px] text-xs"
+              className="h-8 w-[96px] py-0 text-xs"
               value={String(pageSize)}
               options={PAGE_SIZES.map((s) => ({ value: String(s), label: `${s} / pg` }))}
               onChange={(v) => {
@@ -326,7 +326,7 @@ export default function AdminUsersClient() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[820px] text-sm">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wide text-white/50 border-b border-white/5">
                   <th className="py-2.5 pr-2 min-w-[220px]">User</th>

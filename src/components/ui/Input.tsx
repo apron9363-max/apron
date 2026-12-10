@@ -10,8 +10,28 @@ export interface InputProps
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, wrapperClassName, label, hint, error, id, ...props }, ref) => {
+  ({ className, wrapperClassName, label, hint, error, id, onFocus, ...props }, ref) => {
     const inputId = id ?? props.name;
+
+    // Some browsers (and password managers / autofill) highlight the entire
+    // value the moment a field receives focus. Collapse that auto-selection to
+    // the end of the text so the caret behaves as if the user simply clicked in.
+    // Manual selection (drag, double-click, Ctrl+A, keyboard) is left alone
+    // because it never leaves the whole value selected at the moment of focus.
+    const handleFocus = React.useCallback(
+      (event: React.FocusEvent<HTMLInputElement>) => {
+        const el = event.currentTarget;
+        requestAnimationFrame(() => {
+          const { value, selectionStart, selectionEnd } = el;
+          if (value.length > 0 && selectionStart === 0 && selectionEnd === value.length) {
+            el.setSelectionRange(value.length, value.length);
+          }
+        });
+        onFocus?.(event);
+      },
+      [onFocus],
+    );
+
     return (
       <div className={cn("flex flex-col gap-1.5", wrapperClassName)}>
         {label ? (
@@ -30,6 +50,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             error && "border-red-400/70 focus:border-red-400 focus:ring-red-400/50",
             className,
           )}
+          onFocus={handleFocus}
           {...props}
         />
         {hint ? (

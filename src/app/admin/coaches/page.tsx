@@ -299,7 +299,7 @@ export default function AdminCoachesClient() {
               placeholder="Search name, email, code…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-9 h-9 min-w-[220px]"
+              className="pl-9 h-9 py-0 min-w-[220px]"
             />
           </div>
           <Button size="sm" onClick={() => setOpenCreate(true)}>
@@ -317,7 +317,7 @@ export default function AdminCoachesClient() {
             </CardTitle>
           </div>
           <Select
-            className="h-8 text-xs min-w-[140px]"
+            className="h-8 py-0 text-xs min-w-[140px]"
             value={statusFilter}
             options={[
               { value: "all", label: "All statuses" },

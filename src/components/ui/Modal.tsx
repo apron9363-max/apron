@@ -64,6 +64,15 @@ function ModalBase(
   const close = useClose(onClose, onOpenChange);
   const dialogRef = React.useRef<HTMLDivElement | null>(null);
   const lastFocusedRef = React.useRef<HTMLElement | null>(null);
+
+  // Keep the latest close handler reachable from the (stable) key handler
+  // without listing it in the focus effect deps. Pages pass an inline
+  // onOpenChange, so `close` changes identity on every render; depending on it
+  // would re-run the effect and call focusFirst() each render, stealing focus
+  // away from the field the user is typing into.
+  const closeRef = React.useRef(close);
+  closeRef.current = close;
+
   const setRef = (node: HTMLDivElement | null) => {
     dialogRef.current = node;
     if (typeof ref === "function") ref(node);
@@ -84,7 +93,7 @@ function ModalBase(
     focusFirst();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") closeRef.current();
       if (e.key !== "Tab" || !dialogRef.current) return;
       const focusables = getFocusable(dialogRef.current);
       if (focusables.length === 0) {
@@ -117,54 +126,61 @@ function ModalBase(
       }
       lastFocusedRef.current = null;
     };
-  }, [open, close]);
+  }, [open]);
 
   if (!open) return null;
 
   return (
-    <div
-      ref={setRef}
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
-      role="dialog"
-      aria-modal="true"
-      tabIndex={-1}
-    >
+    <>
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+        className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm animate-fade-in"
         onClick={close}
+        aria-hidden="true"
       />
       <div
-        className={cn(
-          "relative z-10 w-full glass p-6 animate-fade-in",
-          size === "sm" && "max-w-sm",
-          size === "md" && "max-w-md",
-          size === "lg" && "max-w-lg",
-          className,
-        )}
+        ref={setRef}
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1">
-            {title ? (
-              <h2 className="text-lg font-semibold text-white">{title}</h2>
-            ) : null}
-            {description ? (
-              <p className="mt-1 text-sm text-white/60">{description}</p>
+        <div className="flex min-h-full items-start justify-center p-4 sm:items-center sm:p-6">
+          <div
+            className={cn(
+              "relative z-10 w-full glass p-5 sm:p-6 animate-fade-in",
+              size === "sm" && "max-w-sm",
+              size === "md" && "max-w-md",
+              size === "lg" && "max-w-lg",
+              className,
+            )}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex-1">
+                {title ? (
+                  <h2 className="text-lg font-semibold text-white">{title}</h2>
+                ) : null}
+                {description ? (
+                  <p className="mt-1 text-sm text-white/60">{description}</p>
+                ) : null}
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={close}
+                aria-label="Close"
+                className="h-9 w-9 -mr-1 -mt-1"
+              >
+                <X size={18} />
+              </Button>
+            </div>
+            <div className="mt-4">{children}</div>
+            {footer ? (
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>
             ) : null}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={close}
-            aria-label="Close"
-            className="h-9 w-9 -mr-1 -mt-1"
-          >
-            <X size={18} />
-          </Button>
         </div>
-        <div className="mt-4">{children}</div>
-        {footer ? <div className="mt-5 flex justify-end gap-2">{footer}</div> : null}
       </div>
-    </div>
+    </>
   );
 }
 

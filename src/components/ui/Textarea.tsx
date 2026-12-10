@@ -10,8 +10,26 @@ export interface TextareaProps
 }
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, wrapperClassName, label, hint, error, id, ...props }, ref) => {
+  ({ className, wrapperClassName, label, hint, error, id, onFocus, ...props }, ref) => {
     const inputId = id ?? props.name;
+
+    // Collapse the browser's full-text auto-selection on focus so the caret
+    // behaves as if the user just clicked in. Manual selection is preserved
+    // because it never leaves the whole value selected at the moment of focus.
+    const handleFocus = React.useCallback(
+      (event: React.FocusEvent<HTMLTextAreaElement>) => {
+        const el = event.currentTarget;
+        requestAnimationFrame(() => {
+          const { value, selectionStart, selectionEnd } = el;
+          if (value.length > 0 && selectionStart === 0 && selectionEnd === value.length) {
+            el.setSelectionRange(value.length, value.length);
+          }
+        });
+        onFocus?.(event);
+      },
+      [onFocus],
+    );
+
     return (
       <div className={cn("flex flex-col gap-1.5", wrapperClassName)}>
         {label ? (
@@ -30,6 +48,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             error && "border-red-400/70 focus:border-red-400 focus:ring-red-400/50",
             className,
           )}
+          onFocus={handleFocus}
           {...props}
         />
         {hint ? (

@@ -192,7 +192,7 @@ export default function AdminPlansClient() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
             <button
               onClick={() => setPreviewMode("end-user")}
               className={cn(

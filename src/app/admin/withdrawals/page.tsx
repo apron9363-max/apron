@@ -209,7 +209,7 @@ export default function AdminWithdrawalsClient() {
             <span className="text-[11px] uppercase tracking-wide text-white/50 flex items-center gap-1">
               <Filter size={12} /> Filters
             </span>
-            <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+            <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
               {STATUSES.map((s) => (
                 <button
                   key={s.key}
@@ -235,7 +235,7 @@ export default function AdminWithdrawalsClient() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && refresh()}
-                className="pl-8 h-8 text-xs min-w-[200px]"
+                className="pl-8 h-8 py-0 text-xs min-w-[200px]"
               />
             </div>
             <Input
@@ -243,26 +243,26 @@ export default function AdminWithdrawalsClient() {
               inputMode="numeric"
               value={minAmountStr}
               onChange={(e) => setMinAmountStr(e.target.value.replace(/[^0-9.]/g, ""))}
-              className="h-8 text-xs w-[96px]"
+              className="h-8 py-0 text-xs w-[96px]"
             />
             <Input
               placeholder="Max ₦"
               inputMode="numeric"
               value={maxAmountStr}
               onChange={(e) => setMaxAmountStr(e.target.value.replace(/[^0-9.]/g, ""))}
-              className="h-8 text-xs w-[96px]"
+              className="h-8 py-0 text-xs w-[96px]"
             />
             <Input
               type="date"
               value={fromStr}
               onChange={(e) => setFromStr(e.target.value)}
-              className="h-8 text-xs w-[140px]"
+              className="h-8 py-0 text-xs w-[140px]"
             />
             <Input
               type="date"
               value={toStr}
               onChange={(e) => setToStr(e.target.value)}
-              className="h-8 text-xs w-[140px]"
+              className="h-8 py-0 text-xs w-[140px]"
             />
             <Button size="xs" onClick={refresh}>
               Apply
@@ -283,7 +283,7 @@ export default function AdminWithdrawalsClient() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full min-w-[940px] text-xs">
                 <thead>
                   <tr className="text-left text-[10px] uppercase tracking-wide text-white/50 border-b border-white/5">
                     <th className="py-2.5 pr-2 min-w-[160px]">User</th>

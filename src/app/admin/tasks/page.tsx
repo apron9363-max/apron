@@ -299,22 +299,27 @@ function ContentTasksTab() {
   return (
     <div className="flex flex-col gap-4">
       <Card>
-        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
+        <CardHeader className="flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+            <div className="relative min-w-[220px] flex-1">
               <Search
-                size={13}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40"
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
               />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search content tasks…"
-                className="pl-8 h-8 text-xs min-w-[200px]"
+                className="h-9 w-full py-0 pl-9 text-sm"
               />
             </div>
+            <Button size="sm" className="shrink-0" onClick={openCreate}>
+              <Plus size={14} /> New content task
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <Select
-              className="h-8 text-xs w-[120px]"
+              className="h-9 py-0 text-sm"
               value={typeFilter}
               options={[
                 { value: "all", label: "All types" },
@@ -323,7 +328,7 @@ function ContentTasksTab() {
               onChange={(v) => setTypeFilter(v)}
             />
             <Select
-              className="h-8 text-xs w-[120px]"
+              className="h-9 py-0 text-sm"
               value={planFilter}
               options={[
                 { value: "all", label: "All plans" },
@@ -334,7 +339,7 @@ function ContentTasksTab() {
               onChange={(v) => setPlanFilter(v)}
             />
             <Select
-              className="h-8 text-xs w-[120px]"
+              className="h-9 py-0 text-sm"
               value={statusFilter}
               options={[
                 { value: "all", label: "All status" },
@@ -344,9 +349,6 @@ function ContentTasksTab() {
               onChange={(v) => setStatusFilter(v)}
             />
           </div>
-          <Button size="sm" onClick={openCreate}>
-            <Plus size={14} /> New content task
-          </Button>
         </CardHeader>
         <CardContent>
           {loading && filtered.length === 0 ? (
@@ -665,22 +667,34 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
   return (
     <div className="flex flex-col gap-4">
       <Card>
-        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
+        <CardHeader className="flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+            <div className="relative min-w-[220px] flex-1">
               <Search
-                size={13}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40"
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
               />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search operational tasks…"
-                className="pl-8 h-8 text-xs min-w-[200px]"
+                className="h-9 w-full py-0 pl-9 text-sm"
               />
             </div>
+            <Button
+              size="sm"
+              className="shrink-0"
+              onClick={() => {
+                resetNewForm();
+                setCreateOpen(true);
+              }}
+            >
+              <Plus size={14} /> New task
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <Select
-              className="h-8 text-xs w-[140px]"
+              className="h-9 py-0 text-sm"
               value={categoryFilter}
               options={[
                 { value: "all", label: "All categories" },
@@ -689,7 +703,7 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
               onChange={(v) => setCategoryFilter(v)}
             />
             <Select
-              className="h-8 text-xs w-[110px]"
+              className="h-9 py-0 text-sm"
               value={priorityFilter}
               options={[
                 { value: "all", label: "All priority" },
@@ -698,7 +712,7 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
               onChange={(v) => setPriorityFilter(v)}
             />
             <Select
-              className="h-8 text-xs w-[130px]"
+              className="h-9 py-0 text-sm"
               value={statusFilter}
               options={[
                 { value: "all", label: "All status" },
@@ -707,7 +721,7 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
               onChange={(v) => setStatusFilter(v)}
             />
             <Select
-              className="h-8 text-xs max-w-[220px]"
+              className="h-9 py-0 text-sm"
               value={assigneeFilter}
               options={[
                 { value: "all", label: "All assignees" },
@@ -719,12 +733,6 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
               onChange={(v) => setAssigneeFilter(v)}
             />
           </div>
-          <Button size="sm" onClick={() => {
-            resetNewForm();
-            setCreateOpen(true);
-          }}>
-            <Plus size={14} /> New task
-          </Button>
         </CardHeader>
         <CardContent>
           {loading && filtered.length === 0 ? (
@@ -1169,14 +1177,14 @@ function OpsTaskEditor({
             type="date"
             value={deadlineDate}
             onChange={(e) => setDeadlineDate(e.target.value)}
-            className="h-9 text-xs"
+            className="h-9 py-0 text-xs"
           />
           <Input
             label="Time"
             type="time"
             value={deadlineTime}
             onChange={(e) => setDeadlineTime(e.target.value)}
-            className="h-9 text-xs"
+            className="h-9 py-0 text-xs"
           />
         </div>
         <div className="grid grid-cols-3 gap-1.5">
@@ -1190,14 +1198,14 @@ function OpsTaskEditor({
             type="date"
             value={reminderDate}
             onChange={(e) => setReminderDate(e.target.value)}
-            className="h-9 text-xs"
+            className="h-9 py-0 text-xs"
           />
           <Input
             label="Time"
             type="time"
             value={reminderTime}
             onChange={(e) => setReminderTime(e.target.value)}
-            className="h-9 text-xs"
+            className="h-9 py-0 text-xs"
           />
         </div>
       </div>

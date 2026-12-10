@@ -144,7 +144,7 @@ export default function AdminOverviewClient() {
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-end">
-          <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
             {PRESETS.map((p) => (
               <button
                 key={p.key}
@@ -160,7 +160,7 @@ export default function AdminOverviewClient() {
               </button>
             ))}
           </div>
-          <div className="flex items-end gap-2">
+          <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
             <Input
               label="From"
               type="date"
@@ -169,7 +169,7 @@ export default function AdminOverviewClient() {
                 setFromStr(e.target.value);
                 setPreset("" as any);
               }}
-              className="h-9 text-xs"
+              className="h-9 py-0 text-xs"
             />
             <Input
               label="To"
@@ -179,7 +179,7 @@ export default function AdminOverviewClient() {
                 setToStr(e.target.value);
                 setPreset("" as any);
               }}
-              className="h-9 text-xs"
+              className="h-9 py-0 text-xs"
             />
             <Button size="sm" onClick={load}>
               <Calendar size={14} /> Apply
@@ -403,7 +403,7 @@ export default function AdminOverviewClient() {
                 />
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[620px] text-sm">
                   <thead>
                     <tr className="text-left text-[11px] uppercase tracking-wide text-white/50">
                       <th className="py-2 pr-2">User</th>
