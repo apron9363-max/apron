@@ -46,16 +46,24 @@ export function DashboardHero({ user, apnRate, planDoc }: DashboardHeroProps) {
   const [lastClaimAt, setLastClaimAt] = useState<number | null>(() =>
     toTimestampMs(user.lastHourlyClaimAt),
   );
-  const [now, setNow] = useState<number>(Date.now());
+  const [now, setNow] = useState<number | null>(null);
 
-  // Tick every second to drive the countdown timer.
+  // Tick every second to drive the countdown timer. `now` stays null until the
+  // component mounts so the server-rendered markup and the first client render
+  // agree — Date.now() differs between the two, which caused a hydration error.
   useEffect(() => {
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  const remainingMs = lastClaimAt ? Math.max(0, lastClaimAt + COOLDOWN_MS - now) : 0;
-  const onCooldown = remainingMs > 0;
+  const remainingMs =
+    lastClaimAt !== null && now !== null
+      ? Math.max(0, lastClaimAt + COOLDOWN_MS - now)
+      : null;
+  const timerReady = now !== null;
+  const onCooldown = remainingMs !== null && remainingMs > 0;
+  const remaining = remainingMs ?? 0;
 
   const handleClaim = useCallback(() => {
     console.log("[Claim] button clicked. onCooldown:", onCooldown, "isPending:", isPending);
@@ -138,10 +146,15 @@ export function DashboardHero({ user, apnRate, planDoc }: DashboardHeroProps) {
             <Sparkles size={14} />
             {isPending ? "Claiming…" : onCooldown ? "Claimed" : "Claim"}
           </Button>
-          {onCooldown ? (
+          {!timerReady ? (
             <span className="text-[11px] text-white/50 flex items-center gap-1">
               <Clock size={11} className="text-sherryblossom-gold" />
-              Next in {formatRemaining(remainingMs)}
+              Checking…
+            </span>
+          ) : onCooldown ? (
+            <span className="text-[11px] text-white/50 flex items-center gap-1">
+              <Clock size={11} className="text-sherryblossom-gold" />
+              Next in {formatRemaining(remaining)}
             </span>
           ) : (
             <span className="text-[11px] text-sherryblossom-gold/80">Available now</span>

@@ -28,7 +28,7 @@ import {
   adminDeleteCoachAction,
 } from "@/server/actions/adminActions";
 import { adminCreateCoachSchema, REGISTER_COUNTRIES } from "@/lib/validations/schemas";
-import { SITE_URL } from "@/lib/constants";
+import { buildReferralLink } from "@/lib/constants";
 import { formatDateTime, formatAPN, cn } from "@/lib/utils";
 import type { CoachDoc, CoachEmailResult } from "@/types";
 
@@ -99,13 +99,13 @@ export default function AdminCoachesClient() {
     void refresh();
   }, [refresh]);
 
-  function coachLink(code: string) {
-    return `${SITE_URL}/register?ref=${code}`;
+  function coachLink(code: string, name?: string) {
+    return buildReferralLink(code, name);
   }
 
-  async function handleCopy(code: string) {
+  async function handleCopy(code: string, name?: string) {
     try {
-      await navigator.clipboard.writeText(coachLink(code));
+      await navigator.clipboard.writeText(coachLink(code, name));
       setCopied(code);
       setTimeout(() => setCopied((c) => (c === code ? null : c)), 1500);
     } catch {
@@ -367,7 +367,7 @@ export default function AdminCoachesClient() {
                           </code>
                           <button
                             type="button"
-                            onClick={() => handleCopy(c.referralCode)}
+                            onClick={() => handleCopy(c.referralCode, c.name)}
                             className="text-white/50 hover:text-white"
                             aria-label="Copy referral link"
                           >

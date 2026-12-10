@@ -13,6 +13,8 @@ import {
   createEarning,
   getAdminDb,
   getSettings,
+  getPlan,
+  listPlans,
   generateUniqueReferralCode,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
@@ -36,7 +38,18 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.flatten().fieldErrors };
   }
-  const { name, email, phone, country, referralCode } = parsed.data;
+  const { name, email, phone, country, referralCode, planId } = parsed.data;
+
+  // A plan chosen at registration is stored as a *requested* plan. The account
+  // still starts on the free starter tier; an admin activates the chosen plan
+  // (and its hourly rate) once payment is confirmed.
+  let requestedPlan: string | null = null;
+  if (planId && planId.trim()) {
+    const plan = await getPlan(planId.trim());
+    if (plan && plan.active !== false && plan.id !== PLAN_IDS.starter) {
+      requestedPlan = plan.id;
+    }
+  }
 
   let referredByUid: string | null = null;
   let coachReferrerUid: string | null = null;
@@ -120,6 +133,7 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       referralCode: referral,
       referredBy: referredByUid,
       referralPaidOut: false,
+      ...(requestedPlan ? { requestedPlan } : {}),
       bankDetails: null,
       status: "active",
       emailVerified: false,
@@ -146,6 +160,27 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
     }
     return { ok: false, error: { _: [msg] } };
   }
+}
+
+/**
+ * Resolve the owner of a referral code so the registration page can show who
+ * invited the new user. Checks coaches first (a code may belong to a coach),
+ * then regular members.
+ */
+export async function lookupReferrerAction(referralCode: string) {
+  const code = (referralCode ?? "").trim();
+  if (!code) return { ok: false as const, name: null };
+  const coach = await getCoachByReferralCode(code);
+  if (coach) return { ok: true as const, name: coach.name };
+  const referrer = await getUserByReferralCode(code);
+  if (referrer) return { ok: true as const, name: referrer.name };
+  return { ok: false as const, name: null };
+}
+
+/** Active plans offered on the public registration page. */
+export async function listRegistrationPlansAction() {
+  const plans = await listPlans();
+  return plans.filter((p) => p.active !== false);
 }
 
 export async function markEmailVerifiedAction(input: z.infer<typeof userIdSchema>) {

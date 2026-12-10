@@ -213,6 +213,11 @@ export default function AdminUserDetailClient() {
                 <span className="inline-flex items-center gap-1 text-[10px] text-white/70">
                   <Crown size={10} className="text-sherryblossom-gold" /> Plan: {user.plan}
                 </span>
+                {user.requestedPlan ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-sherryblossom-gold/30 bg-sherryblossom-gold/15 px-2 py-0.5 text-[10px] uppercase text-sherryblossom-gold">
+                    Requested: {user.requestedPlan}
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>

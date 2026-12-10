@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
 import { formatAPN, formatDateTime, formatDualCurrencyLine, resolveDisplayCountry } from "@/lib/utils";
-import { SITE_URL } from "@/lib/constants";
+import { buildReferralLink } from "@/lib/constants";
 import { getCurrentUserDataAction } from "@/server/actions/userActions";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function ReferralsPage() {
   const refEarnings = earnings.filter((e) => e.source === "referral");
   const totalRefBonus = refEarnings.reduce((s, e) => s + e.amount, 0);
   const country = resolveDisplayCountry(user.country, user.phone);
-  const referralLink = `${SITE_URL}/register?ref=${user.referralCode}`;
+  const referralLink = buildReferralLink(user.referralCode, user.name);
   const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins! Use my referral link: ${referralLink}`)}`;
   const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins with my referral link: ${referralLink}`)}`;
 

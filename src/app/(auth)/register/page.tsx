@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Check, Crown, Sparkles, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -17,7 +18,14 @@ import {
   createSessionFromIdToken,
   signInWithEmailAndPassword,
 } from "@/hooks/useFirebaseAuth";
-import { registerUserAction, sendVerificationEmailAction } from "@/server/actions/authActions";
+import {
+  registerUserAction,
+  sendVerificationEmailAction,
+  lookupReferrerAction,
+  listRegistrationPlansAction,
+} from "@/server/actions/authActions";
+import { cn, formatAPN, formatDualCurrencyLine } from "@/lib/utils";
+import type { PlanDoc } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -36,16 +44,22 @@ function RegisterContent() {
   const router = useRouter();
   const params = useSearchParams();
   const refCode = params.get("ref") ?? "";
+  const refNameFromUrl = params.get("ref_name") ?? "";
   const prefillName = params.get("name") ?? "";
   const prefillEmail = params.get("email") ?? "";
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [referrerName, setReferrerName] = useState<string | null>(
+    refNameFromUrl || null,
+  );
+  const [plans, setPlans] = useState<PlanDoc[]>([]);
 
   const {
     register,
     handleSubmit,
     setError,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(registerSchema),
@@ -57,8 +71,12 @@ function RegisterContent() {
       password: "",
       confirmPassword: "",
       referralCode: refCode,
+      planId: "",
     },
   });
+
+  const selectedPlanId = watch("planId");
+  const selectedCountry = watch("country");
 
   useEffect(() => {
     // Keep the form in sync with the URL on every arrival (including the
@@ -69,6 +87,45 @@ function RegisterContent() {
     if (prefillName) setValue("name", prefillName);
     if (prefillEmail) setValue("email", prefillEmail);
   }, [refCode, prefillName, prefillEmail, setValue]);
+
+  // Show the owner of the referral code so the new user can see who invited
+  // them. The name arrives on the link (`ref_name`) and is confirmed against
+  // the database lookup.
+  useEffect(() => {
+    setReferrerName(refNameFromUrl || null);
+    if (!refCode) return;
+    let active = true;
+    lookupReferrerAction(refCode)
+      .then((res) => {
+        if (!active) return;
+        if (res.ok && res.name) setReferrerName(res.name);
+        else if (!refNameFromUrl) setReferrerName(null);
+      })
+      .catch(() => {
+        // keep whatever the link provided
+      });
+    return () => {
+      active = false;
+    };
+  }, [refCode, refNameFromUrl]);
+
+  // Load the plans offered at registration (defaults to the free tier).
+  useEffect(() => {
+    let active = true;
+    listRegistrationPlansAction()
+      .then((res) => {
+        if (!active) return;
+        setPlans(res);
+        const free = res.find((p) => p.price === 0) ?? res[0];
+        if (free) setValue("planId", free.id);
+      })
+      .catch(() => {
+        // leave the plan section empty when plans can't be loaded
+      });
+    return () => {
+      active = false;
+    };
+  }, [setValue]);
 
   const onSubmit = useCallback(
     async (v: FormValues) => {
@@ -156,6 +213,16 @@ function RegisterContent() {
         </p>
       </div>
 
+      {referrerName ? (
+        <div className="flex items-center gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-sm">
+          <UserCheck size={18} className="shrink-0 text-emerald-400" />
+          <span className="text-white/85">
+            You were referred by{" "}
+            <span className="font-semibold text-white">{referrerName}</span>
+          </span>
+        </div>
+      ) : null}
+
       {serverError ? (
         <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
           {serverError}
@@ -236,6 +303,76 @@ function RegisterContent() {
             Please contact a coach to obtain a referral code
           </Button>
         </Link>
+
+        <input type="hidden" {...register("planId")} />
+
+        {plans.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <div>
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                <Sparkles size={15} className="text-sherryblossom-gold" />
+                Choose a plan
+              </h2>
+              <p className="mt-0.5 text-xs text-white/60">
+                Pick your plan. Paid plans are activated by support once payment
+                is confirmed.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              {plans.map((plan) => {
+                const selected = selectedPlanId === plan.id;
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setValue("planId", plan.id)}
+                    className={cn(
+                      "flex w-full items-start gap-3 rounded-xl border p-3 text-left transition",
+                      selected
+                        ? "border-sherryblossom-gold bg-sherryblossom-gold/10"
+                        : "border-white/10 bg-white/5 hover:border-white/25",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                        selected
+                          ? "bg-sherryblossom-gold text-sherryblossom-bg-dark"
+                          : "bg-white/10 text-sherryblossom-gold",
+                      )}
+                    >
+                      {selected ? <Check size={16} /> : <Crown size={16} />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-white">
+                          {plan.name}
+                        </span>
+                        <span className="text-sm font-semibold text-sherryblossom-gold">
+                          {plan.price === 0
+                            ? "Free"
+                            : formatDualCurrencyLine(
+                                plan.price,
+                                selectedCountry || undefined,
+                              )}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-xs text-white/60">
+                        Earns {formatAPN(plan.hourlyRate)} per hour
+                      </span>
+                      {plan.features?.length ? (
+                        <span className="mt-1 block text-xs text-white/50">
+                          {plan.features.slice(0, 3).join(" · ")}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <Button type="submit" size="lg" loading={submitting} className="mt-2 w-full">
           {submitting ? "Creating account…" : "Create account"}

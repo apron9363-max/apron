@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, UserPlus, MousePointerClick, UserCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { SITE_URL } from "@/lib/constants";
+import { buildReferralLink } from "@/lib/constants";
 import type { UserDoc } from "@/types";
 import {
   CopyReferral,
@@ -18,7 +18,7 @@ export function ReferralCardSection({
   user,
   referralSignupsCount,
 }: ReferralCardSectionProps) {
-  const referralLink = `${SITE_URL}/register?ref=${user.referralCode}`;
+  const referralLink = buildReferralLink(user.referralCode, user.name);
 
   return (
     <section>

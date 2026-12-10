@@ -80,6 +80,12 @@ export interface UserDoc {
   referralCode: string;
   referredBy: string | null;
   referralPaidOut: boolean;
+  /**
+   * Plan the member selected at registration, pending admin payment/activation.
+   * Their active `plan` and `apnRate` stay on the free starter tier until an
+   * admin confirms the upgrade.
+   */
+  requestedPlan?: PlanId | string;
   bankDetails: BankDetails | null;
   bankAccounts?: VerifiedBankAccount[];
   status: UserStatus;

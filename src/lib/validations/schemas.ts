@@ -42,6 +42,7 @@ export const registerSchema = z
       .string()
       .min(1, "Referral code is required")
       .max(16, "Referral code is too long"),
+    planId: z.string().max(32).optional(),
   })
   .refine((v) => v.password === v.confirmPassword, {
     message: "Passwords do not match",
