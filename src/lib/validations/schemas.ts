@@ -20,37 +20,31 @@ export const REGISTER_COUNTRIES = [
 
 export type RegisterCountry = (typeof REGISTER_COUNTRIES)[number]["name"];
 
-export const registerSchema = z
-  .object({
-    name: z.string().min(2, "Name must be at least 2 characters").max(80),
-    email: z.string().email("Enter a valid email"),
-    phone: z
-      .string()
-      .min(8, "Enter a valid phone")
-      .max(20, "Phone too long")
-      .regex(/^[+\d][\d\s-]{7,}$/, "Invalid phone format"),
-    country: z
-      .string()
-      .min(1, "Country is required")
-      .refine(
-        (v) => REGISTER_COUNTRIES.some((c) => c.name === v),
-        "Select an approved country",
-      ),
-    password: passwordMinRules,
-    confirmPassword: passwordMinRules,
-    referralCode: z
-      .string()
-      .min(1, "Referral code is required")
-      .max(16, "Referral code is too long"),
-    planId: z
-      .string()
-      .min(1, "Please select a plan to continue")
-      .max(32),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+export const registerSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(80),
+  email: z.string().email("Enter a valid email"),
+  phone: z
+    .string()
+    .min(8, "Enter a valid phone")
+    .max(20, "Phone too long")
+    .regex(/^[+\d][\d\s-]{7,}$/, "Invalid phone format"),
+  country: z
+    .string()
+    .min(1, "Country is required")
+    .refine(
+      (v) => REGISTER_COUNTRIES.some((c) => c.name === v),
+      "Select an approved country",
+    ),
+  password: passwordMinRules,
+  referralCode: z
+    .string()
+    .min(1, "Referral code is required")
+    .max(16, "Referral code is too long"),
+  planId: z
+    .string()
+    .min(1, "Please select a plan to continue")
+    .max(32),
+});
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({

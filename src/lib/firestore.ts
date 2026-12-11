@@ -189,6 +189,9 @@ export async function updateCoach(
     .set({ ...patch, updatedAt: Date.now() }, { merge: true });
 }
 
+/** Hourly SBC rate (before tier multiplier) for the coach-only Diamond plan. */
+const COACH_PLAN_HOURLY_RATE = 1.25;
+
 /**
  * Create (or refresh) a coach's mirror `users` profile document. Coaches live
  * in their own `coaches` collection, but giving them a matching `users` doc lets
@@ -211,7 +214,7 @@ export async function createCoachProfileDoc(coach: CoachDoc): Promise<UserDoc> {
     planExpiresAt: null,
     balance: coach.balance ?? 0,
     taskBalance: coach.taskBalance ?? 0,
-    apnRate: 1.25,
+    apnRate: COACH_PLAN_HOURLY_RATE,
     referralCode: coach.referralCode,
     referredBy: null,
     referralPaidOut: false,
@@ -231,11 +234,31 @@ export async function createCoachProfileDoc(coach: CoachDoc): Promise<UserDoc> {
  * backfill coaches created before the mirror existed. Safe to call often.
  */
 export async function ensureCoachProfileDoc(uid: string): Promise<void> {
-  const existing = await getUser(uid);
-  if (existing) return;
   const coach = await getCoach(uid);
   if (!coach) return;
-  await createCoachProfileDoc(coach);
+  const existing = await getUser(uid);
+  if (!existing) {
+    await createCoachProfileDoc(coach);
+    return;
+  }
+  // Keep every coach — new or existing — on the coach-only Diamond plan.
+  if (
+    existing.plan !== PLAN_IDS.diamond ||
+    existing.apnRate !== COACH_PLAN_HOURLY_RATE ||
+    existing.isCoach !== true
+  ) {
+    const db = getAdminDb();
+    await col(db, COLLECTIONS.users).doc(uid).set(
+      {
+        plan: PLAN_IDS.diamond,
+        planExpiresAt: null,
+        apnRate: COACH_PLAN_HOURLY_RATE,
+        isCoach: true,
+        updatedAt: Date.now(),
+      },
+      { merge: true },
+    );
+  }
 }
 
 export async function deleteUserDoc(uid: string): Promise<boolean> {

@@ -25,8 +25,8 @@ async function main() {
 
   await run("rejects password shorter than 8 chars", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567",
-      password: "Pass123", confirmPassword: "Pass123", referralCode: "",
+      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      password: "Pass123", referralCode: "", planId: "starter",
     });
     assert(r.success === false);
     assert((r as any).error?.issues?.[0]?.message?.includes("8 characters"));
@@ -34,8 +34,8 @@ async function main() {
 
   await run("rejects password without uppercase letter", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567",
-      password: "password1", confirmPassword: "password1", referralCode: "",
+      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      password: "password1", referralCode: "", planId: "starter",
     });
     assert(r.success === false);
     assert((r as any).error?.issues?.[0]?.message?.includes("uppercase"));
@@ -43,35 +43,25 @@ async function main() {
 
   await run("rejects password without digit", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567",
-      password: "Passwords", confirmPassword: "Passwords", referralCode: "",
+      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      password: "Passwords", referralCode: "", planId: "starter",
     });
     assert(r.success === false);
     assert((r as any).error?.issues?.[0]?.message?.includes("number"));
   });
 
-  await run("rejects mismatched confirmPassword", async () => {
+  await run("accepts strong password (Password1)", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567",
-      password: "Password1", confirmPassword: "Password2", referralCode: "",
-    });
-    assert(r.success === false);
-    const issuePath = (r as any).error?.issues?.[0]?.path ?? [];
-    assert(issuePath[0] === "confirmPassword");
-  });
-
-  await run("accepts strong matching password (Password1)", async () => {
-    const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567",
-      password: "Password1", confirmPassword: "Password1", referralCode: "",
+      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      password: "Password1", referralCode: "REF123", planId: "starter",
     });
     assert(r.success === true, "registerSchema should accept Password1");
   });
 
-  await run("accepts strong matching password (StrongPass9)", async () => {
+  await run("accepts strong password (StrongPass9)", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567",
-      password: "StrongPass9", confirmPassword: "StrongPass9", referralCode: "ABC123",
+      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      password: "StrongPass9", referralCode: "ABC123", planId: "gold",
     });
     assert(r.success === true, "registerSchema should accept StrongPass9");
   });

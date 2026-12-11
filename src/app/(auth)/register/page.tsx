@@ -70,7 +70,6 @@ function RegisterContent() {
       phone: "",
       country: "",
       password: "",
-      confirmPassword: "",
       referralCode: "",
       planId: "",
     },
@@ -294,13 +293,6 @@ function RegisterContent() {
           placeholder="At least 8 chars, 1 uppercase, 1 number"
           error={errors.password?.message}
           {...register("password")}
-        />
-        <Input
-          label="Confirm password *"
-          type="password"
-          placeholder="Re-enter your password"
-          error={errors.confirmPassword?.message}
-          {...register("confirmPassword")}
         />
         <Input
           label="Referral code *"
