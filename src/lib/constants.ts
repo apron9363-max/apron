@@ -41,6 +41,13 @@ export const SESSION_DURATION_SECONDS = Number(
 export const SESSION_COOKIE_NAME = "session";
 export const ADMIN_SESSION_COOKIE_NAME = "admin_session";
 
+/**
+ * Users, coaches and admins are signed out automatically after this much
+ * inactivity (no mouse, keyboard, touch or scroll activity). Defaults to
+ * 10 minutes.
+ */
+export const IDLE_LOGOUT_MS = 10 * 60 * 1000;
+
 export const COIN_NAME = "SherryBlossom Coin";
 export const COIN_SYMBOL = "SBC";
 

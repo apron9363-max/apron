@@ -25,7 +25,7 @@ import {
   listRegistrationPlansAction,
   recordReferralClickByNameAction,
 } from "@/server/actions/authActions";
-import { cn, formatAPN, formatDualCurrencyLine } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { PlanDoc } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -76,7 +76,6 @@ function RegisterContent() {
   });
 
   const selectedPlanId = watch("planId");
-  const selectedCountry = watch("country");
 
   useEffect(() => {
     // Keep the form in sync with the URL on every arrival (including the
@@ -303,10 +302,12 @@ function RegisterContent() {
         />
 
         <div className="rounded-xl border border-sherryblossom-gold/40 bg-sherryblossom-gold/10 p-3 text-sm text-sherryblossom-gold">
-          Don&apos;t have a referral code? A referral code is required to
-          register.{" "}
-          <Link href="/coaches" className="underline underline-offset-2 hover:text-white">
-            Please contact a coach to obtain one before creating your account.
+          Don&apos;t have a referral code?{" "}
+          <Link
+            href="/coaches"
+            className="font-semibold underline underline-offset-2 hover:text-white"
+          >
+            Get one
           </Link>
         </div>
 
@@ -352,27 +353,9 @@ function RegisterContent() {
                     {selected ? <Check size={16} /> : <Crown size={16} />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-white">
-                        {plan.name}
-                      </span>
-                      <span className="text-sm font-semibold text-sherryblossom-gold">
-                        {plan.price === 0
-                          ? "Free"
-                          : formatDualCurrencyLine(
-                              plan.price,
-                              selectedCountry || undefined,
-                            )}
-                      </span>
+                    <span className="block font-semibold text-white">
+                      {plan.name}
                     </span>
-                    <span className="mt-0.5 block text-xs text-white/60">
-                      Earns {formatAPN(plan.hourlyRate)} per hour
-                    </span>
-                    {plan.features?.length ? (
-                      <span className="mt-1 block text-xs text-white/50">
-                        {plan.features.slice(0, 3).join(" · ")}
-                      </span>
-                    ) : null}
                   </span>
                 </button>
               );

@@ -4,6 +4,7 @@ import * as React from "react";
 import { Header } from "./Header";
 import { SideMenu } from "./SideMenu";
 import { BottomNav } from "./BottomNav";
+import { IdleLogout } from "./IdleLogout";
 import { ToastProvider, ToastViewport } from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +77,7 @@ export function AppShell({
           </div>
         )}
       </div>
+      <IdleLogout />
       <ToastViewport />
     </ToastProvider>
   );
