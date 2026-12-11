@@ -44,6 +44,10 @@ let adminDbCached: AdminFirestore | null = null;
 export function getAdminDb(): AdminFirestore {
   if (adminDbCached) return adminDbCached;
   adminDbCached = adminGetFirestore(getAdminApp(), "default");
+  // Optional fields (e.g. plan durationDays/description, audit notes) are
+  // passed as `undefined`. The admin SDK throws on undefined values unless
+  // this is enabled, which silently broke document writes.
+  adminDbCached.settings({ ignoreUndefinedProperties: true });
   return adminDbCached;
 }
 

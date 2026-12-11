@@ -47,7 +47,7 @@ async function seedUser(): Promise<UserDoc> {
     email: `test-earn-${now}@example.com`,
     phone: "+19990001111",
     role: "user",
-    plan: "pro",
+    plan: "silver",
     planExpiresAt: null,
     balance: 0,
     taskBalance: 0,

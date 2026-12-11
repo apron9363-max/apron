@@ -23,7 +23,12 @@ import {
   registerSchema,
   userIdSchema,
 } from "@/lib/validations/schemas";
-import { DEFAULT_REFERRAL_BONUS, PLAN_IDS, COLLECTIONS } from "@/lib/constants";
+import {
+  DEFAULT_REFERRAL_BONUS,
+  PLAN_IDS,
+  COLLECTIONS,
+  isCoachOnlyPlan,
+} from "@/lib/constants";
 import type { CoachDoc, EarningDoc, UserDoc } from "@/types";
 import type { FieldValue as FV } from "firebase-admin/firestore";
 import { verifySessionCookie, createSessionCookie, clearSessionCookie } from "@/lib/server/session";
@@ -42,13 +47,13 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
   }
   const { name, email, phone, country, referralCode, planId } = parsed.data;
 
-  // A plan chosen at registration is stored as a *requested* plan. The account
-  // still starts on the free starter tier; an admin activates the chosen plan
-  // (and its hourly rate) once payment is confirmed.
+  // Every plan is paid. The chosen plan is stored as a *requested* plan and an
+  // admin activates it (and its hourly rate) once payment is confirmed. Until
+  // then the account earns nothing (apnRate 0 below).
   let requestedPlan: string | null = null;
   if (planId && planId.trim()) {
     const plan = await getPlan(planId.trim());
-    if (plan && plan.active !== false && plan.id !== PLAN_IDS.starter) {
+    if (plan && plan.active !== false && !isCoachOnlyPlan(plan.id)) {
       requestedPlan = plan.id;
     }
   }
@@ -114,7 +119,8 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
     const starter = {
       plan: PLAN_IDS.starter,
       planExpiresAt: null as number | null,
-      apnRate: 0.1,
+      // New accounts earn nothing until an admin activates their chosen plan.
+      apnRate: 0,
       balance: 0,
       taskBalance: 0,
     };
@@ -178,10 +184,13 @@ export async function lookupReferrerByNameAction(referrerName: string) {
   return { ok: false as const, name: null, isCoach: false };
 }
 
-/** Active plans offered on the public registration page. */
+/**
+ * Active plans offered on the public registration page. Coach-only tiers
+ * (e.g. Diamond) are never shown to members.
+ */
 export async function listRegistrationPlansAction() {
   const plans = await listPlans();
-  return plans.filter((p) => p.active !== false);
+  return plans.filter((p) => p.active !== false && !isCoachOnlyPlan(p.id));
 }
 
 /**
@@ -543,7 +552,7 @@ export async function createUserDocOnSignupAction(input: {
     planExpiresAt: null,
     balance: 0,
     taskBalance: 0,
-    apnRate: 0.1,
+    apnRate: 0,
     referredBy: referredByUid,
     referralPaidOut: false,
     bankDetails: null,

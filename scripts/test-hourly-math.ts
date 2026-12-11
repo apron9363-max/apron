@@ -66,8 +66,9 @@ console.log();
 /* --- Tier multiplier tests --- */
 console.log("-- Tier multipliers --");
 assert("starter x1", getTierMultiplier("starter" as PlanId) === 1);
-assert("pro x3", getTierMultiplier("pro" as PlanId) === 3);
-assert("elite x5", getTierMultiplier("elite" as PlanId) === 5);
+assert("silver x3", getTierMultiplier("silver" as PlanId) === 3);
+assert("gold x5", getTierMultiplier("gold" as PlanId) === 5);
+assert("diamond x5", getTierMultiplier("diamond" as PlanId) === 5);
 assert("unknown falls back to x1", getTierMultiplier("bogus" as PlanId) === 1);
 
 /* --- floor helper tests --- */
@@ -115,24 +116,24 @@ console.log("-- 1h starter 10APN x1 = 10 --");
   assert("effectiveRate = 10 x1 = 10", approxEq(res.effectiveRatePerHour, 10));
 }
 
-/* --- 24 hours pro rate x3 --- */
-console.log("-- 24h pro 5 APN x3 = 360 --");
+/* --- 24 hours silver rate x3 --- */
+console.log("-- 24h silver 5 APN x3 = 360 --");
 {
   const now = Date.now();
   const then = floorHourTs(now) - 24 * MS_H;
-  const user = baseUser({ lastHourlyClaimAt: then, plan: "pro", apnRate: 5 });
+  const user = baseUser({ lastHourlyClaimAt: then, plan: "silver", apnRate: 5 });
   const res = projectUserAccrualBalance(user, baseSettings(), now);
   assert("accruableHours=24", res.accruableHours === 24, `got ${res.accruableHours}`);
   assert("accrualAmount=360 (5*24*3)", approxEq(res.accrualAmount, 360), `got ${res.accrualAmount}`);
   assert("tier multiplier=3", res.tierMultiplier === 3);
 }
 
-/* --- elite x5 -- */
-console.log("-- 10h elite 2 x5 = 100 --");
+/* --- gold x5 -- */
+console.log("-- 10h gold 2 x5 = 100 --");
 {
   const now = Date.now();
   const then = floorHourTs(now) - 10 * MS_H;
-  const user = baseUser({ lastHourlyClaimAt: then, plan: "elite", apnRate: 2 });
+  const user = baseUser({ lastHourlyClaimAt: then, plan: "gold", apnRate: 2 });
   const res = projectUserAccrualBalance(user, baseSettings(), now);
   assert("accrualAmount=100", approxEq(res.accrualAmount, 100), `got ${res.accrualAmount}`);
 }
@@ -144,7 +145,7 @@ console.log("-- 1000h with cap=100k truncates --");
   const then = floorHourTs(now) - 1000 * MS_H;
   const user = baseUser({
     lastHourlyClaimAt: then,
-    plan: "elite",
+    plan: "gold",
     apnRate: 20,
     taskBalance: 0,
   });

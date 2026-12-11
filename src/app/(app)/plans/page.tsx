@@ -32,20 +32,29 @@ export default async function PlansPage() {
       {user ? (
         <StatCard
           label="Your current plan"
-          value={<span className="capitalize">{user.plan}</span>}
+          value={
+            <span className="capitalize">
+              {user.planExpiresAt && user.planExpiresAt > Date.now()
+                ? user.plan
+                : user.requestedPlan ?? user.plan}
+            </span>
+          }
           icon={<Crown size={18} />}
           sublabel={
             user.planExpiresAt && user.planExpiresAt > Date.now()
               ? `Expires ${new Date(user.planExpiresAt).toLocaleDateString()}`
-              : "Active (free tier)"
+              : user.requestedPlan
+              ? `Awaiting activation: ${user.requestedPlan}`
+              : "Not activated — select a plan"
           }
         />
       ) : null}
 
       <div className="flex flex-col gap-4">
         {plans.map((plan) => {
-          const isCurrent = user?.plan === plan.id;
-          const isPaid = plan.price > 0;
+          const planActive = !!user?.planExpiresAt && user.planExpiresAt > Date.now();
+          const isCurrent = planActive && user?.plan === plan.id;
+          const isRequested = !planActive && user?.requestedPlan === plan.id;
           return (
             <Card
               key={plan.id}
@@ -66,11 +75,9 @@ export default async function PlansPage() {
                 </div>
                 <div className="mt-2 flex items-end gap-2">
                   <div className="text-3xl font-bold text-white">
-                    {plan.price === 0 ? "Free" : formatDualCurrencyLine(plan.price, country)}
+                    {formatDualCurrencyLine(plan.price, country)}
                   </div>
-                  {isPaid ? (
-                    <span className="pb-1 text-sm text-white/60">/ month</span>
-                  ) : null}
+                  <span className="pb-1 text-sm text-white/60">/ month</span>
                 </div>
                 <div className="mt-2 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm">
                   Earns{" "}
@@ -96,11 +103,15 @@ export default async function PlansPage() {
                     <Button size="lg" variant="outline" disabled className="w-full">
                       Your active plan
                     </Button>
+                  ) : isRequested ? (
+                    <Button size="lg" variant="outline" disabled className="w-full">
+                      Activation pending — {plan.name}
+                    </Button>
                   ) : (
                     <form action={async () => { void upgradeUserPlanAction(plan.id); }}>
                       <Button size="lg" className="w-full">
                         <Sparkles size={16} />
-                        {isPaid ? `Upgrade to ${plan.name}` : "Downgrade"}
+                        Request {plan.name}
                         <ArrowRight size={14} />
                       </Button>
                     </form>

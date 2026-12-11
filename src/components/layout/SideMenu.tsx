@@ -39,9 +39,9 @@ const navItems = [
 
 function planColors(plan: PlanId): string {
   switch (plan) {
-    case "elite":
+    case "diamond":
       return "bg-pink-500/20 text-pink-300 border-pink-500/30";
-    case "pro":
+    case "gold":
       return "bg-sherryblossom-gold/20 text-sherryblossom-gold border-sherryblossom-gold/30";
     default:
       return "bg-white/10 text-white/70 border-white/15";

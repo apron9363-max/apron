@@ -5,7 +5,7 @@ export type TaskType = "quiz" | "video" | "survey";
 export type WithdrawalStatus = "pending" | "paid" | "rejected";
 export type DepositStatus = "pending" | "approved" | "rejected";
 export type EarningSource = "task" | "referral" | "claim" | "quiz";
-export type PlanId = "starter" | "pro" | "elite";
+export type PlanId = "starter" | "silver" | "gold" | "diamond";
 export type SubmissionStatus =
   | "submitted"
   | "verified"
@@ -247,6 +247,7 @@ export type AdminAuditAction =
   | "user.set_role"
   | "user.delete"
   | "user.generate_referral_code"
+  | "user.activate_plan"
   | "withdrawal.approve"
   | "withdrawal.reject"
   | "deposit.approve"

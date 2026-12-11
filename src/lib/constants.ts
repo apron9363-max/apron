@@ -74,9 +74,20 @@ export function resolveDepositPackages(
 
 export const PLAN_IDS = {
   starter: "starter",
-  pro: "pro",
-  elite: "elite",
+  silver: "silver",
+  gold: "gold",
+  diamond: "diamond",
 } as const;
+
+/**
+ * Plans reserved for coaches. They are never offered on the public signup or
+ * the in-app upgrade lists — coaches are onboarded by an admin.
+ */
+export const COACH_ONLY_PLAN_IDS: readonly string[] = [PLAN_IDS.diamond];
+
+export function isCoachOnlyPlan(planId: string): boolean {
+  return COACH_ONLY_PLAN_IDS.includes(planId);
+}
 
 /**
  * Country → local currency mapping. The registerable countries MUST match

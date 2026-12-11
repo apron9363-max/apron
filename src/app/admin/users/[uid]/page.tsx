@@ -30,6 +30,8 @@ import {
   adminSetUserRoleAction,
   adminUpdateUserBalanceAction,
   adminGenerateUserReferralCodeAction,
+  adminActivateUserPlanAction,
+  adminListPlansAction,
 } from "@/server/actions/adminActions";
 import {
   formatAPN,
@@ -68,6 +70,11 @@ export default function AdminUserDetailClient() {
   // Role modal state
   const [roleOpen, setRoleOpen] = useState(false);
   const [roleInput, setRoleInput] = useState<UserDoc["role"]>("user");
+
+  // Activate-plan modal state
+  const [planOpen, setPlanOpen] = useState(false);
+  const [planInput, setPlanInput] = useState<string>("");
+  const [planOptions, setPlanOptions] = useState<{ value: string; label: string }[]>([]);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -145,6 +152,36 @@ export default function AdminUserDetailClient() {
     const res = (await adminGenerateUserReferralCodeAction({ uid: user.uid })) as any;
     setBusy(null);
     if (res?.ok) load();
+  }
+
+  async function handleOpenPlanModal() {
+    if (!user) return;
+    setPlanInput(user.requestedPlan ?? user.plan ?? "");
+    setPlanOpen(true);
+    try {
+      const res = (await adminListPlansAction()) as any;
+      if (res?.ok) {
+        setPlanOptions(
+          (res.plans ?? []).map((p: any) => ({
+            value: p.id,
+            label: `${p.name} — ${formatAPN(p.hourlyRate)}/hr`,
+          })),
+        );
+      }
+    } catch {
+      // leave options empty; the select shows a placeholder
+    }
+  }
+
+  async function handleActivatePlan() {
+    if (!user || !planInput) return;
+    setBusy("plan");
+    const res = await adminActivateUserPlanAction({ uid: user.uid, planId: planInput });
+    setBusy(null);
+    if ((res as any).ok) {
+      setPlanOpen(false);
+      load();
+    }
   }
 
   if (loading) {
@@ -266,6 +303,14 @@ export default function AdminUserDetailClient() {
               <Ban size={12} /> Ban
             </Button>
           )}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleOpenPlanModal}
+            loading={busy === "plan"}
+          >
+            <Crown size={12} /> Activate plan
+          </Button>
           <Button
             size="sm"
             onClick={() => {
@@ -664,6 +709,33 @@ export default function AdminUserDetailClient() {
             { value: "admin", label: "Admin" },
           ]}
           onChange={(v) => setRoleInput(v as UserDoc["role"])}
+        />
+      </Modal>
+
+      <Modal
+        open={planOpen}
+        onOpenChange={(o) => !o && setPlanOpen(false)}
+        title={`Activate plan: ${user.name}`}
+        description="Sets the active plan, its hourly SBC rate and a 30-day expiry, and clears the pending plan request."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setPlanOpen(false)}>Cancel</Button>
+            <Button
+              loading={busy === "plan"}
+              onClick={handleActivatePlan}
+              disabled={!planInput}
+            >
+              <Crown size={14} /> Activate
+            </Button>
+          </>
+        }
+      >
+        <Select
+          label="Plan"
+          placeholder="Select a plan"
+          value={planInput}
+          options={planOptions}
+          onChange={(v) => setPlanInput(v)}
         />
       </Modal>
     </div>

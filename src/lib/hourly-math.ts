@@ -3,8 +3,9 @@ import { PLAN_IDS } from "@/lib/constants";
 
 const TIER_MULTIPLIERS: Record<PlanId, number> = {
   [PLAN_IDS.starter]: 1,
-  [PLAN_IDS.pro]: 3,
-  [PLAN_IDS.elite]: 5,
+  [PLAN_IDS.silver]: 3,
+  [PLAN_IDS.gold]: 5,
+  [PLAN_IDS.diamond]: 5,
 };
 
 export function getTierMultiplier(plan: PlanId): number {

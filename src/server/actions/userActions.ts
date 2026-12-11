@@ -40,7 +40,11 @@ import {
   refreshDashboardRateOutputSchema,
   saveQuickLinksSchema,
 } from "@/lib/validations/schemas";
-import { MAX_BANK_ACCOUNTS, DEFAULT_COUNTRY } from "@/lib/constants";
+import {
+  MAX_BANK_ACCOUNTS,
+  DEFAULT_COUNTRY,
+  isCoachOnlyPlan,
+} from "@/lib/constants";
 import { resolveDisplayCountry } from "@/lib/utils";
 import {
   floorHourBucketOf,
@@ -51,7 +55,6 @@ import type {
   BankDetails,
   BalanceSnapshot,
   PlanDoc,
-  PlanId,
   QuickLink,
   SubmissionDoc,
   SubmissionStatus,
@@ -277,21 +280,21 @@ export async function upgradeUserPlanAction(planId: string) {
   if (!session) return { ok: false, error: "Unauthenticated" };
 
   const plan = await getPlan(planId);
-  if (!plan || !plan.active) return { ok: false, error: "Plan unavailable" };
+  if (!plan || !plan.active || isCoachOnlyPlan(plan.id)) {
+    return { ok: false, error: "Plan unavailable" };
+  }
 
-  const expiry = Date.now() + MS_30_DAYS;
+  // Plans are paid. Selecting one records a request; an admin activates the
+  // plan (and its hourly rate) once payment is confirmed.
+  await updateUser(session.uid, { requestedPlan: plan.id });
 
-  await updateUser(session.uid, {
-    plan: plan.id as PlanId,
-    planExpiresAt: expiry,
-    apnRate: plan.hourlyRate,
-  });
-
-  return { ok: true };
+  return { ok: true, requested: plan.id };
 }
 
+/** Active plans shown on the in-app upgrade page (coach-only tiers excluded). */
 export async function getPlansAction() {
-  return listPlans();
+  const plans = await listPlans();
+  return plans.filter((p) => p.active !== false && !isCoachOnlyPlan(p.id));
 }
 
 export async function listTasksAction() {

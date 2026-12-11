@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   getAdminDb,
   getUser,
+  getPlan,
   listUsers,
   listWithdrawalsByStatus,
   updateUser as updateUserHelper,
@@ -62,6 +63,7 @@ import {
   adminCreatePlanSchema,
   adminUpdatePlanSchema,
   adminDeletePlanSchema,
+  adminActivateUserPlanSchema,
   adminCreateOpsTaskSchema,
   adminUpdateOpsTaskSchema,
   adminListOpsTasksSchema,
@@ -79,6 +81,7 @@ import {
   adminDeleteCoachSchema,
   adminDeleteUserSchema,
 } from "@/lib/validations/schemas";
+import { FieldValue } from "firebase-admin/firestore";
 import type {
   AdminAuditAction,
   AdminOpsTask,
@@ -86,6 +89,7 @@ import type {
   CoachDoc,
   DepositDoc,
   PlanDoc,
+  PlanId,
   PlanVersionLog,
   SettingsDoc,
   UserDoc,
@@ -883,6 +887,40 @@ export async function adminDeletePlanAction(
   if (!ok) return { ok: false, error: "Plan not found" };
   await audit(actor, "plan.delete", { kind: "plan", id }, { planId: id });
   return { ok: true };
+}
+
+/**
+ * Activate a member's subscription plan. Sets the active plan, its hourly rate
+ * (SBC/hr) and a 30-day expiry, and clears the pending `requestedPlan`. Used
+ * after the member's payment is confirmed.
+ */
+export async function adminActivateUserPlanAction(
+  input: z.infer<typeof adminActivateUserPlanSchema>,
+) {
+  const me = await requireAdmin();
+  const { uid, planId } = adminActivateUserPlanSchema.parse(input);
+  const plan = await getPlan(planId);
+  if (!plan) return { ok: false as const, error: "Plan not found" };
+
+  const expiry = Date.now() + 30 * 24 * 60 * 60 * 1000;
+  const db = getAdminDb();
+  await db.collection(COLLECTIONS.users).doc(uid).set(
+    {
+      plan: plan.id as PlanId,
+      planExpiresAt: expiry,
+      apnRate: plan.hourlyRate,
+      requestedPlan: FieldValue.delete(),
+      updatedAt: Date.now(),
+    },
+    { merge: true },
+  );
+
+  await audit(me, "user.activate_plan", { kind: "user", id: uid }, {
+    planId: plan.id,
+    hourlyRate: plan.hourlyRate,
+    planExpiresAt: expiry,
+  });
+  return { ok: true as const, plan };
 }
 
 export async function adminListTasksAction() {

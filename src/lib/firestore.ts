@@ -1,6 +1,6 @@
 import "server-only";
 import { getAdminDb } from "@/firebase/admin";
-import { COLLECTIONS } from "@/lib/constants";
+import { COLLECTIONS, PLAN_IDS } from "@/lib/constants";
 import { generateReferralCode } from "@/lib/utils";
 import type {
   UserDoc,
@@ -206,11 +206,12 @@ export async function createCoachProfileDoc(coach: CoachDoc): Promise<UserDoc> {
     phone: coach.phone,
     country: coach.country,
     role: "user",
-    plan: "starter",
+    // Coaches get the coach-only Diamond tier.
+    plan: PLAN_IDS.diamond,
     planExpiresAt: null,
     balance: coach.balance ?? 0,
     taskBalance: coach.taskBalance ?? 0,
-    apnRate: 0.1,
+    apnRate: 1.25,
     referralCode: coach.referralCode,
     referredBy: null,
     referralPaidOut: false,

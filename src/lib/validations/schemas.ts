@@ -362,6 +362,14 @@ export type AdminUpdatePlanInput = z.infer<typeof adminUpdatePlanSchema>;
 export const adminDeletePlanSchema = z.object({ id: z.string().min(1) });
 export type AdminDeletePlanInput = z.infer<typeof adminDeletePlanSchema>;
 
+export const adminActivateUserPlanSchema = z.object({
+  uid: z.string().min(1),
+  planId: z.string().min(1).max(32),
+});
+export type AdminActivateUserPlanInput = z.infer<
+  typeof adminActivateUserPlanSchema
+>;
+
 export const adminListPlanVersionsSchema = z.object({
   planId: z.string().min(1),
   limit: z.number().int().positive().max(100).default(30),
