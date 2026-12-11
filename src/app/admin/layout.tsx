@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Settings,
   GraduationCap,
+  KeyRound,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { verifySessionCookie } from "@/lib/server/session";
@@ -26,6 +27,7 @@ const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/coaches", label: "Coaches", icon: GraduationCap },
+  { href: "/admin/referral-codes", label: "Referral codes", icon: KeyRound },
   { href: "/admin/plans", label: "Plans", icon: Crown },
   { href: "/admin/tasks", label: "Tasks", icon: ClipboardList },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Banknote },
