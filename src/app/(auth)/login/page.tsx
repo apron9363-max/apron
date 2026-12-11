@@ -18,6 +18,7 @@ import {
 } from "@/hooks/useFirebaseAuth";
 import {
   getCurrentSession,
+  resolveLoginIdentifierAction,
   syncGoogleUserDocAction,
 } from "@/server/actions/authActions";
 
@@ -40,14 +41,22 @@ function LoginContent() {
     formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { identifier: "", password: "" },
   });
 
   async function onSubmit(v: LoginValues) {
     setSubmitting(true);
     setError(null);
     try {
-      const cred = await signInWithEmailAndPassword(v.email, v.password);
+      // Both members and coaches may sign in with their email or username.
+      const resolved = await resolveLoginIdentifierAction(v.identifier);
+      if (!resolved.ok || !resolved.email) {
+        setFieldError("identifier", {
+          message: "No account found with that email or username",
+        });
+        return;
+      }
+      const cred = await signInWithEmailAndPassword(resolved.email, v.password);
       const idToken = await cred.user.getIdToken(true);
       await createSessionFromIdToken(idToken);
       const sess = await getCurrentSession();
@@ -67,7 +76,7 @@ function LoginContent() {
     } catch (e: any) {
       const msg = e?.message ?? "Sign-in failed";
       if (/user-not-found|invalid-email/i.test(msg)) {
-        setFieldError("email", { message: "Invalid email or password" });
+        setFieldError("identifier", { message: "Invalid email or password" });
       } else if (/wrong-password/i.test(msg)) {
         setFieldError("password", { message: "Invalid password" });
       } else {
@@ -143,11 +152,12 @@ function LoginContent() {
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
         <Input
-          label="Email"
-          type="email"
-          placeholder="you@example.com"
-          error={errors.email?.message}
-          {...register("email")}
+          label="Email or username"
+          type="text"
+          placeholder="you@example.com or username"
+          autoComplete="username"
+          error={errors.identifier?.message}
+          {...register("identifier")}
         />
         <Input
           label="Password"

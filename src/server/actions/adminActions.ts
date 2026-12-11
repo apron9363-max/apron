@@ -44,6 +44,7 @@ import {
   generateUniqueReferralCode,
   generateUniqueCoachReferralCode,
   createCoachProfileDoc,
+  isUsernameTaken,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import { verifySessionCookie } from "@/lib/server/session";
@@ -1172,8 +1173,18 @@ export async function adminCreateCoachAction(
   if (!parsed.success) {
     return { ok: false as const, error: parsed.error.flatten().fieldErrors };
   }
-  const { name, email, phone, country, password } = parsed.data;
+  const { name, username, email, phone, country, password } = parsed.data;
   const normalizedEmail = email.trim().toLowerCase();
+  const normalizedUsername = username.trim().toLowerCase();
+
+  // Usernames are the coach's login handle, so they must be unique across
+  // members and coaches (case-insensitively).
+  if (await isUsernameTaken(normalizedUsername)) {
+    return {
+      ok: false as const,
+      error: { username: ["This username is already taken"] },
+    };
+  }
 
   const existingCoach = await getCoachByEmail(normalizedEmail);
   if (existingCoach) {
@@ -1207,6 +1218,7 @@ export async function adminCreateCoachAction(
     const now = Date.now();
     const coach = await createCoachDoc(record.uid, {
       name,
+      username: normalizedUsername,
       email: normalizedEmail,
       phone,
       country,

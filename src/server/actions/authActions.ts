@@ -8,8 +8,11 @@ import {
   getUser,
   getUserByReferralCode,
   getUserByName,
+  getUserByUsername,
   getCoachByReferralCode,
   getCoachByName,
+  getCoachByUsername,
+  isUsernameTaken,
   incrementCoachReferrals,
   updateUser,
   createEarning,
@@ -45,7 +48,18 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.flatten().fieldErrors };
   }
-  const { name, email, phone, country, referralCode, planId } = parsed.data;
+  const { name, username, email, phone, country, referralCode, planId } =
+    parsed.data;
+  const normalizedUsername = username.trim().toLowerCase();
+
+  // Usernames are the login handle, so they must be unique across members and
+  // coaches (case-insensitively).
+  if (await isUsernameTaken(normalizedUsername)) {
+    return {
+      ok: false,
+      error: { username: ["This username is already taken"] },
+    };
+  }
 
   // Every plan is paid. The chosen plan is stored as a *requested* plan and an
   // admin activates it (and its hourly rate) once payment is confirmed. Until
@@ -127,6 +141,7 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
 
     await createUserDoc(userRecord.uid, {
       name,
+      username: normalizedUsername,
       email,
       phone,
       country,
@@ -191,6 +206,29 @@ export async function lookupReferrerByNameAction(referrerName: string) {
 export async function listRegistrationPlansAction() {
   const plans = await listPlans();
   return plans.filter((p) => p.active !== false && isRegistrationPlan(p.id));
+}
+
+/**
+ * Resolve what the visitor typed on the login form to an email address. Accepts
+ * either an email or a username belonging to a member or a coach. Public: the
+ * visitor is not signed in yet, so only the resolved email is returned.
+ */
+export async function resolveLoginIdentifierAction(identifier: string) {
+  const value = (identifier ?? "").trim();
+  if (!value) return { ok: false as const, email: null };
+
+  // Anything containing an "@" is treated as an email address.
+  if (value.includes("@")) {
+    return { ok: true as const, email: value.toLowerCase() };
+  }
+
+  const user = await getUserByUsername(value);
+  if (user) return { ok: true as const, email: user.email };
+
+  const coach = await getCoachByUsername(value);
+  if (coach) return { ok: true as const, email: coach.email };
+
+  return { ok: false as const, email: null };
 }
 
 /**

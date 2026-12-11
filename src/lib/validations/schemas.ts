@@ -8,6 +8,19 @@ const passwordMinRules = z
   .regex(PASSWORD_UPPER, "Password must include at least one uppercase letter")
   .regex(PASSWORD_DIGIT, "Password must include at least one number");
 
+/**
+ * Login handle. Stored lowercased, so matching is case-insensitive. Letters,
+ * digits and underscores only.
+ */
+const usernameRules = z
+  .string()
+  .min(3, "Username must be at least 3 characters")
+  .max(20, "Username must be at most 20 characters")
+  .regex(
+    /^[a-zA-Z0-9_]+$/,
+    "Username can only contain letters, numbers and underscores",
+  );
+
 export const REGISTER_COUNTRIES = [
   { name: "Nigeria", dialCode: "+234" },
   { name: "Uganda", dialCode: "+256" },
@@ -22,6 +35,7 @@ export type RegisterCountry = (typeof REGISTER_COUNTRIES)[number]["name"];
 
 export const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(80),
+  username: usernameRules,
   email: z.string().email("Enter a valid email"),
   phone: z
     .string()
@@ -48,7 +62,10 @@ export const registerSchema = z.object({
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({
-  email: z.string().email(),
+  identifier: z
+    .string()
+    .min(3, "Enter your email or username")
+    .max(120, "Too long"),
   password: passwordMinRules,
 });
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -477,6 +494,7 @@ export const coachStatusSchema = z.enum(COACH_STATUSES);
 
 export const adminCreateCoachSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(80),
+  username: usernameRules,
   email: z.string().email("Enter a valid email"),
   phone: z
     .string()

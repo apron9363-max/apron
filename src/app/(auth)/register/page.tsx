@@ -66,6 +66,7 @@ function RegisterContent() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: prefillName,
+      username: "",
       email: prefillEmail,
       phone: "",
       country: "",
@@ -262,6 +263,14 @@ function RegisterContent() {
           placeholder="Adaeze Nwosu"
           error={errors.name?.message}
           {...register("name")}
+        />
+        <Input
+          label="Username *"
+          placeholder="e.g. adaeze_n"
+          autoComplete="username"
+          error={errors.username?.message}
+          hint="Used to sign in. Letters, numbers and underscores only."
+          {...register("username")}
         />
         <Input
           label="Email *"

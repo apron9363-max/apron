@@ -68,6 +68,8 @@ export interface UserDoc {
   uid: string;
   name: string;
   email: string;
+  /** Login handle chosen at registration. Unique across users and coaches. */
+  username?: string;
   phone: string;
   /** Country selected at onboarding; drives the dashboard currency. */
   country?: string;
@@ -113,6 +115,8 @@ export interface CoachDoc {
   uid: string;
   name: string;
   email: string;
+  /** Login handle assigned by the admin. Unique across users and coaches. */
+  username?: string;
   phone: string;
   /** Country captured when the admin registers the coach; drives currency. */
   country?: string;

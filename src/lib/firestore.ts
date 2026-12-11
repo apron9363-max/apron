@@ -169,6 +169,56 @@ export async function getCoachByEmail(email: string): Promise<CoachDoc | null> {
   }
 }
 
+/** Usernames are stored lowercased so lookups are case-insensitive. */
+function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase();
+}
+
+export async function getUserByUsername(
+  username: string,
+): Promise<UserDoc | null> {
+  if (typeof username !== "string" || username.trim().length === 0) return null;
+  const db = getAdminDb();
+  try {
+    const snap = await col(db, COLLECTIONS.users)
+      .where("username", "==", normalizeUsername(username))
+      .limit(1)
+      .get();
+    if (snap.empty) return null;
+    return fromSnap<UserDoc>(snap.docs[0]);
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
+export async function getCoachByUsername(
+  username: string,
+): Promise<CoachDoc | null> {
+  if (typeof username !== "string" || username.trim().length === 0) return null;
+  const db = getAdminDb();
+  try {
+    const snap = await col(db, COLLECTIONS.coaches)
+      .where("username", "==", normalizeUsername(username))
+      .limit(1)
+      .get();
+    if (snap.empty) return null;
+    return fromSnap<CoachDoc>(snap.docs[0]);
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
+/** Usernames must be unique across members and coaches. */
+export async function isUsernameTaken(username: string): Promise<boolean> {
+  const [user, coach] = await Promise.all([
+    getUserByUsername(username),
+    getCoachByUsername(username),
+  ]);
+  return Boolean(user || coach);
+}
+
 export async function createCoachDoc(
   uid: string,
   data: Omit<CoachDoc, "uid">,
@@ -206,6 +256,7 @@ export async function createCoachProfileDoc(coach: CoachDoc): Promise<UserDoc> {
   const doc: Omit<UserDoc, "uid" | "id"> = {
     name: coach.name,
     email: coach.email,
+    username: coach.username,
     phone: coach.phone,
     country: coach.country,
     role: "user",

@@ -25,7 +25,7 @@ async function main() {
 
   await run("rejects password shorter than 8 chars", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      name: "A B", username: "tester", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
       password: "Pass123", referralCode: "", planId: "starter",
     });
     assert(r.success === false);
@@ -34,7 +34,7 @@ async function main() {
 
   await run("rejects password without uppercase letter", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      name: "A B", username: "tester", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
       password: "password1", referralCode: "", planId: "starter",
     });
     assert(r.success === false);
@@ -43,7 +43,7 @@ async function main() {
 
   await run("rejects password without digit", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      name: "A B", username: "tester", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
       password: "Passwords", referralCode: "", planId: "starter",
     });
     assert(r.success === false);
@@ -52,7 +52,7 @@ async function main() {
 
   await run("accepts strong password (Password1)", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      name: "A B", username: "tester", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
       password: "Password1", referralCode: "REF123", planId: "starter",
     });
     assert(r.success === true, "registerSchema should accept Password1");
@@ -60,20 +60,25 @@ async function main() {
 
   await run("accepts strong password (StrongPass9)", async () => {
     const r = registerSchema.safeParse({
-      name: "A B", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
+      name: "A B", username: "tester", email: "a@b.co", phone: "+15551234567", country: "Nigeria",
       password: "StrongPass9", referralCode: "ABC123", planId: "gold",
     });
     assert(r.success === true, "registerSchema should accept StrongPass9");
   });
 
   await run("login schema also rejects weak password", async () => {
-    const r = loginSchema.safeParse({ email: "a@b.co", password: "weak" });
+    const r = loginSchema.safeParse({ identifier: "a@b.co", password: "weak" });
     assert(r.success === false, "loginSchema should reject weak passwords");
   });
 
   await run("login schema accepts strong password", async () => {
-    const r = loginSchema.safeParse({ email: "a@b.co", password: "StrongPass9" });
+    const r = loginSchema.safeParse({ identifier: "a@b.co", password: "StrongPass9" });
     assert(r.success === true, "loginSchema should accept StrongPass9");
+  });
+
+  await run("login schema accepts a username identifier", async () => {
+    const r = loginSchema.safeParse({ identifier: "adaeze_n", password: "StrongPass9" });
+    assert(r.success === true, "loginSchema should accept a username");
   });
 
   console.log("\n== PH2 Auth Harness: Referral Code Uniqueness 100 batch ==");

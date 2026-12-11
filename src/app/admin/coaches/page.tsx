@@ -36,6 +36,7 @@ import type { CoachDoc, CoachEmailResult } from "@/types";
 
 type FormState = {
   name: string;
+  username: string;
   email: string;
   phone: string;
   country: string;
@@ -44,6 +45,7 @@ type FormState = {
 
 const EMPTY_FORM: FormState = {
   name: "",
+  username: "",
   email: "",
   phone: "",
   country: "",
@@ -538,6 +540,15 @@ export default function AdminCoachesClient() {
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             error={formErrors.name}
+          />
+          <Input
+            label="Username *"
+            placeholder="e.g. coach_ada"
+            autoComplete="off"
+            value={form.username}
+            onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
+            error={formErrors.username}
+            hint="The coach's login handle. Letters, numbers and underscores only."
           />
           <Input
             label="Email *"
