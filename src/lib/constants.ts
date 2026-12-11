@@ -97,6 +97,16 @@ export function isCoachOnlyPlan(planId: string): boolean {
 }
 
 /**
+ * The only plan offered on the public signup page. Every other plan is either
+ * an in-app upgrade or (for coaches) assigned by an admin.
+ */
+export const REGISTRATION_PLAN_IDS: readonly string[] = [PLAN_IDS.starter];
+
+export function isRegistrationPlan(planId: string): boolean {
+  return REGISTRATION_PLAN_IDS.includes(planId);
+}
+
+/**
  * Country → local currency mapping. The registerable countries MUST match
  * `REGISTER_COUNTRIES` in `lib/validations/schemas.ts` so the country selected
  * at onboarding maps to a currency. `dialCode` mirrors the registration list and

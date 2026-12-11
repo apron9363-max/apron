@@ -9,7 +9,7 @@ const NOW_MS = Date.now();
 const PLANS: PlanDoc[] = [
   {
     id: "starter",
-    name: "Starter",
+    name: "SherryBlossom",
     price: 9000,
     hourlyRate: 0.1,
     features: [

@@ -25,7 +25,7 @@ import {
   listRegistrationPlansAction,
   recordReferralClickByNameAction,
 } from "@/server/actions/authActions";
-import { cn } from "@/lib/utils";
+import { cn, formatDualCurrencyLine } from "@/lib/utils";
 import type { PlanDoc } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -76,6 +76,7 @@ function RegisterContent() {
   });
 
   const selectedPlanId = watch("planId");
+  const selectedCountry = watch("country");
 
   useEffect(() => {
     // Keep the form in sync with the URL on every arrival (including the
@@ -126,13 +127,16 @@ function RegisterContent() {
     });
   }, [refNameFromUrl]);
 
-  // Load the plans offered at registration. The user must pick one explicitly.
+  // Load the signup plan. Only one plan is offered at registration.
   useEffect(() => {
     let active = true;
     listRegistrationPlansAction()
       .then((res) => {
         if (!active) return;
         setPlans(res);
+        // Only one plan is offered at signup — preselect it so the user can
+        // create an account without an extra tap.
+        if (res.length === 1) setValue("planId", res[0].id);
       })
       .catch(() => {
         // leave the plan section empty when plans can't be loaded
@@ -140,7 +144,7 @@ function RegisterContent() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [setValue]);
 
   const onSubmit = useCallback(
     async (v: FormValues) => {
@@ -353,8 +357,18 @@ function RegisterContent() {
                     {selected ? <Check size={16} /> : <Crown size={16} />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-white">
-                      {plan.name}
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-white">
+                        {plan.name}
+                      </span>
+                      <span className="text-sm font-semibold text-sherryblossom-gold">
+                        {plan.price === 0
+                          ? "Free"
+                          : formatDualCurrencyLine(
+                              plan.price,
+                              selectedCountry || undefined,
+                            )}
+                      </span>
                     </span>
                   </span>
                 </button>

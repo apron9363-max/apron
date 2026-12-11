@@ -27,7 +27,7 @@ import {
   DEFAULT_REFERRAL_BONUS,
   PLAN_IDS,
   COLLECTIONS,
-  isCoachOnlyPlan,
+  isRegistrationPlan,
 } from "@/lib/constants";
 import type { CoachDoc, EarningDoc, UserDoc } from "@/types";
 import type { FieldValue as FV } from "firebase-admin/firestore";
@@ -53,7 +53,7 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
   let requestedPlan: string | null = null;
   if (planId && planId.trim()) {
     const plan = await getPlan(planId.trim());
-    if (plan && plan.active !== false && !isCoachOnlyPlan(plan.id)) {
+    if (plan && plan.active !== false && isRegistrationPlan(plan.id)) {
       requestedPlan = plan.id;
     }
   }
@@ -185,12 +185,12 @@ export async function lookupReferrerByNameAction(referrerName: string) {
 }
 
 /**
- * Active plans offered on the public registration page. Coach-only tiers
- * (e.g. Diamond) are never shown to members.
+ * The plan(s) offered on the public registration page. Only the signup plan is
+ * shown — upgrades and coach-only tiers are handled elsewhere.
  */
 export async function listRegistrationPlansAction() {
   const plans = await listPlans();
-  return plans.filter((p) => p.active !== false && !isCoachOnlyPlan(p.id));
+  return plans.filter((p) => p.active !== false && isRegistrationPlan(p.id));
 }
 
 /**
