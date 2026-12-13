@@ -70,6 +70,32 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/** Phone rule shared by registration and profile edits. */
+const phoneRules = z
+  .string()
+  .min(8, "Enter a valid phone")
+  .max(20, "Phone too long")
+  .regex(/^[+\d][\d\s-]{7,}$/, "Invalid phone format");
+
+/** Fields a signed-in member or coach may edit on their profile. */
+export const profileUpdateSchema = z.object({
+  username: usernameRules,
+  phone: phoneRules,
+});
+export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
+
+/** New password + confirmation for the profile password form. */
+export const changePasswordSchema = z
+  .object({
+    newPassword: passwordMinRules,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
 export const bankDetailsSchema = z.object({
   bankName: z.string().min(2, "Bank name required").max(60),
   accountNumber: z.string().min(8, "Account number too short").max(12),

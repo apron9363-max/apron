@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Menu, Bell, UserRound, Coins } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
@@ -171,9 +172,14 @@ export const Header = React.forwardRef<HTMLButtonElement, HeaderProps>(
               </>
             ) : null}
           </div>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/80">
+          <Link
+            href="/settings"
+            aria-label="Account settings"
+            title="Account settings"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/80 transition hover:border-sherryblossom-gold/40 hover:bg-white/10 hover:text-white"
+          >
             <UserRound size={18} />
-          </div>
+          </Link>
         </div>
       </header>
     );

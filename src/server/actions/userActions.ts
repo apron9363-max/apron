@@ -12,6 +12,10 @@ import {
   updateUser,
   getUser,
   getAdminDb,
+  getCoach,
+  getUserByUsername,
+  getCoachByUsername,
+  updateCoach,
   listTasks,
   listSubmissionsByUser,
   listHistoryActionWithFilters,
@@ -25,6 +29,7 @@ import {
 } from "@/lib/firestore";
 import { csvToDataUrl, generateCsv, type HistoryCsvRow } from "@/lib/csv";
 import { verifySessionCookie } from "@/lib/server/session";
+import { getAdminAuth } from "@/firebase/admin";
 import {
   ALLOWED_QUICKLINK_ICONS,
   appendBalanceSnapshotSchema,
@@ -37,6 +42,8 @@ import {
   listHistoryPaginatedSchema,
   listQuizzesSchema,
   listTasksFilterSchema,
+  profileUpdateSchema,
+  changePasswordSchema,
   refreshDashboardRateOutputSchema,
   saveQuickLinksSchema,
 } from "@/lib/validations/schemas";
@@ -205,6 +212,86 @@ export async function updateUserBankDetailsAction(
   await updateUser(session.uid, {
     bankDetails: parsed.data as BankDetails,
   });
+  return { ok: true };
+}
+
+/**
+ * Let the signed-in member or coach edit their own username and phone number.
+ * Usernames are the login handle, so they must stay unique across members and
+ * coaches — the check excludes this account's own documents (coaches have both
+ * a `users` mirror and a `coaches` record carrying the same username).
+ */
+export async function updateMyProfileAction(
+  input: z.infer<typeof profileUpdateSchema>,
+): Promise<
+  | { ok: true; username: string; phone: string }
+  | { ok: false; fieldErrors: Record<string, string[]> }
+  | { ok: false; error: string }
+> {
+  const session = await verifySessionCookie();
+  if (!session) return { ok: false, error: "Unauthenticated" };
+
+  const parsed = profileUpdateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  const normalizedUsername = parsed.data.username.trim().toLowerCase();
+  const phone = parsed.data.phone.trim();
+
+  const [byUser, byCoach] = await Promise.all([
+    getUserByUsername(normalizedUsername),
+    getCoachByUsername(normalizedUsername),
+  ]);
+  if (
+    (byUser && byUser.uid !== session.uid) ||
+    (byCoach && byCoach.uid !== session.uid)
+  ) {
+    return { ok: false, fieldErrors: { username: ["This username is already taken"] } };
+  }
+
+  await updateUser(session.uid, { username: normalizedUsername, phone });
+
+  // Coaches also live in the `coaches` collection; keep it in sync so username
+  // sign-in and the admin console still resolve.
+  const coach = await getCoach(session.uid);
+  if (coach) {
+    await updateCoach(session.uid, { username: normalizedUsername, phone });
+  }
+
+  // Mirror the phone onto the Firebase Auth user (E.164 numbers only).
+  // Duplicate/invalid numbers are non-fatal: the profile still saves.
+  if (phone.startsWith("+")) {
+    try {
+      await getAdminAuth().updateUser(session.uid, { phoneNumber: phone });
+    } catch {
+      /* noop */
+    }
+  }
+
+  return { ok: true, username: normalizedUsername, phone };
+}
+
+/** Change the signed-in user's password via the Firebase Admin SDK. */
+export async function changeMyPasswordAction(
+  input: z.infer<typeof changePasswordSchema>,
+): Promise<{ ok: true } | { ok: false; fieldErrors: Record<string, string[]> } | { ok: false; error: string }> {
+  const session = await verifySessionCookie();
+  if (!session) return { ok: false, error: "Unauthenticated" };
+
+  const parsed = changePasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    await getAdminAuth().updateUser(session.uid, {
+      password: parsed.data.newPassword,
+    });
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Failed to update password" };
+  }
+
   return { ok: true };
 }
 

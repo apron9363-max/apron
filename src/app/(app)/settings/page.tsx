@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { logoutAction } from "@/server/actions/authActions";
 import { getCurrentUserDataAction } from "@/server/actions/userActions";
 import { formatAPN, formatDateTime } from "@/lib/utils";
+import { ProfileEditForms } from "./_components/ProfileEditForms";
 
 export const dynamic = "force-dynamic";
 
@@ -37,11 +38,18 @@ export default async function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <Row icon={Mail} label="Email" value={user.email} />
+          <Row icon={User2} label="Username" value={user.username || "—"} />
           <Row icon={Phone} label="Phone" value={user.phone || "—"} />
           <Row icon={Shield} label="Status" value={user.status} />
           <Row icon={Crown} label="Plan" value={user.plan} />
         </CardContent>
       </Card>
+
+      <ProfileEditForms
+        email={user.email}
+        initialUsername={user.username ?? ""}
+        initialPhone={user.phone ?? ""}
+      />
 
       <div className="flex flex-col gap-2">
         {[
