@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Crown, Check, ArrowRight, Sparkles } from "lucide-react";
+import { Crown, Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
@@ -7,9 +7,9 @@ import { formatAPN, formatDualCurrencyLine, resolveDisplayCountry } from "@/lib/
 import {
   getCurrentUserDataAction,
   getPlansAction,
-  upgradeUserPlanAction,
 } from "@/server/actions/userActions";
 import { cn } from "@/lib/utils";
+import { RequestPlanButton } from "./_components/RequestPlanButton";
 
 export const dynamic = "force-dynamic";
 
@@ -108,13 +108,7 @@ export default async function PlansPage() {
                       Activation pending — {plan.name}
                     </Button>
                   ) : (
-                    <form action={async () => { void upgradeUserPlanAction(plan.id); }}>
-                      <Button size="lg" className="w-full">
-                        <Sparkles size={16} />
-                        Request {plan.name}
-                        <ArrowRight size={14} />
-                      </Button>
-                    </form>
+                    <RequestPlanButton planId={plan.id} planName={plan.name} />
                   )}
                 </div>
               </CardContent>
