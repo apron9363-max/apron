@@ -26,12 +26,12 @@ export default async function SettingsPage() {
 
       <Card>
         <CardHeader className="flex-row items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold font-bold text-xl">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sherryblossom-gold/15 border border-sherryblossom-gold/30 text-sherryblossom-gold font-bold text-xl">
             {user.name.slice(0, 1).toUpperCase()}
           </div>
-          <div>
-            <CardTitle>{user.name}</CardTitle>
-            <div className="mt-0.5 text-xs text-white/60">
+          <div className="min-w-0 flex-1">
+            <CardTitle className="truncate">{user.name}</CardTitle>
+            <div className="mt-0.5 text-xs text-white/60 truncate">
               Joined {formatDateTime(user.createdAt)}
             </div>
           </div>
@@ -62,12 +62,12 @@ export default async function SettingsPage() {
             href={href}
             className="glass !p-4 flex items-center gap-3"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-sherryblossom-gold">
               <Icon size={18} />
             </span>
-            <div className="flex-1">
-              <div className="text-sm font-semibold text-white">{title}</div>
-              <div className="text-xs text-white/60">{desc}</div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-white">{title}</div>
+              <div className="truncate text-xs text-white/60">{desc}</div>
             </div>
             <span className="text-sherryblossom-gold">›</span>
           </Link>
@@ -101,11 +101,11 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5">
-      <div className="flex items-center gap-2 text-white/60">
+      <div className="flex shrink-0 items-center gap-2 text-white/60">
         <Icon size={15} className="text-sherryblossom-gold" />
         <span className="text-xs uppercase tracking-wide">{label}</span>
       </div>
-      <span className="text-sm text-white">{value}</span>
+      <span className="min-w-0 break-words text-right text-sm text-white">{value}</span>
     </div>
   );
 }

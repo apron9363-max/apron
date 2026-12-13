@@ -185,7 +185,7 @@ export default function TasksListClient({ initialTasks }: { initialTasks: Enrich
 
       <Card>
         <CardContent className="flex flex-col gap-3 pt-4 sm:flex-row sm:flex-wrap sm:items-end">
-          <div className="min-w-[140px] flex-1">
+          <div className="w-full sm:min-w-[140px] sm:flex-1">
             <label className="mb-1 block text-xs text-white/60">Type</label>
             <Select
               value={filterType}
@@ -193,7 +193,7 @@ export default function TasksListClient({ initialTasks }: { initialTasks: Enrich
               options={Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))}
             />
           </div>
-          <div className="min-w-[140px] flex-1">
+          <div className="w-full sm:min-w-[140px] sm:flex-1">
             <label className="mb-1 block text-xs text-white/60">Status</label>
             <Select
               value={status}
@@ -201,7 +201,7 @@ export default function TasksListClient({ initialTasks }: { initialTasks: Enrich
               options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))}
             />
           </div>
-          <div className="min-w-[160px] flex-1">
+          <div className="w-full sm:min-w-[160px] sm:flex-1">
             <label className="mb-1 block text-xs text-white/60">Sort</label>
             <Select
               value={sort}
@@ -212,7 +212,7 @@ export default function TasksListClient({ initialTasks }: { initialTasks: Enrich
           <Button
             variant="ghost"
             onClick={() => apply("all", "newest", "all")}
-            className="sm:self-end"
+            className="w-full sm:w-auto sm:self-end"
             loading={pending}
             aria-label="Reset filters"
           >
