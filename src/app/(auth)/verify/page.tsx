@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { MailCheck, AlertTriangle, RefreshCw, ArrowRight, ExternalLink, AlertCircle } from "lucide-react";
+import { MailCheck, AlertTriangle, RefreshCw, ArrowRight, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import {
@@ -30,13 +30,11 @@ function VerifyContent() {
   const [resendCooldown, setResendCooldown] = useState(false);
   const [sendErr, setSendErr] = useState<string | null>(null);
   const [sendWarn, setSendWarn] = useState<string | null>(null);
-  const [directLink, setDirectLink] = useState<string | null>(null);
 
   useEffect(() => {
     if (!params) return;
     const err = params.get("err");
     const warn = params.get("warn");
-    const link = params.get("link");
     if (err) {
       setSendErr(err);
     } else if (warn) {
@@ -44,7 +42,6 @@ function VerifyContent() {
     } else {
       setMsg("We sent a verification link to your email. Click it to activate your account.");
     }
-    if (link) setDirectLink(link);
   }, [params]);
 
   async function checkStatus() {
@@ -87,12 +84,10 @@ function VerifyContent() {
         uid,
       });
       if (res?.ok) {
-        if (res?.directLink) setDirectLink(res.directLink);
         setMsg("Verification email re-sent. Please check your inbox (and spam folder).");
         setSendWarn(res?.warning ?? null);
       } else {
         setSendErr(res?.error ?? "Unable to re-send verification");
-        if (res?.directLink) setDirectLink(res.directLink);
       }
       setResendCooldown(true);
       window.setTimeout(() => setResendCooldown(false), 30_000);
@@ -184,7 +179,7 @@ function VerifyContent() {
                 <div className="font-medium">Send error</div>
                 <div className="opacity-90 mt-0.5">{sendErr}</div>
                 <div className="opacity-80 mt-1 text-xs">
-                  Try again below. If the issue persists, use the emergency verification link (if available) or contact support.
+                  Try again below. If the issue persists, contact support.
                 </div>
               </div>
             </div>
@@ -196,33 +191,8 @@ function VerifyContent() {
               <div className="flex-1">
                 <div className="font-medium">{sendWarn}</div>
                 <div className="opacity-80 mt-0.5 text-xs">
-                  Use the emergency link below or try resending.
+                  Try resending, or contact support if it persists.
                 </div>
-              </div>
-            </div>
-          ) : null}
-
-          {directLink ? (
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-sm font-medium text-white/90">
-                <ExternalLink size={16} className="text-sherryblossom-gold" />
-                Emergency verification link
-              </div>
-              <div className="break-all rounded-lg border border-white/10 bg-black/30 p-2 text-xs text-white/70">
-                {directLink}
-              </div>
-              <div className="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between pt-1">
-                <p className="text-[11px] text-white/50">
-                  Use only if email delivery failed. Clicking this link completes verification.
-                </p>
-                <a
-                  href={directLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold h-9 px-3 text-xs inline-flex items-center justify-center w-full sm:w-auto"
-                >
-                  Open verification link
-                </a>
               </div>
             </div>
           ) : null}

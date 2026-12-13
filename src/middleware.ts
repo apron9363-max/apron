@@ -11,6 +11,14 @@ const PUBLIC_PATHS = new Set([
   "/forgot-password",
   "/admin/login",
   "/favicon.ico",
+  // Marketing / informational pages (linked from the landing-page footer).
+  "/about",
+  "/contact",
+  "/blog",
+  "/careers",
+  "/privacy",
+  "/terms",
+  "/cookies",
 ]);
 
 function isPublic(pathname: string): boolean {

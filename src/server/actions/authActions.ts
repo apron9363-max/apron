@@ -438,7 +438,29 @@ export async function sendVerificationEmailAction(input: {
     const proto = fwdProto || (host.startsWith("localhost") ? "http" : "https");
     origin = `${proto}://${host}`;
   }
-  const continueUrl = `${origin}/verify`;
+  // Firebase only accepts a `continueUrl` hosted on a domain allowlisted for
+  // the project (Firebase Console → Authentication → Settings → Authorized
+  // domains). Any other domain is rejected with UNAUTHORIZED_DOMAIN, which made
+  // this resend fail for every user on the custom production domain. Only send
+  // a continue URL for a domain Firebase always allows (the Firebase auth domain
+  // or local development); otherwise omit it so Firebase falls back to its
+  // default action handler and the verification email is actually delivered.
+  let originHost = "";
+  try {
+    originHost = new URL(origin).host.toLowerCase();
+  } catch {
+    originHost = "";
+  }
+  const authDomain = (
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? ""
+  ).toLowerCase();
+  const continueUrlIsAllowlisted =
+    originHost !== "" &&
+    (originHost === authDomain ||
+      originHost === "localhost" ||
+      originHost.startsWith("localhost:") ||
+      originHost.startsWith("127.0.0.1"));
+  const continueUrl = continueUrlIsAllowlisted ? `${origin}/verify` : undefined;
   const auth = getAdminAuth();
   let emailToSend = "";
   let directLink: string | undefined;
@@ -465,59 +487,56 @@ export async function sendVerificationEmailAction(input: {
       return { ok: false, error: "Unable to identify user account" };
     }
 
+    // Emergency verification link. Only include the /verify continue URL when
+    // its domain is allowlisted; otherwise use the default Firebase action
+    // handler, which always works.
     try {
-      directLink = await auth.generateEmailVerificationLink(emailToSend, {
-        url: continueUrl,
-        handleCodeInApp: false,
-      });
+      directLink = continueUrl
+        ? await auth.generateEmailVerificationLink(emailToSend, {
+            url: continueUrl,
+            handleCodeInApp: false,
+          })
+        : await auth.generateEmailVerificationLink(emailToSend);
     } catch {
       directLink = undefined;
     }
 
-    if (!apiKey) {
+    // Verifying an email requires the signed-in user's ID token; without it
+    // Firebase cannot send the verification email. Surface the emergency link
+    // so the user is not blocked.
+    if (!apiKey || !idToken) {
+      const warning = !apiKey
+        ? "Email relay unavailable"
+        : "Could not authenticate the request. Please sign out, sign in again, then retry.";
       if (directLink) {
-        return {
-          ok: true,
-          email: emailToSend,
-          directLink,
-          warning: "Email relay unavailable",
-        };
+        return { ok: true, email: emailToSend, directLink, warning };
       }
       return {
         ok: false,
-        error: "Firebase API key not configured",
+        error: !apiKey
+          ? "Firebase API key not configured"
+          : "Unable to send verification email. Please sign in again and retry.",
       };
     }
 
-    const body: Record<string, unknown> = {
-      requestType: "VERIFY_EMAIL",
-      continueUrl,
-      canHandleCodeInApp: false,
-    };
-    if (idToken) {
-      body.idToken = idToken;
-    } else {
-      body.email = emailToSend;
-      if (process.env.FIREBASE_ADMIN_PROJECT_ID) {
-        body.targetProjectId = process.env.FIREBASE_ADMIN_PROJECT_ID;
-      }
-    }
+    const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${apiKey}`;
+    const sendOobCode = () =>
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestType: "VERIFY_EMAIL",
+          canHandleCodeInApp: false,
+          idToken,
+          ...(continueUrl ? { continueUrl } : {}),
+        }),
+      });
 
     try {
-      const resp = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        },
-      );
-      const data = await resp.json().catch(() => ({}));
+      const resp = await sendOobCode();
+      const data: any = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        const msg =
-          (data as any)?.error?.message ?? "Failed to send email";
+        const msg = data?.error?.message ?? "Failed to send email";
         return {
           ok: !!directLink,
           email: emailToSend,

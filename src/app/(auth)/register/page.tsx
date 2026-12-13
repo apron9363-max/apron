@@ -193,19 +193,16 @@ function RegisterContent() {
         await createSessionFromIdToken(idToken);
         let vEmailErr: string | undefined;
         let localWarn: string | undefined;
-        let localLink: string | undefined;
         try {
           const sendRes: any = await sendVerificationEmailAction({ idToken });
           if (sendRes?.error) vEmailErr = sendRes.error;
           if (sendRes?.warning) localWarn = sendRes.warning;
-          if (sendRes?.directLink) localLink = sendRes.directLink;
         } catch (e: any) {
           vEmailErr = e?.message ?? "Unable to send verification";
         }
         const searchParams = new URLSearchParams();
         if (vEmailErr) searchParams.set("err", vEmailErr);
         if (localWarn) searchParams.set("warn", localWarn);
-        if (localLink) searchParams.set("link", localLink);
         const qs = searchParams.toString();
         router.push("/verify" + (qs ? `?${qs}` : ""));
       } catch (e: any) {

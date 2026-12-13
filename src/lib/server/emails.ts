@@ -1,4 +1,10 @@
 import "server-only";
+import { SITE_URL } from "@/lib/constants";
+
+/** Brand red background, matching the app's auth screens. */
+const EMAIL_BG = "#C0392B";
+/** Absolute URL of the brand logo, shown at the top of every email body. */
+const LOGO_URL = `${SITE_URL}/icon-512.png`;
 
 export interface CoachWelcomeEmailInput {
   name: string;
@@ -65,14 +71,15 @@ export function buildCoachWelcomeEmail(
 
   const html = `<!doctype html>
 <html>
-  <body style="margin:0;padding:0;background-color:#0f0a12;font-family:Arial,Helvetica,sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0f0a12;padding:24px 0;">
+  <body style="margin:0;padding:0;background-color:${EMAIL_BG};font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${EMAIL_BG};padding:24px 0;">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#1a1220;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">
             <tr>
               <td style="padding:28px 32px 8px;">
-                <div style="color:#e7b76a;font-size:20px;font-weight:bold;letter-spacing:0.5px;">Sherryblossom</div>
+                <img src="${LOGO_URL}" width="52" height="52" alt="Sherryblossom" style="display:block;border:0;outline:none;width:52px;height:52px;" />
+                <div style="margin-top:10px;color:#e7b76a;font-size:20px;font-weight:bold;letter-spacing:0.5px;">Sherryblossom</div>
               </td>
             </tr>
             <tr>
@@ -178,14 +185,15 @@ export function buildNotificationEmail(
 
   const html = `<!doctype html>
 <html>
-  <body style="margin:0;padding:0;background-color:#0f0a12;font-family:Arial,Helvetica,sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0f0a12;padding:24px 0;">
+  <body style="margin:0;padding:0;background-color:${EMAIL_BG};font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${EMAIL_BG};padding:24px 0;">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#1a1220;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">
             <tr>
               <td style="padding:28px 32px 8px;">
-                <div style="color:#e7b76a;font-size:20px;font-weight:bold;letter-spacing:0.5px;">Sherryblossom</div>
+                <img src="${LOGO_URL}" width="52" height="52" alt="Sherryblossom" style="display:block;border:0;outline:none;width:52px;height:52px;" />
+                <div style="margin-top:10px;color:#e7b76a;font-size:20px;font-weight:bold;letter-spacing:0.5px;">Sherryblossom</div>
               </td>
             </tr>
             <tr>
