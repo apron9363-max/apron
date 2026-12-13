@@ -3,7 +3,8 @@ import { Crown, Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
-import { formatAPN, formatDualCurrencyLine, resolveDisplayCountry } from "@/lib/utils";
+import { formatAPN, formatDualCurrencyLine } from "@/lib/utils";
+import { getDisplayCountry } from "@/lib/server/displayCountry";
 import {
   getCurrentUserDataAction,
   getPlansAction,
@@ -18,7 +19,7 @@ export default async function PlansPage() {
     getCurrentUserDataAction(),
     getPlansAction(),
   ]);
-  const country = resolveDisplayCountry(user?.country, user?.phone);
+  const country = getDisplayCountry();
 
   return (
     <div className="flex flex-col gap-5">

@@ -5,14 +5,17 @@ import { Header } from "./Header";
 import { SideMenu } from "./SideMenu";
 import { BottomNav } from "./BottomNav";
 import { IdleLogout } from "./IdleLogout";
+import { CurrencyProvider } from "./CurrencyContext";
 import { ToastProvider, ToastViewport } from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
+import { DEFAULT_COUNTRY } from "@/lib/constants";
 
 interface AppShellProps {
   children: React.ReactNode;
   variant?: "app" | "admin";
   title?: string;
   className?: string;
+  displayCountry?: string;
 }
 
 export function AppShell({
@@ -20,12 +23,13 @@ export function AppShell({
   variant = "app",
   title,
   className,
+  displayCountry = DEFAULT_COUNTRY,
 }: AppShellProps) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const hamburgerRef = React.useRef<HTMLButtonElement>(null);
 
   const appContent = (
-    <>
+    <CurrencyProvider initialCountry={displayCountry}>
       <div
         className={cn(
           "mx-auto min-h-screen w-full max-w-[430px] md:max-w-2xl lg:max-w-4xl xl:max-w-6xl pb-28 lg:pb-10",
@@ -52,7 +56,7 @@ export function AppShell({
         triggerRef={hamburgerRef}
       />
       <BottomNav />
-    </>
+    </CurrencyProvider>
   );
 
   return (

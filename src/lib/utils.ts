@@ -31,6 +31,35 @@ export function formatAPN(amount: number): string {
 }
 
 /**
+ * Currencies a member or coach can choose to display amounts in. The USD
+ * default comes first; the rest follow the supported country list.
+ */
+export const DISPLAY_CURRENCY_OPTIONS: { country: string; code: string }[] = [
+  { country: DEFAULT_COUNTRY, code: COUNTRY_CURRENCY[DEFAULT_COUNTRY].code },
+  ...Object.entries(COUNTRY_CURRENCY)
+    .filter(([name]) => name !== DEFAULT_COUNTRY)
+    .map(([country, c]) => ({ country, code: c.code })),
+];
+
+/**
+ * Normalize a stored display-currency preference into a supported country name.
+ * Accepts either a country name ("Nigeria") or a currency code ("NGN") and
+ * falls back to the USD default (`DEFAULT_COUNTRY`).
+ */
+export function normalizeDisplayCountry(value?: string | null): string {
+  const v = value?.trim();
+  if (v) {
+    if (COUNTRY_CURRENCY[v]) return v;
+    const upper = v.toUpperCase();
+    const byCode = Object.entries(COUNTRY_CURRENCY).find(
+      ([, c]) => c.code === upper,
+    );
+    if (byCode) return byCode[0];
+  }
+  return DEFAULT_COUNTRY;
+}
+
+/**
  * Resolve the country a balance should be displayed in: the stored `country`
  * when recognised, otherwise inferred from the phone dial code (covers
  * accounts created before `country` was persisted). When neither is recognised

@@ -20,6 +20,9 @@ declare global {
       DEFAULT_REFERRAL_BONUS?: string;
       HMAC_SECRET?: string;
       WORKER_TOKEN?: string;
+      RESEND_API_KEY?: string;
+      MAIL_FROM?: string;
+      MAIL_FROM_NAME?: string;
     }
   }
 }

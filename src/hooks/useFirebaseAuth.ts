@@ -6,6 +6,7 @@ import {
   createUserWithEmailAndPassword as fbCreate,
   sendEmailVerification as fbSendVerify,
   signInWithPopup,
+  signInWithCustomToken as fbSignInWithCustomToken,
   GoogleAuthProvider,
   signOut as fbSignOut,
   onAuthStateChanged,
@@ -114,9 +115,14 @@ export async function signInWithGooglePopup() {
       );
     }
     if (code === "auth/account-exists-with-different-credential") {
-      throw new Error(
-        "An account already exists with this email using a different sign-in method. Please sign in with your original method.",
-      );
+      // Preserve the code and the Google email so the caller can reconcile the
+      // sign-in against an existing email + password account.
+      const conflict = new Error(
+        "An account already exists with this email using a different sign-in method.",
+      ) as Error & { code?: string; email?: string };
+      conflict.code = code;
+      conflict.email = e?.email ?? e?.customData?.email ?? "";
+      throw conflict;
     }
     if (code === "auth/invalid-api-key" || /api.*key/i.test(msg)) {
       throw new Error("Firebase configuration is invalid. Please contact support.");
@@ -127,6 +133,25 @@ export async function signInWithGooglePopup() {
       );
     }
     throw e;
+  }
+}
+
+/**
+ * Sign in with a short-lived custom token minted by the server. Used to switch
+ * a Google sign-in onto the user's existing account (matched by email) when the
+ * Google uid differs from the stored profile uid.
+ */
+export async function signInWithCustomTokenClient(customToken: string) {
+  const auth = getClientAuth();
+  return fbSignInWithCustomToken(auth, customToken);
+}
+
+/** The currently signed-in Firebase user, or null. */
+export function getAuthCurrentUser(): User | null {
+  try {
+    return getClientAuth().currentUser;
+  } catch {
+    return null;
   }
 }
 

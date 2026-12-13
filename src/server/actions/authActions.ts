@@ -6,10 +6,12 @@ import { headers } from "next/headers";
 import {
   createUserDoc,
   getUser,
+  getUserByEmail,
   getUserByReferralCode,
   getUserByName,
   getUserByUsername,
   getCoachByReferralCode,
+  getCoachByEmail,
   getCoachByName,
   getCoachByUsername,
   isUsernameTaken,
@@ -605,36 +607,91 @@ export async function createUserDocOnSignupAction(input: {
   return { ok: true, uid };
 }
 
+type GoogleSyncResult =
+  | { ok: true; existed: false }
+  | {
+      ok: true;
+      existed: true;
+      referralCode?: string;
+      /** Present when the Google account differs from the stored profile. */
+      customToken?: string;
+    };
+
+/**
+ * Resolve a Google sign-in to an existing profile.
+ *
+ * A member or coach who signed up with email + password has a Firebase uid
+ * that does not match their Google uid (Firebase either creates a separate
+ * account or rejects the popup with `account-exists-with-different-credential`).
+ * When there is no profile for the Google uid, fall back to matching by email
+ * across members and coaches so those users can still sign in with Google.
+ */
 export async function syncGoogleUserDocAction(input: {
-  uid: string;
+  uid?: string;
   name?: string;
   email: string;
-}) {
+}): Promise<GoogleSyncResult> {
   const z = await import("zod");
   const schema = z.object({
-    uid: z.string().min(1),
+    uid: z.string().min(1).optional(),
     name: z.string().max(80).optional(),
     email: z.string().email(),
   });
   const parsed = schema.safeParse(input);
   if (!parsed.success) throw new Error("Invalid fields");
   const { uid, name, email } = parsed.data;
+  const emailKey = email.trim().toLowerCase();
   try {
-    const existing = await getUser(uid);
-    // Only pre-registered users may sign in with Google. If no user doc
-    // exists, report non-existence so the client can route to registration
-    // instead of creating an account implicitly.
-    if (!existing) {
+    // 1) The Google account already owns a profile document → normal sign-in.
+    if (uid) {
+      const existing = await getUser(uid);
+      if (existing) {
+        const patch: Partial<UserDoc> = {};
+        if (name && existing.name !== name.trim()) patch.name = name.trim();
+        if (email && existing.email !== email) patch.email = email;
+        if (Object.keys(patch).length > 0) {
+          await updateUser(uid, patch);
+        }
+        return {
+          ok: true,
+          existed: true,
+          referralCode: existing.referralCode,
+        };
+      }
+    }
+
+    // 2) The same person may already be registered under a different uid
+    //    (they signed up with email + password). Reconcile by email.
+    const member = await getUserByEmail(emailKey);
+    const coach = member ? null : await getCoachByEmail(emailKey);
+    const match = member ?? coach;
+    if (!match) {
+      // No profile anywhere → the client routes the visitor to registration.
       return { ok: true, existed: false };
     }
-    // Keep existing profile fields in sync with the Google account.
-    const patch: Partial<UserDoc> = {};
-    if (name && existing.name !== name.trim()) patch.name = name.trim();
-    if (email && existing.email !== email) patch.email = email;
-    if (Object.keys(patch).length > 0) {
-      await updateUser(uid, patch);
+
+    // Google verified this email, so the matched member can be treated as
+    // verified. This avoids bouncing them to /verify and releases any pending
+    // referral bonus (same effect as verifying manually).
+    if (member && !member.emailVerified) {
+      await updateUser(member.uid, { emailVerified: true });
+      try {
+        await getAdminAuth().updateUser(member.uid, { emailVerified: true });
+      } catch {
+        // non-fatal
+      }
+      await applyReferralBonusForVerifiedUser(member.uid);
     }
-    return { ok: true, existed: true, referralCode: existing.referralCode };
+
+    // Mint a session token for the existing account so the client signs in as
+    // *that* account instead of the newly created Google-only one.
+    const customToken = await getAdminAuth().createCustomToken(match.uid);
+    return {
+      ok: true,
+      existed: true,
+      referralCode: match.referralCode,
+      customToken,
+    };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Google sync failed";
     throw new Error(msg);

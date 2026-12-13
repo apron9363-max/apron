@@ -38,13 +38,15 @@ import {
 } from "@/server/actions/userActions";
 import { listMyWithdrawalsAction } from "@/server/actions/taskActions";
 import type { UserDoc, WithdrawalDoc, VerifiedBankAccount } from "@/types";
-import { cn, resolveDisplayCountry } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useDisplayCountry } from "@/components/layout/CurrencyContext";
 import { MAX_BANK_ACCOUNTS } from "@/lib/constants";
 
 type BankValues = z.infer<typeof addBankAccountSchema>;
 
 export default function WalletPageClient() {
   const router = useRouter();
+  const country = useDisplayCountry();
   const [user, setUser] = useState<UserDoc | null>(null);
   const [accounts, setAccounts] = useState<VerifiedBankAccount[]>([]);
   const [withdrawals, setWithdrawals] = useState<WithdrawalDoc[]>([]);
@@ -197,7 +199,6 @@ export default function WalletPageClient() {
   const lastPaid = paidWd[0];
 
   const usingLegacy = accounts.length === 0 && user.bankDetails;
-  const country = resolveDisplayCountry(user.country, user.phone);
 
   return (
     <div className="flex flex-col gap-5">

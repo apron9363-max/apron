@@ -21,7 +21,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { formatDualCurrencyLine, formatAPN, resolveDisplayCountry } from "@/lib/utils";
+import { formatDualCurrencyLine, formatAPN } from "@/lib/utils";
+import { useDisplayCountry } from "@/components/layout/CurrencyContext";
 import { getCurrentUserDataAction, listMyBankAccountsAction } from "@/server/actions/userActions";
 import { requestWithdrawalAction } from "@/server/actions/taskActions";
 import type { UserDoc, VerifiedBankAccount } from "@/types";
@@ -37,6 +38,7 @@ const chipAmounts = [1000, 2500, 5000, 10000, 25000, 50000];
 
 export default function WithdrawPageClient() {
   const router = useRouter();
+  const country = useDisplayCountry();
   const [user, setUser] = useState<UserDoc | null>(null);
   const [accounts, setAccounts] = useState<VerifiedBankAccount[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -112,7 +114,6 @@ export default function WithdrawPageClient() {
   }, [load]);
 
   const balance = user?.balance ?? 0;
-  const country = resolveDisplayCountry(user?.country, user?.phone);
 
   useEffect(() => {
     if (!amountInput) {

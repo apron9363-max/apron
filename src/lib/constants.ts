@@ -42,6 +42,13 @@ export const SESSION_COOKIE_NAME = "session";
 export const ADMIN_SESSION_COOKIE_NAME = "admin_session";
 
 /**
+ * Cookie holding the signed-in member/coach's chosen display currency (as a
+ * country name from `COUNTRY_CURRENCY`). Read server-side by pages and mirrored
+ * client-side by the navbar selector. Absent → USD default.
+ */
+export const DISPLAY_COUNTRY_COOKIE = "sb_display_country";
+
+/**
  * Users, coaches and admins are signed out automatically after this much
  * inactivity (no mouse, keyboard, touch or scroll activity). Defaults to
  * 10 minutes.

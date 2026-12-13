@@ -4,8 +4,8 @@ import {
   computeBalanceTrend,
   computeHistoricalTrend,
   buildBalanceSparklineData,
-  resolveDisplayCountry,
 } from "@/lib/utils";
+import { getDisplayCountry } from "@/lib/server/displayCountry";
 import { DashboardHero } from "./_components/DashboardHero";
 import { HourlyRateCard } from "./_components/HourlyRateCard";
 import { BalanceCardsSection } from "./_components/BalanceCardsSection";
@@ -43,6 +43,7 @@ export default async function DashboardPage() {
   const availableTrend = computeBalanceTrend(balanceHistory);
   const historicalTrend = computeHistoricalTrend(balanceHistory, historicalSum30d);
   const sparklineData = buildBalanceSparklineData(balanceHistory);
+  const country = getDisplayCountry();
 
   return (
     <div className="flex flex-col gap-5 pb-4">
@@ -62,7 +63,7 @@ export default async function DashboardPage() {
         availableTrend={availableTrend}
         historicalTrend={historicalTrend}
         sparklineData={sparklineData}
-        country={resolveDisplayCountry(user.country, user.phone)}
+        country={country}
       />
 
       <ReferralCardSection
@@ -75,7 +76,7 @@ export default async function DashboardPage() {
       <RecentActivitySection
         earnings={earnings}
         withdrawals={withdrawals}
-        country={resolveDisplayCountry(user.country, user.phone)}
+        country={country}
       />
     </div>
   );

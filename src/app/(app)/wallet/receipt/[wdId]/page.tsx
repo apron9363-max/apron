@@ -23,16 +23,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { formatDualCurrencyLine, formatDateTime, formatAPN } from "@/lib/utils";
 import { getWithdrawalAction } from "@/server/actions/taskActions";
-import { getMyDisplayCountryAction } from "@/server/actions/userActions";
+import { useDisplayCountry } from "@/components/layout/CurrencyContext";
 import type { WithdrawalDoc } from "@/types";
 import { cn } from "@/lib/utils";
 
 export default function WalletReceiptPage() {
   const params = useParams<{ wdId: string }>();
   const router = useRouter();
+  const country = useDisplayCountry();
   const wdId = params?.wdId as string;
   const [withdrawal, setWithdrawal] = useState<WithdrawalDoc | null>(null);
-  const [country, setCountry] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedTx, setCopiedTx] = useState(false);
@@ -40,11 +40,7 @@ export default function WalletReceiptPage() {
   const receiptRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async (id: string) => {
-    const [res, c] = await Promise.all([
-      getWithdrawalAction(id) as any,
-      getMyDisplayCountryAction(),
-    ]);
-    setCountry(c.country);
+    const res = (await getWithdrawalAction(id)) as any;
     if (!res) {
       setError("Withdrawal record not found");
       setLoaded(true);

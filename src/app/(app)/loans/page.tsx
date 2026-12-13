@@ -2,7 +2,8 @@ import Link from "next/link";
 import { HandCoins, Banknote, Clock, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { formatDualCurrencyLine, resolveDisplayCountry } from "@/lib/utils";
+import { formatDualCurrencyLine } from "@/lib/utils";
+import { getDisplayCountry } from "@/lib/server/displayCountry";
 import { getCurrentUserDataAction } from "@/server/actions/userActions";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function LoansPage() {
   const { user } = await getCurrentUserDataAction();
   if (!user) return null;
-  const country = resolveDisplayCountry(user.country, user.phone);
+  const country = getDisplayCountry();
   const eligibility = Math.min(
     50_000,
     Math.max(5_000, Math.round(user.balance * 2 + user.taskBalance * 3)),

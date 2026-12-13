@@ -52,7 +52,7 @@ import {
   DEFAULT_COUNTRY,
   isCoachOnlyPlan,
 } from "@/lib/constants";
-import { resolveDisplayCountry } from "@/lib/utils";
+import { getDisplayCountry, setDisplayCountry } from "@/lib/server/displayCountry";
 import {
   floorHourBucketOf,
   projectUserAccrualBalance,
@@ -126,9 +126,9 @@ async function countReferralSignups(uid: string): Promise<number> {
 }
 
 /**
- * Lightweight lookup for the signed-in user's display country, so components
- * that only need the currency (e.g. withdrawal lists, receipts) don't have to
- * fetch the full dashboard payload.
+ * The signed-in member/coach's chosen display currency, resolved from the
+ * `sb_display_country` cookie. Defaults to USD (`DEFAULT_COUNTRY`) when the
+ * preference is unset or unrecognised.
  */
 export async function getMyDisplayCountryAction(): Promise<{
   ok: boolean;
@@ -136,11 +136,21 @@ export async function getMyDisplayCountryAction(): Promise<{
 }> {
   const session = await verifySessionCookie();
   if (!session) return { ok: false, country: DEFAULT_COUNTRY };
-  const user = await getUser(session.uid);
-  return {
-    ok: true,
-    country: resolveDisplayCountry(user?.country, user?.phone),
-  };
+  return { ok: true, country: getDisplayCountry() };
+}
+
+/**
+ * Persist the member/coach's display-currency preference (a supported country
+ * name from `COUNTRY_CURRENCY`). Unsupported values fall back to the USD
+ * default.
+ */
+export async function setDisplayCountryAction(country: string): Promise<{
+  ok: boolean;
+  country: string;
+}> {
+  const session = await verifySessionCookie();
+  if (!session) return { ok: false, country: DEFAULT_COUNTRY };
+  return { ok: true, country: setDisplayCountry(country) };
 }
 
 export async function getCurrentUserDataAction(): Promise<EnrichedDashboardPayload> {

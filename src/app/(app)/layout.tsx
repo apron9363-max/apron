@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/AppShell";
 import { verifySessionCookie } from "@/lib/server/session";
+import { getDisplayCountry } from "@/lib/server/displayCountry";
 import { ensureCoachProfileDoc } from "@/lib/firestore";
 import { redirect } from "next/navigation";
 
@@ -23,5 +24,9 @@ export default async function AppLayout({
     await ensureCoachProfileDoc(session.uid);
   }
 
-  return <AppShell variant="app">{children}</AppShell>;
+  return (
+    <AppShell variant="app" displayCountry={getDisplayCountry()}>
+      {children}
+    </AppShell>
+  );
 }

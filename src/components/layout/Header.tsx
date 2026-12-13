@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Menu, Bell, UserRound, Coins } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
+import { CurrencySelector } from "./CurrencySelector";
 import {
   listMyNotificationsAction,
   markAllNotificationsReadAction,
@@ -93,6 +94,7 @@ export const Header = React.forwardRef<HTMLButtonElement, HeaderProps>(
               </div>
             )}
           </div>
+          <CurrencySelector />
           <div className="relative">
             <Button
               variant="ghost"

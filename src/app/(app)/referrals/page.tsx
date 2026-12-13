@@ -3,7 +3,8 @@ import { UserPlus, Gift, ArrowRight, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
-import { formatAPN, formatDateTime, formatDualCurrencyLine, resolveDisplayCountry } from "@/lib/utils";
+import { formatAPN, formatDateTime, formatDualCurrencyLine } from "@/lib/utils";
+import { getDisplayCountry } from "@/lib/server/displayCountry";
 import { buildReferralLink } from "@/lib/constants";
 import { getCurrentUserDataAction } from "@/server/actions/userActions";
 
@@ -15,7 +16,7 @@ export default async function ReferralsPage() {
 
   const refEarnings = earnings.filter((e) => e.source === "referral");
   const totalRefBonus = refEarnings.reduce((s, e) => s + e.amount, 0);
-  const country = resolveDisplayCountry(user.country, user.phone);
+  const country = getDisplayCountry();
   const referralLink = buildReferralLink(user.name);
   const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins! Use my referral link: ${referralLink}`)}`;
   const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins with my referral link: ${referralLink}`)}`;

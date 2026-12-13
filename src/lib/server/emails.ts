@@ -129,3 +129,87 @@ export function buildCoachWelcomeEmail(
 
   return { subject, html, text };
 }
+
+export interface NotificationEmailInput {
+  /** Recipient's display name. */
+  name: string;
+  /** Short headline, e.g. "Deposit approved". */
+  title: string;
+  /** One or two sentence explanation of what happened. */
+  body: string;
+  /** Optional call-to-action button. */
+  actionLabel?: string;
+  /** Absolute URL the call-to-action button links to. */
+  actionUrl?: string;
+}
+
+/**
+ * Generic transactional email used for account notifications (deposits,
+ * withdrawals, plan activations, ...). Mirrors the coach welcome email's
+ * branding so every message a member receives looks consistent.
+ */
+export function buildNotificationEmail(
+  input: NotificationEmailInput,
+): BuiltEmail {
+  const { name, title, body, actionLabel, actionUrl } = input;
+  const safeName = escapeHtml(name);
+  const safeTitle = escapeHtml(title);
+  const safeBody = escapeHtml(body);
+
+  const text = [
+    `Hi ${name},`,
+    "",
+    title,
+    "",
+    body,
+    "",
+    ...(actionLabel && actionUrl ? [`${actionLabel}: ${actionUrl}`, ""] : []),
+    "— The Sherryblossom Team",
+  ].join("\n");
+
+  const actionBlock =
+    actionLabel && actionUrl
+      ? `<tr>
+              <td style="padding:22px 32px 0;">
+                <a href="${actionUrl}" style="display:inline-block;background-color:#e7b76a;color:#1a1220;font-weight:bold;font-size:14px;text-decoration:none;padding:12px 24px;border-radius:10px;">${escapeHtml(actionLabel)}</a>
+              </td>
+            </tr>`
+      : "";
+
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background-color:#0f0a12;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0f0a12;padding:24px 0;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#1a1220;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">
+            <tr>
+              <td style="padding:28px 32px 8px;">
+                <div style="color:#e7b76a;font-size:20px;font-weight:bold;letter-spacing:0.5px;">Sherryblossom</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 32px 0;">
+                <h1 style="margin:0;color:#ffffff;font-size:22px;">${safeTitle}</h1>
+                <p style="margin:12px 0 0;color:rgba(255,255,255,0.7);font-size:14px;line-height:1.6;">Hi ${safeName},</p>
+                <p style="margin:8px 0 0;color:rgba(255,255,255,0.7);font-size:14px;line-height:1.6;">${safeBody}</p>
+              </td>
+            </tr>
+            ${actionBlock}
+            <tr>
+              <td style="padding:24px 32px 28px;">
+                <p style="margin:0;color:rgba(255,255,255,0.5);font-size:12px;line-height:1.6;">
+                  You are receiving this email because you have an account on Sherryblossom.
+                </p>
+                <p style="margin:16px 0 0;color:rgba(255,255,255,0.4);font-size:12px;">— The Sherryblossom Team</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  return { subject: title, html, text };
+}

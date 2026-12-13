@@ -12,6 +12,8 @@ import { loginSchema } from "@/lib/validations/schemas";
 import { z } from "zod";
 import {
   createSessionFromIdToken,
+  getAuthCurrentUser,
+  signInWithCustomTokenClient,
   signInWithEmailAndPassword,
   signInWithGooglePopup,
   signOutClient,
@@ -91,24 +93,70 @@ function LoginContent() {
     setGoogleLoading(true);
     setError(null);
     try {
-      const cred = await signInWithGooglePopup();
+      // The Google account details. Populated from the popup result, or from
+      // the account-conflict error when the email already belongs to an
+      // email + password account.
+      let googleUid: string | undefined;
+      let googleName: string | undefined;
+      let googleEmail = "";
+
+      try {
+        const cred = await signInWithGooglePopup();
+        googleUid = cred.user.uid;
+        googleName = cred.user.displayName ?? undefined;
+        googleEmail = cred.user.email ?? "";
+      } catch (e: any) {
+        const conflictEmail: string = e?.email ?? e?.customData?.email ?? "";
+        const isConflict =
+          e?.code === "auth/account-exists-with-different-credential" ||
+          /account-exists-with-different-credential/i.test(e?.message ?? "");
+        if (isConflict && conflictEmail) {
+          // Continue with the email so the existing account can be reconciled.
+          googleEmail = conflictEmail;
+        } else {
+          throw e;
+        }
+      }
+
+      if (!googleEmail) {
+        setError("We couldn't read your Google email address. Please try again.");
+        return;
+      }
+
       const syncRes = await syncGoogleUserDocAction({
-        uid: cred.user.uid,
-        name: cred.user.displayName ?? undefined,
-        email: cred.user.email ?? "",
+        uid: googleUid,
+        name: googleName,
+        email: googleEmail,
       });
+
       // Only pre-registered users may complete Google sign-in.
       // Unregistered Google accounts are routed to the registration page.
       if (!syncRes.existed) {
         await signOutClient();
         const params = new URLSearchParams({
-          name: cred.user.displayName ?? "",
-          email: cred.user.email ?? "",
+          name: googleName ?? "",
+          email: googleEmail,
         });
         router.push(`/register?${params.toString()}`);
         return;
       }
-      const idToken = await cred.user.getIdToken(true);
+
+      // When the Google account differs from the stored profile (e.g. the
+      // member signed up with email + password), sign in as the existing
+      // account using a short-lived custom token minted by the server.
+      let idToken: string;
+      if (syncRes.customToken) {
+        const linked = await signInWithCustomTokenClient(syncRes.customToken);
+        idToken = await linked.user.getIdToken(true);
+      } else {
+        const current = getAuthCurrentUser();
+        if (!current) {
+          setError("Google sign-in failed. Please try again.");
+          return;
+        }
+        idToken = await current.getIdToken(true);
+      }
+
       await createSessionFromIdToken(idToken);
       const sess = await getCurrentSession();
       if (sess?.status === "banned") {

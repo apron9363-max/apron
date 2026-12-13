@@ -13,7 +13,6 @@ import {
   getDeposit,
   listDepositsByStatus,
   updateDepositStatus,
-  createNotification,
   upsertPlan,
   upsertTask,
   updateSettings,
@@ -100,6 +99,7 @@ import { generateTransactionId } from "@/lib/utils";
 import { COLLECTIONS, SITE_URL } from "@/lib/constants";
 import { sendMail } from "@/lib/server/mailer";
 import { buildCoachWelcomeEmail } from "@/lib/server/emails";
+import { notifyUser } from "@/lib/server/notify";
 
 type ActorInfo = { uid: string; name: string; email?: string };
 
@@ -506,6 +506,17 @@ export async function adminApproveWithdrawalAction(
     processedAt: Date.now(),
     transactionId,
   });
+  const user = await getUser(w.userId);
+  await notifyUser({
+    userId: w.userId,
+    email: user?.email,
+    name: user?.name,
+    title: "Withdrawal paid",
+    body: `Your withdrawal of ₦${(w.netAmount ?? w.amount).toLocaleString()} has been paid. Reference: ${transactionId}.`,
+    kind: "withdrawal",
+    actionLabel: "View wallet",
+    actionPath: "/wallet",
+  });
   await audit(
     actor,
     adminAuditActionForWithdrawal("paid"),
@@ -548,6 +559,16 @@ export async function adminRejectWithdrawalAction(
     status: "rejected",
     processedAt: Date.now(),
     rejectReason: reason,
+  });
+  await notifyUser({
+    userId: w.userId,
+    email: user?.email,
+    name: user?.name,
+    title: "Withdrawal rejected",
+    body: `Your withdrawal of ₦${w.amount.toLocaleString()} was rejected and the funds returned to your balance. Reason: ${reason}`,
+    kind: "withdrawal",
+    actionLabel: "View wallet",
+    actionPath: "/wallet",
   });
   await audit(
     actor,
@@ -631,18 +652,16 @@ export async function adminApproveDepositAction(
     status: "approved",
     processedAt: Date.now(),
   });
-  try {
-    await createNotification({
-      userId: d.userId,
-      title: "Deposit approved",
-      body: `${d.coins.toLocaleString()} SBC has been added to your wallet for your ₦${d.amountNgn.toLocaleString()} payment.`,
-      kind: "deposit",
-      read: false,
-      createdAt: Date.now(),
-    });
-  } catch {
-    // Notification is best-effort; never block the approval.
-  }
+  await notifyUser({
+    userId: d.userId,
+    email: user.email,
+    name: user.name,
+    title: "Deposit approved",
+    body: `${d.coins.toLocaleString()} SBC has been added to your wallet for your ₦${d.amountNgn.toLocaleString()} payment.`,
+    kind: "deposit",
+    actionLabel: "Open your wallet",
+    actionPath: "/wallet",
+  });
   await audit(
     actor,
     "deposit.approve",
@@ -665,23 +684,22 @@ export async function adminRejectDepositAction(
   if (!reason || reason.trim().length < 3)
     return { ok: false, error: "A rejection reason is required" };
 
+  const user = await getUser(d.userId);
   await updateDepositStatus(depositId, {
     status: "rejected",
     processedAt: Date.now(),
     rejectReason: reason,
   });
-  try {
-    await createNotification({
-      userId: d.userId,
-      title: "Deposit rejected",
-      body: `Your deposit of ₦${d.amountNgn.toLocaleString()} was rejected. Reason: ${reason}`,
-      kind: "deposit",
-      read: false,
-      createdAt: Date.now(),
-    });
-  } catch {
-    // Notification is best-effort; never block the rejection.
-  }
+  await notifyUser({
+    userId: d.userId,
+    email: user?.email,
+    name: user?.name,
+    title: "Deposit rejected",
+    body: `Your deposit of ₦${d.amountNgn.toLocaleString()} was rejected. Reason: ${reason}`,
+    kind: "deposit",
+    actionLabel: "Contact support",
+    actionPath: "/settings",
+  });
   await audit(
     actor,
     "deposit.reject",
@@ -921,6 +939,19 @@ export async function adminActivateUserPlanAction(
     hourlyRate: plan.hourlyRate,
     planExpiresAt: expiry,
   });
+
+  const planUser = await getUser(uid);
+  await notifyUser({
+    userId: uid,
+    email: planUser?.email,
+    name: planUser?.name,
+    title: "Plan activated",
+    body: `Your ${plan.name} plan is now active and earns ${plan.hourlyRate} SBC per hour. It renews on ${new Date(expiry).toLocaleDateString()}.`,
+    kind: "system",
+    actionLabel: "View your plan",
+    actionPath: "/plans",
+  });
+
   return { ok: true as const, plan };
 }
 

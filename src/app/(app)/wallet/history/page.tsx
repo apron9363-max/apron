@@ -7,29 +7,23 @@ import { ArrowLeft, Banknote, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { formatDateTime, formatDualCurrencyLine } from "@/lib/utils";
 import { listMyWithdrawalsAction } from "@/server/actions/taskActions";
-import { getMyDisplayCountryAction } from "@/server/actions/userActions";
+import { useDisplayCountry } from "@/components/layout/CurrencyContext";
 import type { WithdrawalDoc } from "@/types";
 import { cn } from "@/lib/utils";
 
 export default function WithdrawalHistoryClient() {
   const router = useRouter();
+  const country = useDisplayCountry();
   const [withdrawals, setWithdrawals] = useState<WithdrawalDoc[]>([]);
-  const [country, setCountry] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
   const [, startTx] = useTransition();
   const [filter, setFilter] = useState<"all" | "pending" | "paid" | "rejected">("all");
 
   function load() {
     startTx(async () => {
-      Promise.all([
-        listMyWithdrawalsAction() as any,
-        getMyDisplayCountryAction(),
-      ])
-        .then(([r, c]) => {
-          setWithdrawals(r.withdrawals ?? []);
-          setCountry(c.country);
-        })
-        .finally(() => setLoaded(true));
+      const r: any = await listMyWithdrawalsAction();
+      setWithdrawals(r?.withdrawals ?? []);
+      setLoaded(true);
     });
   }
   useEffect(load, []);

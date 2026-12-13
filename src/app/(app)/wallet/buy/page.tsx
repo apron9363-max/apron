@@ -24,8 +24,8 @@ import {
   formatDualCurrencyLine,
   formatDateTime,
   cn,
-  resolveDisplayCountry,
 } from "@/lib/utils";
+import { useDisplayCountry } from "@/components/layout/CurrencyContext";
 import { getCurrentUserDataAction } from "@/server/actions/userActions";
 import {
   getDepositConfigAction,
@@ -36,6 +36,7 @@ import {
 import type { DepositDoc, UserDoc } from "@/types";
 
 export default function BuyCoinsPageClient() {
+  const country = useDisplayCountry();
   const [user, setUser] = useState<UserDoc | null>(null);
   const [config, setConfig] = useState<DepositConfig | null>(null);
   const [deposits, setDeposits] = useState<DepositDoc[]>([]);
@@ -117,8 +118,6 @@ export default function BuyCoinsPageClient() {
       </Card>
     );
   }
-
-  const country = resolveDisplayCountry(user.country, user.phone);
 
   return (
     <div className="flex flex-col gap-5">

@@ -107,6 +107,31 @@ export async function getUserByName(name: string): Promise<UserDoc | null> {
   }
 }
 
+/**
+ * Look a member up by email address. Google sign-in reconciles an existing
+ * account by email, so this must match regardless of the case the address was
+ * stored with (legacy docs preserved the casing the user typed).
+ */
+export async function getUserByEmail(email: string): Promise<UserDoc | null> {
+  if (typeof email !== "string" || email.trim().length === 0) return null;
+  const db = getAdminDb();
+  const raw = email.trim();
+  const candidates = raw === raw.toLowerCase() ? [raw] : [raw.toLowerCase(), raw];
+  try {
+    for (const candidate of candidates) {
+      const snap = await col(db, COLLECTIONS.users)
+        .where("email", "==", candidate)
+        .limit(1)
+        .get();
+      if (!snap.empty) return fromSnap<UserDoc>(snap.docs[0]);
+    }
+    return null;
+  } catch (e) {
+    if (!isFirestoreError(e)) throw e;
+    return null;
+  }
+}
+
 export async function getCoach(uid: string): Promise<CoachDoc | null> {
   if (typeof uid !== "string" || uid.length === 0) return null;
   const db = getAdminDb();
