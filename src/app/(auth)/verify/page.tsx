@@ -86,11 +86,16 @@ function VerifyContent() {
       if (res?.ok) {
         setMsg("Verification email re-sent. Please check your inbox (and spam folder).");
         setSendWarn(res?.warning ?? null);
+      } else if (res?.rateLimited) {
+        setMsg(
+          res?.error ??
+            "A verification email was sent recently. Please check your inbox (and spam folder), then try again in a few minutes.",
+        );
       } else {
         setSendErr(res?.error ?? "Unable to re-send verification");
       }
       setResendCooldown(true);
-      window.setTimeout(() => setResendCooldown(false), 30_000);
+      window.setTimeout(() => setResendCooldown(false), 60_000);
     } catch (e: any) {
       setSendErr(e?.message ?? "Unable to re-send verification");
     } finally {

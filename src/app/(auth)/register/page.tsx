@@ -195,7 +195,11 @@ function RegisterContent() {
         let localWarn: string | undefined;
         try {
           const sendRes: any = await sendVerificationEmailAction({ idToken });
-          if (sendRes?.error) vEmailErr = sendRes.error;
+          if (sendRes?.rateLimited) {
+            localWarn = sendRes.error;
+          } else if (sendRes?.error) {
+            vEmailErr = sendRes.error;
+          }
           if (sendRes?.warning) localWarn = sendRes.warning;
         } catch (e: any) {
           vEmailErr = e?.message ?? "Unable to send verification";

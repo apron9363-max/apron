@@ -42,6 +42,8 @@ import {
   clearAdminSessionCookie,
   verifyAdminCredentials,
 } from "@/lib/server/adminSession";
+import { buildVerificationEmail } from "@/lib/server/emails";
+import { sendMail } from "@/lib/server/mailer";
 
 const MS_30_DAYS = 30 * 24 * 60 * 60 * 1000;
 
@@ -423,7 +425,6 @@ export async function sendVerificationEmailAction(input: {
     return { ok: false, error: "Invalid request" };
   }
   const { idToken } = parsed.data;
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
   // Prefer the configured production site URL; fall back to the request's
   // forwarded host so preview/staging deployments still get correct links.
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -463,7 +464,6 @@ export async function sendVerificationEmailAction(input: {
   const continueUrl = continueUrlIsAllowlisted ? `${origin}/verify` : undefined;
   const auth = getAdminAuth();
   let emailToSend = "";
-  let directLink: string | undefined;
 
   try {
     if (idToken) {
@@ -487,84 +487,101 @@ export async function sendVerificationEmailAction(input: {
       return { ok: false, error: "Unable to identify user account" };
     }
 
-    // Emergency verification link. Only include the /verify continue URL when
-    // its domain is allowlisted; otherwise use the default Firebase action
-    // handler, which always works.
+    // The account can only be verified through the link emailed to the user.
+    // Generate that link with Firebase Auth (opening it applies the one-time
+    // code that flips `emailVerified`), then deliver it ourselves via Resend.
+    let link: string;
     try {
-      directLink = continueUrl
+      link = continueUrl
         ? await auth.generateEmailVerificationLink(emailToSend, {
             url: continueUrl,
             handleCodeInApp: false,
           })
         : await auth.generateEmailVerificationLink(emailToSend);
     } catch {
-      directLink = undefined;
-    }
-
-    // Verifying an email requires the signed-in user's ID token; without it
-    // Firebase cannot send the verification email. Surface the emergency link
-    // so the user is not blocked.
-    if (!apiKey || !idToken) {
-      const warning = !apiKey
-        ? "Email relay unavailable"
-        : "Could not authenticate the request. Please sign out, sign in again, then retry.";
-      if (directLink) {
-        return { ok: true, email: emailToSend, directLink, warning };
-      }
-      return {
-        ok: false,
-        error: !apiKey
-          ? "Firebase API key not configured"
-          : "Unable to send verification email. Please sign in again and retry.",
-      };
-    }
-
-    const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${apiKey}`;
-    const sendOobCode = () =>
-      fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          requestType: "VERIFY_EMAIL",
-          canHandleCodeInApp: false,
-          idToken,
-          ...(continueUrl ? { continueUrl } : {}),
-        }),
-      });
-
-    try {
-      const resp = await sendOobCode();
-      const data: any = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        const msg = data?.error?.message ?? "Failed to send email";
+      // A continue URL on a non-allowlisted domain is rejected with
+      // UNAUTHORIZED_DOMAIN; retry without it so the user still gets a link.
+      try {
+        link = await auth.generateEmailVerificationLink(emailToSend);
+      } catch (e: any) {
+        const raw = String(e?.errorInfo?.code ?? e?.code ?? e?.message ?? "");
         return {
-          ok: !!directLink,
+          ok: false,
           email: emailToSend,
-          error: msg,
-          directLink,
+          rateLimited: isVerificationRateLimit(raw),
+          error: friendlyVerificationError(raw),
         };
       }
+    }
+
+    const built = buildVerificationEmail({ link });
+    const sent = await sendMail({
+      to: emailToSend,
+      subject: built.subject,
+      html: built.html,
+      text: built.text,
+    });
+    if (!sent.ok) {
       return {
-        ok: true,
+        ok: false,
         email: emailToSend,
-        directLink,
-      };
-    } catch (e: any) {
-      return {
-        ok: !!directLink,
-        email: emailToSend,
-        error: e?.message ?? "Network error",
-        directLink,
+        error: sent.skipped
+          ? "Email is not configured on the server. Please contact support."
+          : sent.error,
       };
     }
+    return { ok: true, email: emailToSend };
   } catch (e: any) {
     return {
-      ok: !!directLink,
+      ok: false,
       email: emailToSend,
       error: e?.message ?? "Failed to send verification",
-      directLink,
     };
   }
+}
+
+/** True when a Firebase error indicates the email was requested too often. */
+function isVerificationRateLimit(code: string): boolean {
+  const key = code.toUpperCase();
+  return (
+    key.includes("TOO_MANY") ||
+    key.includes("TOO-MANY") ||
+    key.includes("RATE_LIMIT") ||
+    key.includes("RATE-LIMIT")
+  );
+}
+
+/**
+ * Firebase returns raw error codes (e.g. TOO_MANY_ATTEMPTS_TRY_LATER or
+ * auth/too-many-requests) that read as gibberish to end users. Translate the
+ * common ones into plain language so the verify screen never shows an opaque
+ * code.
+ */
+function friendlyVerificationError(code: string): string {
+  if (isVerificationRateLimit(code)) {
+    return "A verification email was sent recently. Please check your inbox (and spam folder), then try again in a few minutes.";
+  }
+  const map: Record<string, string> = {
+    EMAIL_NOT_FOUND: "We could not find that email address on this account.",
+    "auth/user-not-found":
+      "We could not find that email address on this account.",
+    USER_DISABLED: "This account has been disabled. Please contact support.",
+    "auth/user-disabled":
+      "This account has been disabled. Please contact support.",
+    QUOTA_EXCEEDED:
+      "The daily email limit has been reached. Please try again tomorrow.",
+    "auth/quota-exceeded":
+      "The daily email limit has been reached. Please try again tomorrow.",
+    UNAUTHORIZED_DOMAIN:
+      "The verification link domain is not authorized. Please contact support.",
+    INVALID_ID_TOKEN:
+      "Your session has expired. Please sign in again and retry.",
+    "auth/invalid-id-token":
+      "Your session has expired. Please sign in again and retry.",
+    INVALID_EMAIL: "That email address is not valid.",
+    "auth/invalid-email": "That email address is not valid.",
+  };
+  return map[code] ?? (code || "Failed to send email");
 }
 
 export async function createUserDocOnSignupAction(input: {
