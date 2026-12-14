@@ -5,9 +5,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { sendPasswordResetEmail } from "firebase/auth";
-import { getClientAuth } from "@/firebase/client";
-import { SITE_URL } from "@/lib/constants";
+import { sendPasswordResetEmailAction } from "@/server/actions/authActions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
@@ -35,19 +33,14 @@ export default function ForgotPasswordPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const auth = getClientAuth();
-      await sendPasswordResetEmail(auth, v.email, {
-        url: `${SITE_URL}/login`,
-        handleCodeInApp: false,
-      });
-      setSent(true);
-    } catch (e: any) {
-      const msg = e?.message ?? "Failed to send reset email";
-      if (/user-not-found|invalid-email/i.test(msg)) {
-        setError("No account found with that email.");
+      const res: any = await sendPasswordResetEmailAction({ email: v.email });
+      if (res?.ok) {
+        setSent(true);
       } else {
-        setError(msg);
+        setError(res?.error ?? "Failed to send reset email");
       }
+    } catch (e: any) {
+      setError(e?.message ?? "Failed to send reset email");
     } finally {
       setSubmitting(false);
     }

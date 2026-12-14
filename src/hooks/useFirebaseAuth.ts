@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   signInWithEmailAndPassword as fbSignIn,
   createUserWithEmailAndPassword as fbCreate,
-  sendEmailVerification as fbSendVerify,
   signInWithPopup,
   signInWithCustomToken as fbSignInWithCustomToken,
   GoogleAuthProvider,
@@ -61,16 +60,6 @@ export async function registerWithEmailAndPassword(
 ) {
   const auth = getClientAuth();
   return fbCreate(auth, email, password);
-}
-
-export async function sendEmailVerificationLink(user: User) {
-  return fbSendVerify(user, {
-    url:
-      (typeof window !== "undefined"
-        ? window.location.origin
-        : process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000") + "/verify",
-    handleCodeInApp: false,
-  });
 }
 
 export async function signInWithEmailAndPassword(

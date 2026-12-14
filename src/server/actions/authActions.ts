@@ -34,6 +34,7 @@ import {
   DEFAULT_REFERRAL_BONUS,
   PLAN_IDS,
   COLLECTIONS,
+  SITE_URL,
   isRegistrationPlan,
 } from "@/lib/constants";
 import type { CoachDoc, EarningDoc, ReferralCodeType, UserDoc } from "@/types";
@@ -44,7 +45,7 @@ import {
   clearAdminSessionCookie,
   verifyAdminCredentials,
 } from "@/lib/server/adminSession";
-import { buildVerificationEmail } from "@/lib/server/emails";
+import { buildPasswordResetEmail, buildVerificationEmail } from "@/lib/server/emails";
 import { sendMail } from "@/lib/server/mailer";
 
 const MS_30_DAYS = 30 * 24 * 60 * 60 * 1000;
@@ -468,29 +469,12 @@ export async function sendVerificationEmailAction(input: {
     const proto = fwdProto || (host.startsWith("localhost") ? "http" : "https");
     origin = `${proto}://${host}`;
   }
-  // Firebase only accepts a `continueUrl` hosted on a domain allowlisted for
-  // the project (Firebase Console → Authentication → Settings → Authorized
-  // domains). Any other domain is rejected with UNAUTHORIZED_DOMAIN, which made
-  // this resend fail for every user on the custom production domain. Only send
-  // a continue URL for a domain Firebase always allows (the Firebase auth domain
-  // or local development); otherwise omit it so Firebase falls back to its
-  // default action handler and the verification email is actually delivered.
-  let originHost = "";
-  try {
-    originHost = new URL(origin).host.toLowerCase();
-  } catch {
-    originHost = "";
-  }
-  const authDomain = (
-    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? ""
-  ).toLowerCase();
-  const continueUrlIsAllowlisted =
-    originHost !== "" &&
-    (originHost === authDomain ||
-      originHost === "localhost" ||
-      originHost.startsWith("localhost:") ||
-      originHost.startsWith("127.0.0.1"));
-  const continueUrl = continueUrlIsAllowlisted ? `${origin}/verify` : undefined;
+  // Opening the Firebase action link applies the one-time code that marks the
+  // address verified; `continueUrl` is where the browser is returned once that
+  // finishes. Point it at our own sign-in page so verification never strands the
+  // user on Firebase's default host page. The domain must be listed under
+  // Firebase Console → Authentication → Settings → Authorized domains.
+  const continueUrl = `${origin}/login`;
   const auth = getAdminAuth();
   let emailToSend = "";
 
@@ -521,15 +505,15 @@ export async function sendVerificationEmailAction(input: {
     // code that flips `emailVerified`), then deliver it ourselves via Resend.
     let link: string;
     try {
-      link = continueUrl
-        ? await auth.generateEmailVerificationLink(emailToSend, {
-            url: continueUrl,
-            handleCodeInApp: false,
-          })
-        : await auth.generateEmailVerificationLink(emailToSend);
+      link = await auth.generateEmailVerificationLink(emailToSend, {
+        url: continueUrl,
+        handleCodeInApp: false,
+      });
     } catch {
-      // A continue URL on a non-allowlisted domain is rejected with
-      // UNAUTHORIZED_DOMAIN; retry without it so the user still gets a link.
+      // A continue URL is rejected with UNAUTHORIZED_DOMAIN when its domain is
+      // not allowlisted for the project (Firebase Console → Authentication →
+      // Settings → Authorized domains). Fall back to a link WITHOUT a continue
+      // URL so the message is still delivered before the domain is added.
       try {
         link = await auth.generateEmailVerificationLink(emailToSend);
       } catch (e: any) {
@@ -567,6 +551,54 @@ export async function sendVerificationEmailAction(input: {
       error: e?.message ?? "Failed to send verification",
     };
   }
+}
+
+/**
+ * Send a password-reset email through Resend. The link is minted by Firebase
+ * Auth (opening it lets the user set a new password) but delivered by us so the
+ * sender/domain and styling stay under our control, matching every other email
+ * the platform sends.
+ */
+export async function sendPasswordResetEmailAction(input: { email: string }) {
+  const z = await import("zod");
+  const schema = z.object({ email: z.string().email() });
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Enter a valid email" };
+  }
+  const email = parsed.data.email.trim().toLowerCase();
+  const auth = getAdminAuth();
+
+  let link: string;
+  try {
+    link = await auth.generatePasswordResetLink(email, {
+      url: `${SITE_URL}/login`,
+      handleCodeInApp: false,
+    });
+  } catch (e: any) {
+    const raw = String(e?.errorInfo?.code ?? e?.code ?? e?.message ?? "");
+    if (/user-not-found|USER_NOT_FOUND/i.test(raw)) {
+      return { ok: false, error: "No account found with that email." };
+    }
+    return { ok: false, error: friendlyVerificationError(raw) };
+  }
+
+  const built = buildPasswordResetEmail({ link });
+  const sent = await sendMail({
+    to: email,
+    subject: built.subject,
+    html: built.html,
+    text: built.text,
+  });
+  if (!sent.ok) {
+    return {
+      ok: false,
+      error: sent.skipped
+        ? "Email is not configured on the server. Please contact support."
+        : sent.error,
+    };
+  }
+  return { ok: true, email };
 }
 
 /** True when a Firebase error indicates the email was requested too often. */
