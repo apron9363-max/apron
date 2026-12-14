@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Chrome } from "lucide-react";
+import { Chrome, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { loginSchema } from "@/lib/validations/schemas";
@@ -32,6 +32,7 @@ function LoginContent() {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") ?? "/dashboard";
+  const justVerified = params.get("verified") === "1";
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -191,6 +192,18 @@ function LoginContent() {
           Sign in to continue earning SBC coins.
         </p>
       </div>
+
+      {justVerified ? (
+        <div className="flex items-start gap-2 rounded-xl border border-green-400/40 bg-green-500/10 p-3 text-sm text-green-200">
+          <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+          <div>
+            <div className="font-medium">Email verified</div>
+            <div className="mt-0.5 opacity-90">
+              Your email has been verified. Please sign in to continue.
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {error ? (
         <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">

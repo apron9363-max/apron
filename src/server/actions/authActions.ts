@@ -471,10 +471,12 @@ export async function sendVerificationEmailAction(input: {
   }
   // Opening the Firebase action link applies the one-time code that marks the
   // address verified; `continueUrl` is where the browser is returned once that
-  // finishes. Point it at our own sign-in page so verification never strands the
-  // user on Firebase's default host page. The domain must be listed under
-  // Firebase Console → Authentication → Settings → Authorized domains.
-  const continueUrl = `${origin}/login`;
+  // finishes. Send the user straight to our sign-in page (flagged so it can
+  // confirm the verification) so there is no intermediate confirmation screen
+  // and the user never lands on Firebase's default host page. The domain must
+  // be listed under Firebase Console → Authentication → Settings → Authorized
+  // domains.
+  const continueUrl = `${origin}/login?verified=1`;
   const auth = getAdminAuth();
   let emailToSend = "";
 
