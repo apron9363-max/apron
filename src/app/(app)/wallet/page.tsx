@@ -219,10 +219,10 @@ export default function WalletPageClient() {
                 Total Balance (SBC)
               </div>
               <div className="text-3xl font-bold text-gradient-gold mt-1">
-                {formatAPN(user.balance)}
+                {formatAPN(user.balance + user.taskBalance)}
               </div>
               <div className="text-xs text-white/60 mt-1">
-                ≈ {formatDualCurrencyLine(Math.max(0, user.balance), country)}
+                ≈ {formatDualCurrencyLine(Math.max(0, user.balance + user.taskBalance), country)}
               </div>
             </div>
             <Link href="/wallet/withdraw">
@@ -241,7 +241,13 @@ export default function WalletPageClient() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <StatCard
+          label="Available Balance"
+          value={formatAPN(user.balance)}
+          icon={<Wallet size={18} />}
+          iconColor="text-sherryblossom-gold"
+        />
         <StatCard
           label="Task Balance"
           value={formatAPN(user.taskBalance)}

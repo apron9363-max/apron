@@ -593,7 +593,7 @@ export default function AdminUserDetailClient() {
         open={balanceModalOpen}
         onOpenChange={(o) => !o && setBalanceModalOpen(false)}
         title="Adjust balance"
-        description="This change will be written to both the user balance and task balance, with a mandatory reason captured in the audit trail."
+        description="This change is applied to the user's Available Balance only (task balance is a separate earnings pool). A mandatory reason is captured in the audit trail."
         footer={
           <>
             <Button variant="outline" onClick={() => setBalanceModalOpen(false)}>Cancel</Button>
@@ -618,7 +618,7 @@ export default function AdminUserDetailClient() {
             />
             {!Number.isNaN(delta) && delta !== 0 ? (
               <div className="mt-2 text-xs">
-                <span className="text-white/60">New balance: </span>
+                <span className="text-white/60">New available balance: </span>
                 <span
                   className={cn(
                     "font-semibold",
@@ -628,14 +628,9 @@ export default function AdminUserDetailClient() {
                   {formatAPN(user.balance + delta)}
                 </span>
                 <span className="text-white/50"> · </span>
-                <span className="text-white/60">New task balance: </span>
-                <span
-                  className={cn(
-                    "font-semibold",
-                    (user.taskBalance + delta) >= 0 ? "text-white" : "text-red-300",
-                  )}
-                >
-                  {formatAPN(user.taskBalance + delta)}
+                <span className="text-white/60">Task balance (unchanged): </span>
+                <span className="font-semibold text-white">
+                  {formatAPN(user.taskBalance)}
                 </span>
               </div>
             ) : null}

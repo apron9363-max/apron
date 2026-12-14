@@ -9,21 +9,30 @@ import {
   Users,
   GraduationCap,
   Sparkles,
+  Inbox,
+  CheckCircle2,
+  XCircle,
+  Send,
+  Clock,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 import {
   adminListUsersAction,
   adminListCoachesAction,
   adminGenerateUserReferralCodeAction,
   adminGenerateCoachReferralCodeAction,
+  adminListReferralRequestsAction,
+  adminConfirmReferralPaymentAction,
+  adminSendReferralCodesAction,
+  adminRejectReferralRequestAction,
 } from "@/server/actions/adminActions";
-import type { UserDoc, CoachDoc } from "@/types";
+import type { UserDoc, CoachDoc, ReferralRequestDoc } from "@/types";
 
-type Tab = "users" | "coaches";
+type Tab = "users" | "coaches" | "requests";
 
 type Selected = {
   kind: Tab;
@@ -72,8 +81,10 @@ export default function AdminReferralCodesClient() {
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<UserDoc[]>([]);
   const [coaches, setCoaches] = useState<CoachDoc[]>([]);
+  const [requests, setRequests] = useState<ReferralRequestDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Selected | null>(null);
   const [lastGenerated, setLastGenerated] = useState<{
     code: string;
@@ -86,7 +97,13 @@ export default function AdminReferralCodesClient() {
     setLoading(true);
     startTx(async () => {
       try {
-        if (tab === "users") {
+        if (tab === "requests") {
+          const res = (await adminListReferralRequestsAction()) as {
+            ok?: boolean;
+            requests?: ReferralRequestDoc[];
+          };
+          setRequests(res?.requests ?? []);
+        } else if (tab === "users") {
           const res = (await adminListUsersAction({
             search: query.trim() || undefined,
             sortBy: "createdAt",
@@ -103,7 +120,8 @@ export default function AdminReferralCodesClient() {
           setCoaches(res?.coaches ?? []);
         }
       } catch {
-        if (tab === "users") setUsers([]);
+        if (tab === "requests") setRequests([]);
+        else if (tab === "users") setUsers([]);
         else setCoaches([]);
       } finally {
         setLoading(false);
@@ -149,6 +167,102 @@ export default function AdminReferralCodesClient() {
       email: item.email,
       referralCode: item.referralCode,
     });
+  }
+
+  async function handleConfirmPayment(requestId: string) {
+    setBusyId(requestId);
+    try {
+      const r = (await adminConfirmReferralPaymentAction({ requestId })) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (r?.ok) {
+        setRequests((prev) =>
+          prev.map((x) =>
+            x.id === requestId
+              ? { ...x, status: "paid", paymentConfirmedAt: Date.now() }
+              : x,
+          ),
+        );
+        toast({
+          variant: "success",
+          title: "Payment confirmed",
+          description: "You can now send the codes to the coach.",
+        });
+      } else {
+        toast({
+          variant: "error",
+          title: "Failed to confirm payment",
+          description: r?.error ?? "Please try again.",
+        });
+      }
+    } catch (e) {
+      handleError(e);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleSendCodes(requestId: string) {
+    setBusyId(requestId);
+    try {
+      const r = (await adminSendReferralCodesAction({ requestId })) as {
+        ok?: boolean;
+        codes?: string[];
+        error?: string;
+      };
+      if (r?.ok) {
+        const codes = r.codes ?? [];
+        setRequests((prev) =>
+          prev.map((x) =>
+            x.id === requestId
+              ? { ...x, status: "sent", sentAt: Date.now(), codes }
+              : x,
+          ),
+        );
+        toast({
+          variant: "success",
+          title: "Codes sent",
+          description: `${codes.length} code${codes.length === 1 ? "" : "s"} delivered to the coach.`,
+        });
+      } else {
+        toast({
+          variant: "error",
+          title: "Failed to send codes",
+          description: r?.error ?? "Please try again.",
+        });
+      }
+    } catch (e) {
+      handleError(e);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleReject(requestId: string) {
+    setBusyId(requestId);
+    try {
+      const r = (await adminRejectReferralRequestAction({ requestId })) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (r?.ok) {
+        setRequests((prev) =>
+          prev.map((x) => (x.id === requestId ? { ...x, status: "rejected" } : x)),
+        );
+        toast({ variant: "success", title: "Request rejected" });
+      } else {
+        toast({
+          variant: "error",
+          title: "Failed to reject request",
+          description: r?.error ?? "Please try again.",
+        });
+      }
+    } catch (e) {
+      handleError(e);
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function handleGenerate() {
@@ -207,35 +321,209 @@ export default function AdminReferralCodesClient() {
       </CardHeader>
       <CardContent>
         <p className="mb-5 text-sm text-white/60">
-          Select an account below, then click <b>Generate referral code</b>.
-          Codes are only issued here — they are never created automatically.
+          {tab === "requests"
+            ? "Coaches request code packs here. Confirm the coach's payment first, then send the codes to the coach."
+            : "Select an account below, then click Generate referral code. Codes are only issued here — they are never created automatically."}
         </p>
 
         {/* Tab switch */}
         <div className="mb-4 inline-flex rounded-xl border border-white/10 bg-white/5 p-1">
-          {(["users", "coaches"] as Tab[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => {
-                setTab(t);
-                setQuery("");
-                setSelected(null);
-                setLastGenerated(null);
-              }}
-              className={cn(
-                "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition",
-                tab === t
-                  ? "bg-white/15 text-white"
-                  : "text-white/60 hover:text-white",
-              )}
-            >
-              {t === "users" ? <Users size={14} /> : <GraduationCap size={14} />}
-              {t === "users" ? "Users" : "Coaches"}
-            </button>
-          ))}
+          {(["users", "coaches", "requests"] as Tab[]).map((t) => {
+            const pendingCount = requests.filter(
+              (r) => r.status === "pending",
+            ).length;
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => {
+                  setTab(t);
+                  setQuery("");
+                  setSelected(null);
+                  setLastGenerated(null);
+                }}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition",
+                  tab === t
+                    ? "bg-white/15 text-white"
+                    : "text-white/60 hover:text-white",
+                )}
+              >
+                {t === "users" ? (
+                  <Users size={14} />
+                ) : t === "coaches" ? (
+                  <GraduationCap size={14} />
+                ) : (
+                  <Inbox size={14} />
+                )}
+                {t === "users" ? "Users" : t === "coaches" ? "Coaches" : "Requests"}
+                {t === "requests" && pendingCount > 0 ? (
+                  <span className="ml-1 rounded-full bg-sherryblossom-gold/20 px-1.5 text-xs text-sherryblossom-gold">
+                    {pendingCount}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
 
+        {tab === "requests" ? (
+          <>
+            {loading ? (
+              <p className="py-8 text-center text-sm text-white/50">Loading…</p>
+            ) : requests.length === 0 ? (
+              <p className="py-8 text-center text-sm text-white/50">
+                No referral code requests yet.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {requests.map((r) => {
+                  const busy = busyId === r.id;
+                  const statusStyles: Record<string, string> = {
+                    pending: "border-amber-400/30 bg-amber-500/10 text-amber-300",
+                    paid: "border-sky-400/30 bg-sky-500/10 text-sky-300",
+                    sent: "border-emerald-400/30 bg-emerald-500/10 text-emerald-300",
+                    rejected: "border-red-400/30 bg-red-500/10 text-red-300",
+                  };
+                  const statusLabels: Record<string, string> = {
+                    pending: "Awaiting payment",
+                    paid: "Payment confirmed",
+                    sent: "Codes sent",
+                    rejected: "Rejected",
+                  };
+                  return (
+                    <li
+                      key={r.id}
+                      className="rounded-xl border border-white/10 bg-white/5 p-3.5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-white">
+                            {r.coachName}
+                          </p>
+                          <p className="truncate text-xs text-white/50">
+                            {r.coachEmail}
+                          </p>
+                        </div>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+                            statusStyles[r.status],
+                          )}
+                        >
+                          {r.status === "pending" ? (
+                            <Clock size={12} />
+                          ) : r.status === "paid" ? (
+                            <CheckCircle2 size={12} />
+                          ) : r.status === "sent" ? (
+                            <Send size={12} />
+                          ) : (
+                            <XCircle size={12} />
+                          )}
+                          {statusLabels[r.status]}
+                        </span>
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/60">
+                        <span>
+                          <span className="text-white/40">Pack:</span>{" "}
+                          <span className="text-white/80">{r.packageLabel}</span>
+                        </span>
+                        <span>
+                          <span className="text-white/40">Count:</span>{" "}
+                          <span className="text-white/80">{r.codeCount}</span>
+                        </span>
+                        <span>
+                          <span className="text-white/40">Type:</span>{" "}
+                          <span className="text-white/80">
+                            {r.type === "direct" ? "Direct" : "Indirect"}
+                          </span>
+                        </span>
+                        <span>
+                          <span className="text-white/40">Amount:</span>{" "}
+                          <span className="text-white/80">
+                            ₦{r.priceNgn.toLocaleString()}
+                          </span>
+                        </span>
+                        <span>
+                          <span className="text-white/40">Requested:</span>{" "}
+                          <span className="text-white/80">
+                            {formatDateTime(r.createdAt)}
+                          </span>
+                        </span>
+                      </div>
+
+                      {r.note ? (
+                        <p className="mt-2 rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-white/60">
+                          {r.note}
+                        </p>
+                      ) : null}
+
+                      {r.rejectReason ? (
+                        <p className="mt-2 rounded-lg bg-red-500/10 px-2.5 py-1.5 text-xs text-red-300">
+                          Rejected: {r.rejectReason}
+                        </p>
+                      ) : null}
+
+                      {r.status === "sent" && r.codes && r.codes.length > 0 ? (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {r.codes.map((code) => (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => handleCopy(code)}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-white/80 transition hover:bg-white/10"
+                            >
+                              {code}
+                              {copied === code ? (
+                                <Check size={12} className="text-emerald-400" />
+                              ) : (
+                                <Copy size={12} className="text-white/50" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+
+                      {r.status === "pending" || r.status === "paid" ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {r.status === "pending" ? (
+                            <Button
+                              size="sm"
+                              onClick={() => handleConfirmPayment(r.id)}
+                              disabled={busy}
+                              loading={busy}
+                            >
+                              <CheckCircle2 size={14} /> Confirm payment
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              onClick={() => handleSendCodes(r.id)}
+                              disabled={busy}
+                              loading={busy}
+                            >
+                              <Send size={14} /> Send code to coach
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => handleReject(r.id)}
+                            disabled={busy}
+                          >
+                            <XCircle size={14} /> Reject
+                          </Button>
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </>
+        ) : (
+          <>
         {/* Generate form */}
         <div className="mb-5 rounded-xl border border-white/10 bg-white/5 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -407,6 +695,8 @@ export default function AdminReferralCodesClient() {
                   );
                 })}
           </ul>
+        )}
+          </>
         )}
       </CardContent>
     </Card>

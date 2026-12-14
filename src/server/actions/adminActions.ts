@@ -44,6 +44,10 @@ import {
   generateUniqueCoachReferralCode,
   createCoachProfileDoc,
   isUsernameTaken,
+  createReferralCodeDoc,
+  getReferralRequest,
+  listReferralRequests,
+  updateReferralRequest,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import { verifySessionCookie } from "@/lib/server/session";
@@ -80,6 +84,7 @@ import {
   adminUpdateCoachBalanceSchema,
   adminDeleteCoachSchema,
   adminDeleteUserSchema,
+  adminReferralRequestActionSchema,
 } from "@/lib/validations/schemas";
 import { FieldValue } from "firebase-admin/firestore";
 import type {
@@ -338,10 +343,10 @@ export async function adminUpdateUserBalanceAction(
     const cur = snap.data() as Pick<UserDoc, "balance" | "taskBalance">;
     oldBalance = cur.balance ?? 0;
     oldTask = cur.taskBalance ?? 0;
-    const rawBal = oldBalance + delta;
-    const rawTask = oldTask + delta;
-    newBalance = Math.max(0, rawBal);
-    newTask = Math.max(0, rawTask);
+    // Manual admin adjustments apply to the available balance only. The task
+    // balance is a separate pool fed exclusively by earnings.
+    newBalance = Math.max(0, oldBalance + delta);
+    newTask = oldTask;
     tx.update(ref, {
       balance: newBalance,
       taskBalance: newTask,
@@ -541,6 +546,11 @@ export async function adminRejectWithdrawalAction(
 
   const user = await getUser(w.userId);
   if (user) {
+    // Restore exactly what was deducted at request time. Legacy withdrawals
+    // (created before the split was recorded) fall back to the full amount on
+    // the available balance.
+    const fromTask = w.fromTaskBalance ?? 0;
+    const fromBalance = w.fromBalance ?? w.amount - fromTask;
     const db = getAdminDb();
     await db.runTransaction(async (tx) => {
       const ref = db.collection(COLLECTIONS.users).doc(w.userId);
@@ -548,8 +558,8 @@ export async function adminRejectWithdrawalAction(
       if (!snap.exists) return;
       const cur = snap.data() as Pick<UserDoc, "balance" | "taskBalance">;
       tx.update(ref, {
-        balance: (cur.balance ?? 0) + w.amount,
-        taskBalance: (cur.taskBalance ?? 0) + w.amount,
+        balance: (cur.balance ?? 0) + fromBalance,
+        taskBalance: (cur.taskBalance ?? 0) + fromTask,
         updatedAt: Date.now(),
       });
     });
@@ -1139,6 +1149,144 @@ export async function adminGenerateCoachReferralCodeAction(
   return { ok: true as const, referralCode };
 }
 
+/** List every coach referral-code request (pending first, newest first). */
+export async function adminListReferralRequestsAction() {
+  await requireAdmin();
+  try {
+    const requests = await listReferralRequests({ limit: 300 });
+    return { ok: true as const, requests };
+  } catch {
+    return { ok: true as const, requests: [] };
+  }
+}
+
+/**
+ * Confirm a coach's manual bank transfer for a code pack. This is the gate the
+ * user asked for: codes can only be sent after the payment is confirmed.
+ */
+export async function adminConfirmReferralPaymentAction(
+  input: z.infer<typeof adminReferralRequestActionSchema>,
+) {
+  const actor = await requireAdmin();
+  const { requestId } = adminReferralRequestActionSchema.parse(input);
+  const request = await getReferralRequest(requestId);
+  if (!request) throw new Error("Request not found");
+  if (request.status === "sent") {
+    return { ok: false as const, error: "Codes were already sent." };
+  }
+  if (request.status === "rejected") {
+    return { ok: false as const, error: "This request was rejected." };
+  }
+  await updateReferralRequest(requestId, {
+    status: "paid",
+    paymentConfirmedBy: actor.uid,
+    paymentConfirmedAt: Date.now(),
+  });
+  await audit(
+    actor,
+    "coach.referral_confirm_payment",
+    { kind: "coach", id: request.coachUid },
+    {
+      requestId,
+      priceNgn: request.priceNgn,
+      codeCount: request.codeCount,
+      type: request.type,
+    },
+  );
+  return { ok: true as const };
+}
+
+/**
+ * Generate the pack of direct/indirect codes and deliver them to the coach.
+ * Requires a confirmed payment (`status === "paid"`).
+ */
+export async function adminSendReferralCodesAction(
+  input: z.infer<typeof adminReferralRequestActionSchema>,
+) {
+  const actor = await requireAdmin();
+  const { requestId } = adminReferralRequestActionSchema.parse(input);
+  const request = await getReferralRequest(requestId);
+  if (!request) throw new Error("Request not found");
+  if (request.status === "sent") {
+    return { ok: true as const, codes: request.codes ?? [] };
+  }
+  if (request.status !== "paid") {
+    return {
+      ok: false as const,
+      error: "Confirm the coach's payment before sending codes.",
+    };
+  }
+
+  const now = Date.now();
+  const codes: string[] = [];
+  for (let i = 0; i < request.codeCount; i++) {
+    const code = await generateUniqueCoachReferralCode();
+    await createReferralCodeDoc({
+      code,
+      ownerUid: request.coachUid,
+      ownerName: request.coachName,
+      type: request.type,
+      requestId: request.id,
+      status: "active",
+      createdAt: now,
+    });
+    codes.push(code);
+  }
+
+  await updateReferralRequest(requestId, {
+    status: "sent",
+    sentBy: actor.uid,
+    sentAt: now,
+    codes,
+  });
+
+  await notifyUser({
+    userId: request.coachUid,
+    email: request.coachEmail,
+    name: request.coachName,
+    title: "Your referral codes are ready",
+    body: `Your payment was confirmed and ${codes.length} ${request.type} referral code${
+      codes.length === 1 ? "" : "s"
+    } are now active on your dashboard:\n\n${codes.join(", ")}`,
+    kind: "system",
+    actionLabel: "View my codes",
+    actionPath: "/dashboard",
+  });
+
+  await audit(
+    actor,
+    "coach.referral_send_codes",
+    { kind: "coach", id: request.coachUid },
+    { requestId, codeCount: codes.length, type: request.type, codes },
+  );
+  return { ok: true as const, codes };
+}
+
+/** Reject a coach's code request (e.g. payment never arrived). */
+export async function adminRejectReferralRequestAction(
+  input: z.infer<typeof adminReferralRequestActionSchema>,
+) {
+  const actor = await requireAdmin();
+  const { requestId, reason } = adminReferralRequestActionSchema.parse(input);
+  const request = await getReferralRequest(requestId);
+  if (!request) throw new Error("Request not found");
+  if (request.status === "sent") {
+    return { ok: false as const, error: "Codes were already sent." };
+  }
+  await updateReferralRequest(requestId, {
+    status: "rejected",
+    rejectReason: reason?.trim() || undefined,
+  });
+  await audit(
+    actor,
+    "coach.referral_reject",
+    { kind: "coach", id: request.coachUid },
+    { requestId },
+    reason?.trim() || undefined,
+  );
+  return { ok: true as const };
+}
+
 export async function adminUpdateSettingsAction(
   input: z.infer<typeof adminUpdateSettingsSchema>,
 ) {
@@ -1157,6 +1305,8 @@ export async function adminUpdateSettingsAction(
     depositBankAccountNumber: parsed.depositBankAccountNumber,
     depositBankAccountName: parsed.depositBankAccountName,
     depositPackages: parsed.depositPackages,
+    indirectReferralBonus: parsed.indirectReferralBonus,
+    referralCodePackages: parsed.referralCodePackages,
     updatedAt: Date.now(),
     updatedBy: actor.uid,
   };
@@ -1352,8 +1502,10 @@ export async function adminUpdateCoachBalanceAction(
 
   const oldBalance = coach.balance ?? 0;
   const oldTask = coach.taskBalance ?? 0;
+  // Manual admin adjustments apply to the available balance only; the task
+  // balance is a separate pool fed exclusively by earnings.
   const newBalance = Math.max(0, oldBalance + delta);
-  const newTask = Math.max(0, oldTask + delta);
+  const newTask = oldTask;
 
   await updateCoach(uid, { balance: newBalance, taskBalance: newTask });
   // Keep the coach's mirror member profile in sync so the balance shown on the

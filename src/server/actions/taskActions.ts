@@ -453,7 +453,8 @@ export async function requestWithdrawalAction(
   if (amount > MAX_WITHDRAWAL) {
     return { ok: false, error: `Maximum withdrawal is ${MAX_WITHDRAWAL}` };
   }
-  if (amount > user.balance) return { ok: false, error: "Insufficient balance" };
+  if (amount > (user.balance ?? 0) + (user.taskBalance ?? 0))
+    return { ok: false, error: "Insufficient balance" };
 
   const platformFee = Math.round(amount * WITHDRAWAL_FEE_PCT);
   const processingFee = Math.round(amount * WITHDRAWAL_PROCESSING_FEE_PCT);
@@ -513,6 +514,8 @@ export async function requestWithdrawalAction(
     bankDetails: bankDetailsSnapshot,
     status: "pending",
     transactionId,
+    fromTaskBalance: fromTask,
+    fromBalance: fromBalance,
     createdAt: now,
   });
   withdrawalId = created.id;

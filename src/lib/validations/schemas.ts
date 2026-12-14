@@ -511,9 +511,43 @@ export const adminUpdateSettingsSchema = z.object({
     )
     .max(12)
     .optional(),
+  indirectReferralBonus: z.number().nonnegative().max(100_000_000).optional(),
+  referralCodePackages: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        label: z.string().min(1).max(60),
+        priceNgn: z.number().int().positive().max(100_000_000),
+        codeCount: z.number().int().positive().max(1000),
+      }),
+    )
+    .max(20)
+    .optional(),
   note: z.string().max(500).optional().or(z.literal("")),
 });
 export type AdminUpdateSettingsInput = z.infer<typeof adminUpdateSettingsSchema>;
+
+export const REFERRAL_CODE_TYPES = ["direct", "indirect"] as const;
+export const referralCodeTypeSchema = z.enum(REFERRAL_CODE_TYPES);
+
+/** A coach asking to buy a pack of referral codes (direct or indirect). */
+export const requestReferralCodePackSchema = z.object({
+  packageId: z.string().min(1, "Choose a package").max(40),
+  type: referralCodeTypeSchema,
+  note: z.string().max(500).optional().or(z.literal("")),
+});
+export type RequestReferralCodePackInput = z.infer<
+  typeof requestReferralCodePackSchema
+>;
+
+/** Admin actioning a coach's referral code request. */
+export const adminReferralRequestActionSchema = z.object({
+  requestId: z.string().min(1).max(120),
+  reason: z.string().max(500).optional().or(z.literal("")),
+});
+export type AdminReferralRequestActionInput = z.infer<
+  typeof adminReferralRequestActionSchema
+>;
 
 export const COACH_STATUSES = ["active", "suspended"] as const;
 export const coachStatusSchema = z.enum(COACH_STATUSES);

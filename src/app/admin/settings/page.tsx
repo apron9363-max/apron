@@ -13,6 +13,7 @@ import {
   Trash2,
   Settings as SettingsIcon,
   Crown,
+  KeyRound,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -23,7 +24,7 @@ import {
   adminGetReferralBonusAction,
   adminUpdateSettingsAction,
 } from "@/server/actions/adminActions";
-import { DEPOSIT_PACKAGES } from "@/lib/constants";
+import { DEPOSIT_PACKAGES, REFERRAL_CODE_PACKAGES } from "@/lib/constants";
 import { formatDateTime, cn } from "@/lib/utils";
 import type { SettingsDoc } from "@/types";
 
@@ -41,8 +42,26 @@ function toPkgRows(
   }));
 }
 
+type RefPkgRow = { id: string; label: string; price: string; count: string };
+
+function toRefPkgRows(
+  list?:
+    | Array<{ id: string; label: string; priceNgn: number; codeCount: number }>
+    | null,
+): RefPkgRow[] {
+  const src =
+    Array.isArray(list) && list.length > 0 ? list : REFERRAL_CODE_PACKAGES;
+  return src.map((p) => ({
+    id: p.id,
+    label: p.label,
+    price: String(p.priceNgn),
+    count: String(p.codeCount),
+  }));
+}
+
 type FormState = {
   referralBonus: string;
+  indirectReferralBonus: string;
   withdrawalFeePct: string;
   withdrawalProcessingFeePct: string;
   minWithdrawal: string;
@@ -57,6 +76,7 @@ type FormState = {
 
 const DEFAULTS: FormState = {
   referralBonus: "500",
+  indirectReferralBonus: "250",
   withdrawalFeePct: "0.05",
   withdrawalProcessingFeePct: "0.01",
   minWithdrawal: "1000",
@@ -74,6 +94,8 @@ export default function AdminSettingsClient() {
   const [initial, setInitial] = useState<FormState>(DEFAULTS);
   const [pkgs, setPkgs] = useState<PkgRow[]>([]);
   const [initialPkgs, setInitialPkgs] = useState<PkgRow[]>([]);
+  const [refPkgs, setRefPkgs] = useState<RefPkgRow[]>([]);
+  const [initialRefPkgs, setInitialRefPkgs] = useState<RefPkgRow[]>([]);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [updatedBy, setUpdatedBy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,6 +114,9 @@ export default function AdminSettingsClient() {
         const s = (res.settings ?? {}) as SettingsDoc;
         const next: FormState = {
           referralBonus: String(s.referralBonus ?? DEFAULTS.referralBonus),
+          indirectReferralBonus: String(
+            s.indirectReferralBonus ?? DEFAULTS.indirectReferralBonus,
+          ),
           withdrawalFeePct: String(s.withdrawalFeePct ?? DEFAULTS.withdrawalFeePct),
           withdrawalProcessingFeePct: String(
             s.withdrawalProcessingFeePct ?? DEFAULTS.withdrawalProcessingFeePct,
@@ -116,6 +141,9 @@ export default function AdminSettingsClient() {
         const nextPkgs = toPkgRows(s.depositPackages);
         setPkgs(nextPkgs);
         setInitialPkgs(nextPkgs);
+        const nextRefPkgs = toRefPkgRows(s.referralCodePackages);
+        setRefPkgs(nextRefPkgs);
+        setInitialRefPkgs(nextRefPkgs);
         setUpdatedAt(s.updatedAt ?? null);
         setUpdatedBy(s.updatedBy ?? null);
       }
@@ -126,6 +154,7 @@ export default function AdminSettingsClient() {
 
   const dirty =
     form.referralBonus !== initial.referralBonus ||
+    form.indirectReferralBonus !== initial.indirectReferralBonus ||
     form.withdrawalFeePct !== initial.withdrawalFeePct ||
     form.withdrawalProcessingFeePct !== initial.withdrawalProcessingFeePct ||
     form.minWithdrawal !== initial.minWithdrawal ||
@@ -135,9 +164,10 @@ export default function AdminSettingsClient() {
     form.depositBankName !== initial.depositBankName ||
     form.depositBankAccountNumber !== initial.depositBankAccountNumber ||
     form.depositBankAccountName !== initial.depositBankAccountName ||
-    JSON.stringify(pkgs) !== JSON.stringify(initialPkgs);
+    JSON.stringify(pkgs) !== JSON.stringify(initialPkgs) ||
+    JSON.stringify(refPkgs) !== JSON.stringify(initialRefPkgs);
 
-  const validation = validate(form, pkgs);
+  const validation = validate(form, pkgs, refPkgs);
 
   async function handleSave() {
     if (!validation.ok) {
@@ -146,7 +176,7 @@ export default function AdminSettingsClient() {
     }
     setSaving(true);
     const payload: any = {};
-    (["referralBonus", "withdrawalFeePct", "withdrawalProcessingFeePct",
+    (["referralBonus", "indirectReferralBonus", "withdrawalFeePct", "withdrawalProcessingFeePct",
       "minWithdrawal", "maxWithdrawal", "duplicateWithdrawalWindowMs", "maxBankAccounts"] as const).forEach(
       (k) => {
         if (form[k] !== initial[k]) payload[k] = Number(form[k]);
@@ -164,6 +194,14 @@ export default function AdminSettingsClient() {
         label: r.label.trim(),
         priceNgn: Number(r.price),
         coins: Number(r.coins),
+      }));
+    }
+    if (JSON.stringify(refPkgs) !== JSON.stringify(initialRefPkgs)) {
+      payload.referralCodePackages = refPkgs.map((r) => ({
+        id: r.id,
+        label: r.label.trim(),
+        priceNgn: Number(r.price),
+        codeCount: Number(r.count),
       }));
     }
     const res = (await adminUpdateSettingsAction(payload)) as any;
@@ -245,9 +283,15 @@ export default function AdminSettingsClient() {
           <CardContent className="space-y-3">
             <NumField
               label="Referral bonus (SBC)"
-              sub="Credited to referrer on referee's first purchase."
+              sub="Direct (level-1): credited to referrer on referee's first purchase."
               value={form.referralBonus}
               onChange={(v) => setForm({ ...form, referralBonus: v })}
+            />
+            <NumField
+              label="Indirect referral bonus (SBC)"
+              sub="Level-2: credited when a referral's own recruit verifies. Usually lower than the direct bonus."
+              value={form.indirectReferralBonus}
+              onChange={(v) => setForm({ ...form, indirectReferralBonus: v })}
             />
           </CardContent>
         </Card>
@@ -442,6 +486,102 @@ export default function AdminSettingsClient() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
+              <KeyRound size={16} />
+            </span>
+            <div>
+              <CardTitle>Referral code packs</CardTitle>
+              <p className="mt-0.5 text-xs text-white/60">
+                Packs coaches can buy. Each pack grants single-use codes (direct
+                or indirect) once an admin confirms payment.
+              </p>
+            </div>
+            <div className="ml-auto">
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() =>
+                  setRefPkgs([
+                    ...refPkgs,
+                    {
+                      id: `ref-${Math.random().toString(36).slice(2, 8)}`,
+                      label: "New pack",
+                      price: "",
+                      count: "",
+                    },
+                  ])
+                }
+              >
+                <Plus size={12} /> Add pack
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {refPkgs.length === 0 ? (
+              <div className="text-xs text-white/50 py-4 text-center">
+                No referral code packs configured yet.
+              </div>
+            ) : (
+              refPkgs.map((row, i) => (
+                <div
+                  key={row.id}
+                  className="grid grid-cols-1 gap-2 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-end rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                >
+                  <Input
+                    label="Label"
+                    value={row.label}
+                    onChange={(e) =>
+                      setRefPkgs(
+                        refPkgs.map((r, idx) =>
+                          idx === i ? { ...r, label: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    label="Price (₦)"
+                    inputMode="numeric"
+                    value={row.price}
+                    onChange={(e) =>
+                      setRefPkgs(
+                        refPkgs.map((r, idx) =>
+                          idx === i
+                            ? { ...r, price: e.target.value.replace(/[^0-9]/g, "") }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    label="Codes in pack"
+                    inputMode="numeric"
+                    value={row.count}
+                    onChange={(e) =>
+                      setRefPkgs(
+                        refPkgs.map((r, idx) =>
+                          idx === i
+                            ? { ...r, count: e.target.value.replace(/[^0-9]/g, "") }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label="Remove pack"
+                    onClick={() => setRefPkgs(refPkgs.filter((_, idx) => idx !== i))}
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex-row items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <Shield size={16} />
             </span>
             <div>
@@ -497,11 +637,17 @@ export default function AdminSettingsClient() {
   );
 }
 
-function validate(form: FormState, pkgs: PkgRow[]): { ok: boolean; errors: string[] } {
+function validate(
+  form: FormState,
+  pkgs: PkgRow[],
+  refPkgs: RefPkgRow[],
+): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
   const num = (s: string) => Number(s);
   if (!isFinite(num(form.referralBonus)) || num(form.referralBonus) < 0)
     errors.push("Referral bonus must be a number >= 0.");
+  if (!isFinite(num(form.indirectReferralBonus)) || num(form.indirectReferralBonus) < 0)
+    errors.push("Indirect referral bonus must be a number >= 0.");
   const fee = num(form.withdrawalFeePct);
   const pfee = num(form.withdrawalProcessingFeePct);
   if (!isFinite(fee) || fee < 0 || fee >= 1) errors.push("Platform fee must be between 0 and 1 (e.g. 0.05 for 5%).");
@@ -536,6 +682,20 @@ function validate(form: FormState, pkgs: PkgRow[]): { ok: boolean; errors: strin
       errors.push(`Package ${i + 1}: coins must be a positive whole number.`);
     if (seenIds.has(r.id)) errors.push(`Package ${i + 1}: duplicate id.`);
     seenIds.add(r.id);
+  });
+  if (refPkgs.length === 0) errors.push("Add at least one referral code pack.");
+  const seenRefIds = new Set<string>();
+  refPkgs.forEach((r, i) => {
+    const label = r.label.trim();
+    const price = Number(r.price);
+    const count = Number(r.count);
+    if (!label) errors.push(`Code pack ${i + 1}: label is required.`);
+    if (!isFinite(price) || price <= 0 || !Number.isInteger(price))
+      errors.push(`Code pack ${i + 1}: price must be a positive whole number.`);
+    if (!isFinite(count) || count <= 0 || !Number.isInteger(count))
+      errors.push(`Code pack ${i + 1}: code count must be a positive whole number.`);
+    if (seenRefIds.has(r.id)) errors.push(`Code pack ${i + 1}: duplicate id.`);
+    seenRefIds.add(r.id);
   });
   return { ok: errors.length === 0, errors };
 }

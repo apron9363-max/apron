@@ -105,6 +105,11 @@ export interface UserDoc {
   referralSignups?: number;
   referralsCount?: number;
   /**
+   * How this member was referred, set at registration from the code they used.
+   * "indirect" earns the referrer a reduced level-2 commission.
+   */
+  referredByType?: ReferralCodeType;
+  /**
    * True for the mirror profile document created for a coach so they share the
    * same dashboard, wallet, and task features as regular members.
    */
@@ -137,6 +142,58 @@ export interface CoachEmailResult {
   sent: boolean;
   skipped?: boolean;
   error?: string;
+}
+
+/** Referral codes come in two flavours: direct (level-1) and indirect (level-2). */
+export type ReferralCodeType = "direct" | "indirect";
+
+export type ReferralRequestStatus = "pending" | "paid" | "sent" | "rejected";
+
+/**
+ * A single-use referral code a coach owns (issued from a purchased pack). The
+ * document id is the code itself, so redeeming a code is a cheap doc lookup.
+ */
+export interface ReferralCodeDoc {
+  id: string;
+  code: string;
+  /** Coach who owns and shares this code. */
+  ownerUid: string;
+  ownerName: string;
+  type: ReferralCodeType;
+  /** Request that produced this code, when it came from a coach code pack. */
+  requestId?: string;
+  /** Member uid who redeemed the code at registration. */
+  usedBy?: string;
+  usedAt?: number;
+  status: "active" | "used";
+  createdAt: number;
+}
+
+/** A coach's request to buy a pack of referral codes, actioned by an admin. */
+export interface ReferralRequestDoc {
+  id: string;
+  coachUid: string;
+  coachName: string;
+  coachEmail: string;
+  packageId: string;
+  packageLabel: string;
+  /** Price (NGN) the coach pays by bank transfer for the pack. */
+  priceNgn: number;
+  codeCount: number;
+  type: ReferralCodeType;
+  status: ReferralRequestStatus;
+  note?: string;
+  /** Set when an admin confirms the manual payment has been received. */
+  paymentConfirmedBy?: string;
+  paymentConfirmedAt?: number;
+  /** Set when the codes are generated and delivered to the coach. */
+  sentBy?: string;
+  sentAt?: number;
+  /** Codes generated when the request is fulfilled. */
+  codes?: string[];
+  rejectReason?: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface TaskDoc {
@@ -183,6 +240,10 @@ export interface WithdrawalDoc {
   rejectReason?: string;
   note?: string;
   transactionId?: string;
+  /** Amount deducted from taskBalance when the request was made (for exact refunds). */
+  fromTaskBalance?: number;
+  /** Amount deducted from the available balance when the request was made. */
+  fromBalance?: number;
   createdAt: number;
   processedAt?: number;
 }
@@ -268,6 +329,9 @@ export type AdminAuditAction =
   | "coach.set_status"
   | "coach.update_balance"
   | "coach.generate_referral_code"
+  | "coach.referral_confirm_payment"
+  | "coach.referral_send_codes"
+  | "coach.referral_reject"
   | "coach.delete";
 
 export interface AdminAuditLog {
@@ -359,6 +423,15 @@ export interface SettingsDoc {
   depositBankAccountName?: string;
   /** Admin-managed fixed coin packages. Falls back to defaults when empty. */
   depositPackages?: Array<{ id: string; label: string; priceNgn: number; coins: number }>;
+  /** SBC credited to the referrer for a level-2 (indirect) referral. */
+  indirectReferralBonus?: number;
+  /** Admin-managed referral code packs coaches can buy. Falls back to defaults. */
+  referralCodePackages?: Array<{
+    id: string;
+    label: string;
+    priceNgn: number;
+    codeCount: number;
+  }>;
   updatedAt?: number;
   updatedBy?: string;
 }

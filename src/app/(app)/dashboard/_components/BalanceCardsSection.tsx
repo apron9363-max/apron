@@ -46,7 +46,7 @@ export function BalanceCardsSection({
           sublabel={formatAPN(balance)}
           valueClassName="text-gradient-gold"
           trend={availableTrend}
-          tooltip="Spendable balance in your local currency. Use for tasks & withdrawals."
+          tooltip="Funds from coin purchases and admin credits. Withdrawals draw from your Task Balance first, then here."
           sparklineData={sparklineData}
           sparklineColor="#FFC400"
         />
@@ -56,7 +56,7 @@ export function BalanceCardsSection({
           icon={<Coins size={18} />}
           iconColor="text-sherryblossom-pink"
           sublabel={formatAPN(taskBalance)}
-          tooltip="Reserved for task submissions."
+          tooltip="Earnings from tasks, quizzes, hourly accrual and referrals. Withdrawals draw from here first."
         />
         <StatCard
           label="Pending (Unpaid)"

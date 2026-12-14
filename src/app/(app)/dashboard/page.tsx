@@ -10,6 +10,7 @@ import { DashboardHero } from "./_components/DashboardHero";
 import { HourlyRateCard } from "./_components/HourlyRateCard";
 import { BalanceCardsSection } from "./_components/BalanceCardsSection";
 import { ReferralCardSection } from "./_components/ReferralCardSection";
+import { CoachReferralCodesSection } from "./_components/CoachReferralCodesSection";
 import { QuickLinksSection } from "./_components/QuickLinksSection";
 import { RecentActivitySection } from "./_components/RecentActivitySection";
 
@@ -70,6 +71,8 @@ export default async function DashboardPage() {
         user={user}
         referralSignupsCount={referralSignupsCount}
       />
+
+      {user.isCoach ? <CoachReferralCodesSection /> : null}
 
       <QuickLinksSection initial={quickLinks} userId={user.uid} />
 

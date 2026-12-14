@@ -22,6 +22,8 @@ import {
   getSettings,
   getPlan,
   listPlans,
+  getReferralCode,
+  markReferralCodeUsed,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import {
@@ -34,7 +36,7 @@ import {
   COLLECTIONS,
   isRegistrationPlan,
 } from "@/lib/constants";
-import type { CoachDoc, EarningDoc, UserDoc } from "@/types";
+import type { CoachDoc, EarningDoc, ReferralCodeType, UserDoc } from "@/types";
 import type { FieldValue as FV } from "firebase-admin/firestore";
 import { verifySessionCookie, createSessionCookie, clearSessionCookie } from "@/lib/server/session";
 import {
@@ -78,25 +80,45 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
 
   let referredByUid: string | null = null;
   let coachReferrerUid: string | null = null;
+  let referredByType: ReferralCodeType = "direct";
+  // Coach-issued pack codes are single-use and must be marked consumed once the
+  // account is created.
+  let packCodeToConsume: string | null = null;
   if (referralCode && referralCode.trim()) {
     const code = referralCode.trim();
-    // A referral code may belong to an approved coach (its own collection).
-    const coach = await getCoachByReferralCode(code);
-    if (coach) {
-      if (coach.status !== "active") {
+    // Coach-issued pack codes live in their own collection and carry a
+    // direct / indirect (level-1 / level-2) type.
+    const packCode = await getReferralCode(code);
+    if (packCode) {
+      if (packCode.status === "used") {
         return {
           ok: false,
-          error: { referralCode: ["This coach's referral code is not active"] },
+          error: { referralCode: ["This referral code has already been used"] },
         };
       }
-      referredByUid = coach.uid;
-      coachReferrerUid = coach.uid;
+      referredByUid = packCode.ownerUid;
+      coachReferrerUid = packCode.ownerUid;
+      referredByType = packCode.type;
+      packCodeToConsume = code;
     } else {
-      const referrer = await getUserByReferralCode(code);
-      if (!referrer) {
-        return { ok: false, error: { referralCode: ["Invalid referral code"] } };
+      // A referral code may belong to an approved coach (its own collection).
+      const coach = await getCoachByReferralCode(code);
+      if (coach) {
+        if (coach.status !== "active") {
+          return {
+            ok: false,
+            error: { referralCode: ["This coach's referral code is not active"] },
+          };
+        }
+        referredByUid = coach.uid;
+        coachReferrerUid = coach.uid;
+      } else {
+        const referrer = await getUserByReferralCode(code);
+        if (!referrer) {
+          return { ok: false, error: { referralCode: ["Invalid referral code"] } };
+        }
+        referredByUid = referrer.uid;
       }
-      referredByUid = referrer.uid;
     }
   }
 
@@ -157,6 +179,7 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       apnRate: starter.apnRate,
       referredBy: referredByUid,
       referralPaidOut: false,
+      ...(referredByUid ? { referredByType } : {}),
       ...(requestedPlan ? { requestedPlan } : {}),
       bankDetails: null,
       status: "active",
@@ -167,6 +190,10 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
 
     if (coachReferrerUid) {
       await incrementCoachReferrals(coachReferrerUid);
+    }
+
+    if (packCodeToConsume) {
+      await markReferralCodeUsed(packCodeToConsume, userRecord.uid);
     }
 
     return {
@@ -288,7 +315,11 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
   const referrerUid = user.referredBy;
 
   const settings = await getSettings();
-  const bonus = settings?.referralBonus ?? DEFAULT_REFERRAL_BONUS;
+  const baseBonus = settings?.referralBonus ?? DEFAULT_REFERRAL_BONUS;
+  // Indirect (level-2) referrals earn the referrer a reduced commission.
+  const indirectBonus =
+    settings?.indirectReferralBonus ?? Math.round(baseBonus / 2);
+  const bonus = user.referredByType === "indirect" ? indirectBonus : baseBonus;
 
   const db = getAdminDb();
   const earningId = `referral-${uid}`;
@@ -317,17 +348,16 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
       if (coachSnap.exists) {
         // The referrer is a coach. The commission accrues on their `coaches`
         // doc; also mirror it onto the member profile so the unified dashboard
-        // balance stays consistent.
+        // balance stays consistent. Referral commission is an earning, so it
+        // accrues to the Task Balance (kept distinct from the available balance).
         const coach = coachSnap.data() as Pick<CoachDoc, "balance" | "taskBalance">;
         tx.update(coachRef, {
-          balance: (coach.balance ?? 0) + bonus,
           taskBalance: (coach.taskBalance ?? 0) + bonus,
           updatedAt: now,
         });
         if (referrerSnap.exists) {
           const mirror = referrerSnap.data() as Pick<UserDoc, "balance" | "taskBalance">;
           tx.update(referrerRef, {
-            balance: (mirror.balance ?? 0) + bonus,
             taskBalance: (mirror.taskBalance ?? 0) + bonus,
             updatedAt: now,
           });
@@ -335,7 +365,6 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
       } else if (referrerSnap.exists) {
         const referrerDoc = referrerSnap.data() as Pick<UserDoc, "balance" | "taskBalance">;
         tx.update(referrerRef, {
-          balance: (referrerDoc.balance ?? 0) + bonus,
           taskBalance: (referrerDoc.taskBalance ?? 0) + bonus,
           updatedAt: now,
         });
@@ -604,15 +633,25 @@ export async function createUserDocOnSignupAction(input: {
   const { uid, name, email, phone, referralCode } = parsed.data;
   let referredByUid: string | null = null;
   let coachReferrerUid: string | null = null;
+  let referredByType: ReferralCodeType = "direct";
+  let packCodeToConsume: string | null = null;
   if (referralCode && referralCode.trim()) {
     const code = referralCode.trim();
-    const coach = await getCoachByReferralCode(code);
-    if (coach && coach.status === "active") {
-      referredByUid = coach.uid;
-      coachReferrerUid = coach.uid;
+    const packCode = await getReferralCode(code);
+    if (packCode && packCode.status !== "used") {
+      referredByUid = packCode.ownerUid;
+      coachReferrerUid = packCode.ownerUid;
+      referredByType = packCode.type;
+      packCodeToConsume = code;
     } else {
-      const referrer = await getUserByReferralCode(code);
-      if (referrer) referredByUid = referrer.uid;
+      const coach = await getCoachByReferralCode(code);
+      if (coach && coach.status === "active") {
+        referredByUid = coach.uid;
+        coachReferrerUid = coach.uid;
+      } else {
+        const referrer = await getUserByReferralCode(code);
+        if (referrer) referredByUid = referrer.uid;
+      }
     }
   }
   const existing = await getUser(uid);
@@ -631,6 +670,7 @@ export async function createUserDocOnSignupAction(input: {
     apnRate: 0,
     referredBy: referredByUid,
     referralPaidOut: false,
+    ...(referredByUid ? { referredByType } : {}),
     bankDetails: null,
     status: "active",
     emailVerified: false,
@@ -639,6 +679,9 @@ export async function createUserDocOnSignupAction(input: {
   });
   if (coachReferrerUid) {
     await incrementCoachReferrals(coachReferrerUid);
+  }
+  if (packCodeToConsume) {
+    await markReferralCodeUsed(packCodeToConsume, uid);
   }
   return { ok: true, uid };
 }

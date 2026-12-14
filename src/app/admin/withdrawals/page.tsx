@@ -490,9 +490,10 @@ export default function AdminWithdrawalsClient() {
             </div>
             <FormAlert variant="warning">
               <div>
-                Both <code className="text-white px-1 rounded bg-white/10">balance</code> and{" "}
-                <code className="text-white px-1 rounded bg-white/10">taskBalance</code> will be
-                increased by the original withdrawal amount to restore what was deducted.
+                The originally deducted amounts will be restored exactly — back
+                to <code className="text-white px-1 rounded bg-white/10">taskBalance</code> and{" "}
+                <code className="text-white px-1 rounded bg-white/10">balance</code> in the same
+                split they were taken from.
               </div>
             </FormAlert>
             <Textarea

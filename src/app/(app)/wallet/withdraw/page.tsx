@@ -113,7 +113,9 @@ export default function WithdrawPageClient() {
     load();
   }, [load]);
 
-  const balance = user?.balance ?? 0;
+  // Withdrawable funds span both pools: the task balance (earnings) and the
+  // available balance. The task balance is drawn first on the server.
+  const balance = (user?.balance ?? 0) + (user?.taskBalance ?? 0);
 
   useEffect(() => {
     if (!amountInput) {
@@ -218,7 +220,7 @@ export default function WithdrawPageClient() {
             <Banknote size={20} className="text-sherryblossom-gold" /> Withdraw
           </h1>
           <p className="text-xs text-white/60 mt-0.5">
-            Available: <span className="text-white font-semibold">{formatAPN(balance)} · {formatDualCurrencyLine(balance, country)}</span>
+            Withdrawable: <span className="text-white font-semibold">{formatAPN(balance)} · {formatDualCurrencyLine(balance, country)}</span>
           </p>
         </div>
       </div>

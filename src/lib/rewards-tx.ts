@@ -36,7 +36,6 @@ export type RewardTaskOpts = {
   submissionId?: string;
   earningReferenceId: string;
   note?: string;
-  skipTaskBalance?: boolean;
 };
 
 export async function rewardUserForTaskTx(opts: RewardTaskOpts): Promise<{
@@ -79,10 +78,11 @@ export async function rewardUserForTaskTx(opts: RewardTaskOpts): Promise<{
     };
     tx.set(earningRef, earningDoc);
 
-    const newBalance = (user.balance ?? 0) + opts.amount;
-    const newTaskBalance = opts.skipTaskBalance
-      ? user.taskBalance ?? 0
-      : (user.taskBalance ?? 0) + opts.amount;
+    // Task/quiz/hourly rewards accrue to the Task Balance only. The available
+    // balance is a separate pool (coin purchases + admin credits); the two are
+    // never coupled so they stay distinct.
+    const newBalance = user.balance ?? 0;
+    const newTaskBalance = (user.taskBalance ?? 0) + opts.amount;
 
     await updateUserBalanceTx(tx, opts.uid, {
       balance: newBalance,

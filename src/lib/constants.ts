@@ -14,6 +14,8 @@ export const COLLECTIONS = {
   coaches: "coaches",
   deposits: "deposits",
   notifications: "notifications",
+  referral_codes: "referral_codes",
+  referral_requests: "referral_requests",
 } as const;
 
 export const DEFAULT_REFERRAL_BONUS = Number(
@@ -84,6 +86,36 @@ export function resolveDepositPackages(
   list?: DepositPackage[] | null,
 ): DepositPackage[] {
   return Array.isArray(list) && list.length > 0 ? list : [...DEPOSIT_PACKAGES];
+}
+
+export type ReferralCodePackage = {
+  id: string;
+  label: string;
+  /** Price the coach pays by bank transfer, in NGN. */
+  priceNgn: number;
+  /** Number of single-use referral codes included in the pack. */
+  codeCount: number;
+};
+
+/** Default referral code packs coaches can buy (e.g. 10 codes for ₦50,000). */
+export const REFERRAL_CODE_PACKAGES: readonly ReferralCodePackage[] = [
+  { id: "ref-10", label: "10 referral codes", priceNgn: 50_000, codeCount: 10 },
+] as const;
+
+/** Resolve the active packs: admin-managed list when present, else defaults. */
+export function resolveReferralCodePackages(
+  list?: ReferralCodePackage[] | null,
+): ReferralCodePackage[] {
+  return Array.isArray(list) && list.length > 0
+    ? list
+    : [...REFERRAL_CODE_PACKAGES];
+}
+
+export function findReferralCodePackage(
+  id: string,
+  list?: ReferralCodePackage[] | null,
+): ReferralCodePackage | undefined {
+  return resolveReferralCodePackages(list).find((p) => p.id === id);
 }
 
 export const PLAN_IDS = {

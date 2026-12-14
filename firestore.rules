@@ -63,6 +63,21 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Single-use referral codes issued to coaches when they buy a pack. Codes
+    // are created/consumed through server actions (Admin SDK); clients only
+    // read. A coach may read the codes they own; admins may read all.
+    match /referral_codes/{code} {
+      allow read: if isSignedIn() && (resource.data.ownerUid == uid() || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // A coach's request to buy a referral code pack. Coaches submit requests
+    // and read their own; only admins confirm payment and send the codes.
+    match /referral_requests/{requestId} {
+      allow read: if isSignedIn() && (resource.data.coachUid == uid() || isAdmin());
+      allow write: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
