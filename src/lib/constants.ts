@@ -22,6 +22,14 @@ export const DEFAULT_REFERRAL_BONUS = Number(
   process.env.DEFAULT_REFERRAL_BONUS ?? 50,
 );
 
+/**
+ * Small override credited to the coach who supplied an indirect referral code.
+ * Kept lower than the indirect referral bonus, which the link owner earns.
+ */
+export const DEFAULT_COACH_INDIRECT_BONUS = Number(
+  process.env.DEFAULT_COACH_INDIRECT_BONUS ?? 100,
+);
+
 export const WITHDRAWAL_FEE_PCT = Number(
   process.env.WITHDRAWAL_FEE_PCT ?? 0.05,
 );

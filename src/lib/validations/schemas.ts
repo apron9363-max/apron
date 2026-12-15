@@ -54,6 +54,12 @@ export const registerSchema = z.object({
     .string()
     .min(1, "Referral code is required")
     .max(16, "Referral code is too long"),
+  /**
+   * The owner of the referral link the visitor arrived through (`?ref_name=`).
+   * Required to attribute an indirect code: the link owner earns the main
+   * commission while the coach who supplied the code earns a small override.
+   */
+  referrerName: z.string().max(80).optional(),
   planId: z
     .string()
     .min(1, "Please select a plan to continue")
@@ -513,6 +519,7 @@ export const adminUpdateSettingsSchema = z.object({
     .max(12)
     .optional(),
   indirectReferralBonus: z.number().nonnegative().max(100_000_000).optional(),
+  coachIndirectBonus: z.number().nonnegative().max(100_000_000).optional(),
   referralCodePackages: z
     .array(
       z.object({

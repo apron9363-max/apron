@@ -1306,6 +1306,7 @@ export async function adminUpdateSettingsAction(
     depositBankAccountName: parsed.depositBankAccountName,
     depositPackages: parsed.depositPackages,
     indirectReferralBonus: parsed.indirectReferralBonus,
+    coachIndirectBonus: parsed.coachIndirectBonus,
     referralCodePackages: parsed.referralCodePackages,
     updatedAt: Date.now(),
     updatedBy: actor.uid,

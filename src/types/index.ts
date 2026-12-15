@@ -110,6 +110,12 @@ export interface UserDoc {
    */
   referredByType?: ReferralCodeType;
   /**
+   * For indirect referrals: the coach who supplied the indirect code. The link
+   * owner (`referredBy`) earns the main bonus and this coach earns a small
+   * override commission.
+   */
+  referredByCoach?: string | null;
+  /**
    * True for the mirror profile document created for a coach so they share the
    * same dashboard, wallet, and task features as regular members.
    */
@@ -425,6 +431,11 @@ export interface SettingsDoc {
   depositPackages?: Array<{ id: string; label: string; priceNgn: number; coins: number }>;
   /** SBC credited to the referrer for a level-2 (indirect) referral. */
   indirectReferralBonus?: number;
+  /**
+   * Small SBC override credited to the coach who supplied an indirect code,
+   * alongside the link owner's `indirectReferralBonus`.
+   */
+  coachIndirectBonus?: number;
   /** Admin-managed referral code packs coaches can buy. Falls back to defaults. */
   referralCodePackages?: Array<{
     id: string;

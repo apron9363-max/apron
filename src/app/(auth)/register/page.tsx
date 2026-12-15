@@ -153,7 +153,10 @@ function RegisterContent() {
       setSubmitting(true);
       setServerError(null);
       try {
-        const result = await registerUserAction(v);
+        const result = await registerUserAction({
+          ...v,
+          referrerName: refNameFromUrl || undefined,
+        });
         if (!result.ok) {
           const fieldErr = result.error as Record<string, string[]>;
           if (fieldErr) {
@@ -223,7 +226,7 @@ function RegisterContent() {
         setSubmitting(false);
       }
     },
-    [setError, router],
+    [setError, router, refNameFromUrl],
   );
 
   return (

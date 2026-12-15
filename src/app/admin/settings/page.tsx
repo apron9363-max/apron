@@ -62,6 +62,7 @@ function toRefPkgRows(
 type FormState = {
   referralBonus: string;
   indirectReferralBonus: string;
+  coachIndirectBonus: string;
   withdrawalFeePct: string;
   withdrawalProcessingFeePct: string;
   minWithdrawal: string;
@@ -77,6 +78,7 @@ type FormState = {
 const DEFAULTS: FormState = {
   referralBonus: "500",
   indirectReferralBonus: "250",
+  coachIndirectBonus: "100",
   withdrawalFeePct: "0.05",
   withdrawalProcessingFeePct: "0.01",
   minWithdrawal: "1000",
@@ -117,6 +119,9 @@ export default function AdminSettingsClient() {
           indirectReferralBonus: String(
             s.indirectReferralBonus ?? DEFAULTS.indirectReferralBonus,
           ),
+          coachIndirectBonus: String(
+            s.coachIndirectBonus ?? DEFAULTS.coachIndirectBonus,
+          ),
           withdrawalFeePct: String(s.withdrawalFeePct ?? DEFAULTS.withdrawalFeePct),
           withdrawalProcessingFeePct: String(
             s.withdrawalProcessingFeePct ?? DEFAULTS.withdrawalProcessingFeePct,
@@ -155,6 +160,7 @@ export default function AdminSettingsClient() {
   const dirty =
     form.referralBonus !== initial.referralBonus ||
     form.indirectReferralBonus !== initial.indirectReferralBonus ||
+    form.coachIndirectBonus !== initial.coachIndirectBonus ||
     form.withdrawalFeePct !== initial.withdrawalFeePct ||
     form.withdrawalProcessingFeePct !== initial.withdrawalProcessingFeePct ||
     form.minWithdrawal !== initial.minWithdrawal ||
@@ -176,7 +182,7 @@ export default function AdminSettingsClient() {
     }
     setSaving(true);
     const payload: any = {};
-    (["referralBonus", "indirectReferralBonus", "withdrawalFeePct", "withdrawalProcessingFeePct",
+    (["referralBonus", "indirectReferralBonus", "coachIndirectBonus", "withdrawalFeePct", "withdrawalProcessingFeePct",
       "minWithdrawal", "maxWithdrawal", "duplicateWithdrawalWindowMs", "maxBankAccounts"] as const).forEach(
       (k) => {
         if (form[k] !== initial[k]) payload[k] = Number(form[k]);
@@ -289,9 +295,15 @@ export default function AdminSettingsClient() {
             />
             <NumField
               label="Indirect referral bonus (SBC)"
-              sub="Level-2: credited when a referral's own recruit verifies. Usually lower than the direct bonus."
+              sub="Level-2: credited to the member whose referral link brought in the new user (indirect code). Usually lower than the direct bonus."
               value={form.indirectReferralBonus}
               onChange={(v) => setForm({ ...form, indirectReferralBonus: v })}
+            />
+            <NumField
+              label="Coach indirect override (SBC)"
+              sub="Small extra credited to the coach who supplied the indirect code used by a member's link."
+              value={form.coachIndirectBonus}
+              onChange={(v) => setForm({ ...form, coachIndirectBonus: v })}
             />
           </CardContent>
         </Card>
@@ -648,6 +660,8 @@ function validate(
     errors.push("Referral bonus must be a number >= 0.");
   if (!isFinite(num(form.indirectReferralBonus)) || num(form.indirectReferralBonus) < 0)
     errors.push("Indirect referral bonus must be a number >= 0.");
+  if (!isFinite(num(form.coachIndirectBonus)) || num(form.coachIndirectBonus) < 0)
+    errors.push("Coach indirect override must be a number >= 0.");
   const fee = num(form.withdrawalFeePct);
   const pfee = num(form.withdrawalProcessingFeePct);
   if (!isFinite(fee) || fee < 0 || fee >= 1) errors.push("Platform fee must be between 0 and 1 (e.g. 0.05 for 5%).");

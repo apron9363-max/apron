@@ -753,6 +753,7 @@ export async function getSettings(): Promise<SettingsDoc> {
       depositBankAccountName: raw.depositBankAccountName,
       depositPackages: raw.depositPackages,
       indirectReferralBonus: raw.indirectReferralBonus,
+      coachIndirectBonus: raw.coachIndirectBonus,
       referralCodePackages: raw.referralCodePackages,
     };
     return merged;
