@@ -226,15 +226,15 @@ export async function updateUserBankDetailsAction(
 }
 
 /**
- * Let the signed-in member or coach edit their own username and phone number.
- * Usernames are the login handle, so they must stay unique across members and
- * coaches — the check excludes this account's own documents (coaches have both
- * a `users` mirror and a `coaches` record carrying the same username).
+ * Let the signed-in member or coach edit their own full name, username and phone
+ * number. Usernames are the login handle, so they must stay unique across members
+ * and coaches — the check excludes this account's own documents (coaches have
+ * both a `users` mirror and a `coaches` record carrying the same username).
  */
 export async function updateMyProfileAction(
   input: z.infer<typeof profileUpdateSchema>,
 ): Promise<
-  | { ok: true; username: string; phone: string }
+  | { ok: true; name: string; username: string; phone: string }
   | { ok: false; fieldErrors: Record<string, string[]> }
   | { ok: false; error: string }
 > {
@@ -246,6 +246,7 @@ export async function updateMyProfileAction(
     return { ok: false, fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
+  const name = parsed.data.name.trim();
   const normalizedUsername = parsed.data.username.trim().toLowerCase();
   const phone = parsed.data.phone.trim();
 
@@ -260,13 +261,20 @@ export async function updateMyProfileAction(
     return { ok: false, fieldErrors: { username: ["This username is already taken"] } };
   }
 
-  await updateUser(session.uid, { username: normalizedUsername, phone });
+  await updateUser(session.uid, { name, username: normalizedUsername, phone });
 
   // Coaches also live in the `coaches` collection; keep it in sync so username
   // sign-in and the admin console still resolve.
   const coach = await getCoach(session.uid);
   if (coach) {
-    await updateCoach(session.uid, { username: normalizedUsername, phone });
+    await updateCoach(session.uid, { name, username: normalizedUsername, phone });
+  }
+
+  // Mirror the display name onto the Firebase Auth user (best-effort).
+  try {
+    await getAdminAuth().updateUser(session.uid, { displayName: name });
+  } catch {
+    /* noop */
   }
 
   // Mirror the phone onto the Firebase Auth user (E.164 numbers only).
@@ -279,7 +287,7 @@ export async function updateMyProfileAction(
     }
   }
 
-  return { ok: true, username: normalizedUsername, phone };
+  return { ok: true, name, username: normalizedUsername, phone };
 }
 
 /** Change the signed-in user's password via the Firebase Admin SDK. */

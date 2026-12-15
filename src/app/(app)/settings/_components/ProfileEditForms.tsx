@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -15,6 +16,7 @@ import { signInWithEmailAndPassword } from "@/hooks/useFirebaseAuth";
 
 interface ProfileEditFormsProps {
   email: string;
+  initialName: string;
   initialUsername: string;
   initialPhone: string;
 }
@@ -31,12 +33,15 @@ function toFieldErrors(
 
 export function ProfileEditForms({
   email,
+  initialName,
   initialUsername,
   initialPhone,
 }: ProfileEditFormsProps) {
   const { toast } = useToast();
+  const router = useRouter();
 
-  // ---- Profile (username + phone) ----
+  // ---- Profile (name + username + phone) ----
+  const [name, setName] = React.useState(initialName);
   const [username, setUsername] = React.useState(initialUsername);
   const [phone, setPhone] = React.useState(initialPhone);
   const [savingProfile, setSavingProfile] = React.useState(false);
@@ -49,14 +54,17 @@ export function ProfileEditForms({
     setProfileErrors({});
     setProfileBanner(null);
     try {
-      const res = await updateMyProfileAction({ username, phone });
+      const res = await updateMyProfileAction({ name, username, phone });
       if (!res.ok) {
         if ("fieldErrors" in res) setProfileErrors(toFieldErrors(res.fieldErrors));
         else setProfileBanner(res.error);
         return;
       }
+      setName(res.name);
       setUsername(res.username);
       setPhone(res.phone);
+      // Refresh so the profile header reflects the new name immediately.
+      router.refresh();
       toast({
         variant: "success",
         title: "Profile updated",
@@ -127,6 +135,14 @@ export function ProfileEditForms({
         <CardContent>
           <form onSubmit={onSaveProfile} className="flex flex-col gap-4">
             {profileBanner ? <FormAlert variant="error">{profileBanner}</FormAlert> : null}
+            <Input
+              label="Full name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+              placeholder="e.g. Jane Doe"
+              error={profileErrors.name}
+            />
             <Input
               label="Username"
               value={username}

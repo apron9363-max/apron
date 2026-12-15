@@ -79,6 +79,7 @@ const phoneRules = z
 
 /** Fields a signed-in member or coach may edit on their profile. */
 export const profileUpdateSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(80),
   username: usernameRules,
   phone: phoneRules,
 });

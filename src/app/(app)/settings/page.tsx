@@ -47,6 +47,7 @@ export default async function SettingsPage() {
 
       <ProfileEditForms
         email={user.email}
+        initialName={user.name ?? ""}
         initialUsername={user.username ?? ""}
         initialPhone={user.phone ?? ""}
       />
