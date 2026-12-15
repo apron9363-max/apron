@@ -9,6 +9,7 @@ import { z } from "zod";
 import { Check, Crown, Sparkles, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Select } from "@/components/ui/Select";
 import {
   registerSchema,
@@ -300,9 +301,8 @@ function RegisterContent() {
           error={errors.phone?.message}
           {...register("phone")}
         />
-        <Input
+        <PasswordInput
           label="Password *"
-          type="password"
           placeholder="At least 8 chars, 1 uppercase, 1 number"
           error={errors.password?.message}
           {...register("password")}

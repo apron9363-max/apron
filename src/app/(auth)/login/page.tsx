@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Chrome, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { loginSchema } from "@/lib/validations/schemas";
 import { z } from "zod";
 import {
@@ -220,9 +221,8 @@ function LoginContent() {
           error={errors.identifier?.message}
           {...register("identifier")}
         />
-        <Input
+        <PasswordInput
           label="Password"
-          type="password"
           placeholder="••••••••"
           error={errors.password?.message}
           {...register("password")}

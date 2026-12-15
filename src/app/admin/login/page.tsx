@@ -9,6 +9,7 @@ import { Shield } from "lucide-react";
 import * as z from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { FormAlert } from "@/components/ui/Form";
 import { SherryblossomIcon } from "@/components/icons/SherryblossomIcon";
 
@@ -107,9 +108,8 @@ function AdminLoginContent() {
               error={errors.email?.message}
               {...register("email")}
             />
-            <Input
+            <PasswordInput
               label="Password"
-              type="password"
               placeholder="••••••••"
               autoComplete="current-password"
               error={errors.password?.message}

@@ -7,10 +7,12 @@ export interface InputProps
   hint?: React.ReactNode;
   error?: string;
   wrapperClassName?: string;
+  /** Element pinned to the right inside the field, e.g. a password toggle. */
+  rightElement?: React.ReactNode;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, wrapperClassName, label, hint, error, id, onFocus, ...props }, ref) => {
+  ({ className, wrapperClassName, label, hint, error, id, onFocus, rightElement, ...props }, ref) => {
     const inputId = id ?? props.name;
 
     // Some browsers (and password managers / autofill) highlight the entire
@@ -42,17 +44,25 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {label}
           </label>
         ) : null}
-        <input
-          ref={ref}
-          id={inputId}
-          className={cn(
-            "input-base",
-            error && "border-red-400/70 focus:border-red-400 focus:ring-red-400/50",
-            className,
-          )}
-          onFocus={handleFocus}
-          {...props}
-        />
+        <div className="relative">
+          <input
+            ref={ref}
+            id={inputId}
+            className={cn(
+              "input-base",
+              error && "border-red-400/70 focus:border-red-400 focus:ring-red-400/50",
+              rightElement && "pr-11",
+              className,
+            )}
+            onFocus={handleFocus}
+            {...props}
+          />
+          {rightElement ? (
+            <div className="absolute inset-y-0 right-3 flex items-center">
+              {rightElement}
+            </div>
+          ) : null}
+        </div>
         {hint ? (
           <span className="text-[11px] leading-snug text-white/50">{hint}</span>
         ) : null}

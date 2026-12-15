@@ -4,6 +4,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { FormAlert } from "@/components/ui/Form";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -159,26 +160,23 @@ export function ProfileEditForms({
         <CardContent>
           <form onSubmit={onChangePassword} className="flex flex-col gap-4">
             {passwordBanner ? <FormAlert variant="error">{passwordBanner}</FormAlert> : null}
-            <Input
+            <PasswordInput
               label="Current password"
-              type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               autoComplete="current-password"
               error={passwordErrors.currentPassword}
             />
-            <Input
+            <PasswordInput
               label="New password"
-              type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               autoComplete="new-password"
               hint="At least 8 characters, with one uppercase letter and one number."
               error={passwordErrors.newPassword}
             />
-            <Input
+            <PasswordInput
               label="Confirm new password"
-              type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"
