@@ -284,10 +284,37 @@ export function CoachReferralCodesSection() {
                   </ul>
                 )}
                 {usedCodes.length > 0 ? (
-                  <p className="mt-2 text-xs text-white/40">
-                    {usedCodes.length} code{usedCodes.length === 1 ? "" : "s"}{" "}
-                    already redeemed.
-                  </p>
+                  <ul className="mt-2 space-y-2">
+                    {usedCodes.map((c) => (
+                      <li
+                        key={c.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2
+                            size={14}
+                            className="text-emerald-400"
+                          />
+                          <span className="font-mono text-sm text-white/50 line-through">
+                            {c.code}
+                          </span>
+                          <span
+                            className={cn(
+                              "rounded-full border px-2 py-0.5 text-[10px] uppercase opacity-70",
+                              c.type === "indirect"
+                                ? "border-sky-400/40 bg-sky-500/10 text-sky-300"
+                                : "border-sherryblossom-gold/40 bg-sherryblossom-gold/10 text-sherryblossom-gold",
+                            )}
+                          >
+                            {c.type}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] uppercase text-emerald-300">
+                          <CheckCircle2 size={12} /> Used
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </div>
 

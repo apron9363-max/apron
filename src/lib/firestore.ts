@@ -998,22 +998,56 @@ export async function listReferralCodesByOwner(
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-/** Mark a code as redeemed by a member. No-op if the code is already used. */
-export async function markReferralCodeUsed(
+/**
+ * Atomically claim a single-use referral code for an in-flight registration.
+ * Flips the code to "used" only when it is still active, so two concurrent
+ * sign-ups can never redeem the same code. Returns false when the code is
+ * missing or already redeemed.
+ */
+export async function reserveReferralCode(code: string): Promise<boolean> {
+  if (typeof code !== "string" || code.length === 0) return false;
+  const db = getAdminDb();
+  const ref = col(db, COLLECTIONS.referral_codes).doc(code);
+  let reserved = false;
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return;
+    const data = snap.data() as ReferralCodeDoc;
+    if (data.status === "used") return;
+    tx.update(ref, { status: "used", usedAt: Date.now() } as DocumentData);
+    reserved = true;
+  });
+  return reserved;
+}
+
+/** Record which member redeemed a code claimed by reserveReferralCode. */
+export async function setReferralCodeUsedBy(
   code: string,
   usedBy: string,
 ): Promise<void> {
   if (typeof code !== "string" || code.length === 0) return;
   const db = getAdminDb();
-  const ref = col(db, COLLECTIONS.referral_codes).doc(code);
-  const snap = await ref.get();
-  if (!snap.exists) return;
-  const data = snap.data() as ReferralCodeDoc;
-  if (data.status === "used") return;
-  await ref.set(
-    { status: "used", usedBy, usedAt: Date.now() },
-    { merge: true },
-  );
+  await col(db, COLLECTIONS.referral_codes)
+    .doc(code)
+    .set({ usedBy }, { merge: true });
+}
+
+/** Return a claimed-but-unused code to the active pool after a failed signup. */
+export async function releaseReferralCode(code: string): Promise<void> {
+  if (typeof code !== "string" || code.length === 0) return;
+  const db = getAdminDb();
+  const remove = adminDbFieldValueDelete();
+  await col(db, COLLECTIONS.referral_codes)
+    .doc(code)
+    .set(
+      {
+        status: "active",
+        ...(remove
+          ? { usedBy: remove, usedAt: remove }
+          : { usedBy: "", usedAt: 0 }),
+      },
+      { merge: true },
+    );
 }
 
 // ---------------------------------------------------------------------------

@@ -23,7 +23,9 @@ import {
   getPlan,
   listPlans,
   getReferralCode,
-  markReferralCodeUsed,
+  reserveReferralCode,
+  setReferralCodeUsedBy,
+  releaseReferralCode,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import {
@@ -141,6 +143,20 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
     // Not present in Firebase Auth → normal creation path below.
   }
 
+  // Atomically claim the single-use pack code *before* creating the account so
+  // two concurrent sign-ups can never redeem the same code. The claim is
+  // released again if account creation fails.
+  let codeReserved = false;
+  if (packCodeToConsume) {
+    codeReserved = await reserveReferralCode(packCodeToConsume);
+    if (!codeReserved) {
+      return {
+        ok: false,
+        error: { referralCode: ["This referral code has already been used"] },
+      };
+    }
+  }
+
   try {
     const userRecord = adoptedUid
       ? await auth.updateUser(adoptedUid, {
@@ -194,7 +210,7 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
     }
 
     if (packCodeToConsume) {
-      await markReferralCodeUsed(packCodeToConsume, userRecord.uid);
+      await setReferralCodeUsedBy(packCodeToConsume, userRecord.uid);
     }
 
     return {
@@ -202,6 +218,13 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       uid: userRecord.uid,
     };
   } catch (e) {
+    if (codeReserved && packCodeToConsume) {
+      try {
+        await releaseReferralCode(packCodeToConsume);
+      } catch {
+        // Best-effort: the code stays reserved if the release call fails.
+      }
+    }
     const msg = e instanceof Error ? e.message : "Registration failed";
     if (/email.*already/i.test(msg)) {
       return { ok: false, error: { email: ["Email already registered"] } };
@@ -672,7 +695,10 @@ export async function createUserDocOnSignupAction(input: {
   if (referralCode && referralCode.trim()) {
     const code = referralCode.trim();
     const packCode = await getReferralCode(code);
-    if (packCode && packCode.status !== "used") {
+    // Atomically claim the single-use code only while it is still active; a
+    // code already redeemed by someone else falls through to the coach/member
+    // lookup instead of being consumed twice.
+    if (packCode && (await reserveReferralCode(code))) {
       referredByUid = packCode.ownerUid;
       coachReferrerUid = packCode.ownerUid;
       referredByType = packCode.type;
@@ -690,32 +716,50 @@ export async function createUserDocOnSignupAction(input: {
   }
   const existing = await getUser(uid);
   if (existing) {
+    if (packCodeToConsume) {
+      try {
+        await releaseReferralCode(packCodeToConsume);
+      } catch {
+        // Best-effort release.
+      }
+    }
     return { ok: true, uid, alreadyExisted: true };
   }
-  await createUserDoc(uid, {
-    name,
-    email,
-    phone,
-    role: "user",
-    plan: PLAN_IDS.starter,
-    planExpiresAt: null,
-    balance: 0,
-    taskBalance: 0,
-    apnRate: 0,
-    referredBy: referredByUid,
-    referralPaidOut: false,
-    ...(referredByUid ? { referredByType } : {}),
-    bankDetails: null,
-    status: "active",
-    emailVerified: false,
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  });
+  try {
+    await createUserDoc(uid, {
+      name,
+      email,
+      phone,
+      role: "user",
+      plan: PLAN_IDS.starter,
+      planExpiresAt: null,
+      balance: 0,
+      taskBalance: 0,
+      apnRate: 0,
+      referredBy: referredByUid,
+      referralPaidOut: false,
+      ...(referredByUid ? { referredByType } : {}),
+      bankDetails: null,
+      status: "active",
+      emailVerified: false,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+    if (packCodeToConsume) {
+      await setReferralCodeUsedBy(packCodeToConsume, uid);
+    }
+  } catch (e) {
+    if (packCodeToConsume) {
+      try {
+        await releaseReferralCode(packCodeToConsume);
+      } catch {
+        // Best-effort release.
+      }
+    }
+    throw e;
+  }
   if (coachReferrerUid) {
     await incrementCoachReferrals(coachReferrerUid);
-  }
-  if (packCodeToConsume) {
-    await markReferralCodeUsed(packCodeToConsume, uid);
   }
   return { ok: true, uid };
 }
