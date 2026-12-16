@@ -32,6 +32,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
 import { Sheet } from "@/components/ui/Sheet";
 import { ToggleField } from "@/components/ui/Form";
+import { useToast } from "@/components/ui/Toast";
+import { taskUpsertSchema } from "@/lib/validations/schemas";
 import {
   adminListTasksAction,
   adminUpsertTaskAction,
@@ -185,6 +187,7 @@ function ContentTasksTab() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [planFilter, setPlanFilter] = useState<string>("all");
   const [, startTx] = useTransition();
+  const { toast } = useToast();
 
   const [taskForm, setTaskForm] = useState<{
     id?: string;
@@ -249,7 +252,8 @@ function ContentTasksTab() {
 
   async function handleSave() {
     if (!taskForm.title) return;
-    setBusy(taskForm.id ? `upsert-${taskForm.id}` : "upsert-new");
+    const busyKey = taskForm.id ? `upsert-${taskForm.id}` : "upsert-new";
+    setBusy(busyKey);
     let parsedMeta: Record<string, unknown> | undefined = undefined;
     if (taskForm.metadata.trim()) {
       try {
@@ -269,11 +273,46 @@ function ContentTasksTab() {
       active: taskForm.active,
       metadata: parsedMeta,
     };
-    const res = await adminUpsertTaskAction(payload as any);
-    setBusy(null);
-    if ((res as any).ok) {
-      setUpsertOpen(false);
-      load();
+    const checked = taskUpsertSchema.safeParse(payload);
+    if (!checked.success) {
+      setBusy(null);
+      const issue = checked.error.issues[0];
+      toast({
+        variant: "error",
+        title: "Check the task details",
+        description: issue
+          ? `${issue.path.join(".") || "field"}: ${issue.message}`
+          : "Some fields are invalid.",
+      });
+      return;
+    }
+    try {
+      const res = await adminUpsertTaskAction(checked.data);
+      if (res.ok) {
+        toast({
+          variant: "success",
+          title: taskForm.id ? "Task updated" : "Task created",
+        });
+        setUpsertOpen(false);
+        load();
+      } else {
+        toast({
+          variant: "error",
+          title: "Couldn't save task",
+          description: "The task was not saved. Please try again.",
+        });
+      }
+    } catch (err) {
+      toast({
+        variant: "error",
+        title: "Couldn't save task",
+        description:
+          err instanceof Error && err.message
+            ? err.message
+            : "Unexpected error. Please try again.",
+      });
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -519,6 +558,7 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
   const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
   const [, startTx] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [newForm, setNewForm] = useState({
@@ -576,12 +616,31 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
       reminderAt,
       comment: newForm.comment || undefined,
     };
-    const res = await adminCreateOpsTaskAction(payload);
-    setBusy(null);
-    if ((res as any).ok) {
-      setCreateOpen(false);
-      resetNewForm();
-      load();
+    try {
+      const res = await adminCreateOpsTaskAction(payload);
+      if (res.ok) {
+        toast({ variant: "success", title: "Operational task created" });
+        setCreateOpen(false);
+        resetNewForm();
+        load();
+      } else {
+        toast({
+          variant: "error",
+          title: "Couldn't create task",
+          description: "The task was not created. Please try again.",
+        });
+      }
+    } catch (err) {
+      toast({
+        variant: "error",
+        title: "Couldn't create task",
+        description:
+          err instanceof Error && err.message
+            ? err.message
+            : "Unexpected error. Please try again.",
+      });
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -607,25 +666,63 @@ function OpsTasksTab({ users }: { users: UserDoc[] }) {
   ) {
     setBusy(`ops-update-${t.id}`);
     const { comment, ...fields } = patch;
-    const res = await adminUpdateOpsTaskAction({
-      id: t.id,
-      ...fields,
-      comment: comment || undefined,
-    });
-    setBusy(null);
-    if ((res as any).ok) {
-      setEditOpenId(null);
-      load();
+    try {
+      const res = await adminUpdateOpsTaskAction({
+        id: t.id,
+        ...fields,
+        comment: comment || undefined,
+      });
+      if (res.ok) {
+        toast({ variant: "success", title: "Task updated" });
+        setEditOpenId(null);
+        load();
+      } else {
+        toast({
+          variant: "error",
+          title: "Couldn't update task",
+          description: (res as any).error ?? "The task was not updated.",
+        });
+      }
+    } catch (err) {
+      toast({
+        variant: "error",
+        title: "Couldn't update task",
+        description:
+          err instanceof Error && err.message
+            ? err.message
+            : "Unexpected error. Please try again.",
+      });
+    } finally {
+      setBusy(null);
     }
   }
 
   async function handleDelete(id: string) {
     setBusy(`ops-delete-${id}`);
-    const res = await adminDeleteOpsTaskAction({ id });
-    setBusy(null);
-    if ((res as any).ok) {
-      setDeleteOpenId(null);
-      load();
+    try {
+      const res = await adminDeleteOpsTaskAction({ id });
+      if (res.ok) {
+        toast({ variant: "success", title: "Task deleted" });
+        setDeleteOpenId(null);
+        load();
+      } else {
+        toast({
+          variant: "error",
+          title: "Couldn't delete task",
+          description: (res as any).error ?? "The task was not deleted.",
+        });
+      }
+    } catch (err) {
+      toast({
+        variant: "error",
+        title: "Couldn't delete task",
+        description:
+          err instanceof Error && err.message
+            ? err.message
+            : "Unexpected error. Please try again.",
+      });
+    } finally {
+      setBusy(null);
     }
   }
 

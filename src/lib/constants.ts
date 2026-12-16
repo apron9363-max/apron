@@ -1,3 +1,5 @@
+import type { ReferralLevelConfig } from "@/types";
+
 export const COLLECTIONS = {
   users: "users",
   tasks: "tasks",
@@ -29,6 +31,66 @@ export const DEFAULT_REFERRAL_BONUS = Number(
 export const DEFAULT_COACH_INDIRECT_BONUS = Number(
   process.env.DEFAULT_COACH_INDIRECT_BONUS ?? 100,
 );
+
+/**
+ * Referral matrix configuration. A member's referral LEVEL is derived from
+ * their downline tree:
+ *
+ *   level(u) = directReferrals(u) >= WIDTH
+ *                ? 1 + min(level(child) for child in directReferrals(u))
+ *                : 0
+ *
+ * i.e. you reach Level N once your downline tree is at least WIDTH wide for N
+ * levels ("at least 3 each", extending to 3×3×3…). Width is fixed at 3.
+ */
+export const REFERRAL_MATRIX_WIDTH = 3;
+
+/** Hard cap on referral levels, and the default `settings.referralMaxLevel`. */
+export const REFERRAL_MAX_LEVEL_DEFAULT = 10;
+
+/**
+ * Default referral level ladder. `purchasePct` is the share of a downline
+ * member's plan price paid to an upline whose level covers that depth. Admin
+ * editable in Settings (`settings.referralLevels`).
+ */
+export const DEFAULT_REFERRAL_LEVELS: readonly ReferralLevelConfig[] = [
+  { level: 1, entryBonus: 1_000, purchasePct: 0.05, planUpgrade: "silver" },
+  { level: 2, entryBonus: 3_000, purchasePct: 0.03, planUpgrade: "gold" },
+  { level: 3, entryBonus: 8_000, purchasePct: 0.02, planUpgrade: "diamond" },
+  { level: 4, entryBonus: 20_000, purchasePct: 0.015 },
+  { level: 5, entryBonus: 50_000, purchasePct: 0.01 },
+  { level: 6, entryBonus: 100_000, purchasePct: 0.008 },
+  { level: 7, entryBonus: 200_000, purchasePct: 0.006 },
+  { level: 8, entryBonus: 400_000, purchasePct: 0.004 },
+  { level: 9, entryBonus: 800_000, purchasePct: 0.003 },
+  { level: 10, entryBonus: 1_500_000, purchasePct: 0.002 },
+];
+
+/** Resolve the active level ladder, clamped to `maxLevel`, sorted by level. */
+export function resolveReferralLevels(
+  list?: ReferralLevelConfig[] | null,
+  maxLevel = REFERRAL_MAX_LEVEL_DEFAULT,
+): ReferralLevelConfig[] {
+  const source =
+    Array.isArray(list) && list.length > 0 ? list : DEFAULT_REFERRAL_LEVELS;
+  return source
+    .filter((l) => l && Number.isFinite(l.level) && l.level >= 1)
+    .slice()
+    .sort((a, b) => a.level - b.level)
+    .filter((l) => l.level <= maxLevel);
+}
+
+/** Plan strength ranking so a level-up never downgrades a member's plan. */
+export const PLAN_RANK: Record<string, number> = {
+  starter: 0,
+  silver: 1,
+  gold: 2,
+  diamond: 3,
+};
+
+export function planRank(id?: string | null): number {
+  return id ? PLAN_RANK[id] ?? 0 : 0;
+}
 
 /**
  * One-time welcome credit added to a new member's Available Balance at signup.

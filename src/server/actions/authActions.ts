@@ -25,6 +25,7 @@ import {
   reserveReferralCode,
   setReferralCodeUsedBy,
   releaseReferralCode,
+  processReferralLevelUps,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import {
@@ -426,6 +427,7 @@ export async function markEmailVerifiedAction(input: z.infer<typeof userIdSchema
     // ignore non-fatal
   }
   await applyReferralBonusForVerifiedUser(uid);
+  await processReferralLevelUps(uid);
   return { ok: true as const };
 }
 
@@ -999,6 +1001,7 @@ export async function syncGoogleUserDocAction(input: {
         // non-fatal
       }
       await applyReferralBonusForVerifiedUser(member.uid);
+      await processReferralLevelUps(member.uid);
     }
 
     // Mint a session token for the existing account so the client signs in as

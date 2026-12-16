@@ -1,4 +1,4 @@
-import { Gift, Link2, Users, Crown } from "lucide-react";
+import { Gift, Link2, Users, Crown, Sparkles, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { formatAPN, formatDualCurrencyLine, cn } from "@/lib/utils";
 import type { ReferralCommissionTotals } from "@/types";
@@ -43,6 +43,28 @@ export function CommissionEarningsSection({
       color: "text-sky-300",
     },
   ];
+
+  if (totals.levelBonus > 0) {
+    rows.push({
+      key: "level-bonus",
+      label: "Level bonus",
+      sub: "One-time bonus for reaching a new downline level.",
+      value: totals.levelBonus,
+      icon: <Sparkles size={16} />,
+      color: "text-fuchsia-300",
+    });
+  }
+
+  if (totals.levelCommission > 0) {
+    rows.push({
+      key: "level-commission",
+      label: "Level commission",
+      sub: "A share of downline plan purchases matched to your level.",
+      value: totals.levelCommission,
+      icon: <TrendingUp size={16} />,
+      color: "text-amber-300",
+    });
+  }
 
   if (isCoach || totals.coachOverride > 0) {
     rows.push({

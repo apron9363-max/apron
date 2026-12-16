@@ -8,6 +8,7 @@ import {
   getSettings,
   listEarningsByUser,
   getReferralCommissionTotals,
+  getReferralLevelProgress,
   listPlans,
   listWithdrawalsByUser,
   updateUser,
@@ -52,6 +53,8 @@ import {
   MAX_BANK_ACCOUNTS,
   DEFAULT_COUNTRY,
   isCoachOnlyPlan,
+  REFERRAL_MATRIX_WIDTH,
+  REFERRAL_MAX_LEVEL_DEFAULT,
 } from "@/lib/constants";
 import { getDisplayCountry, setDisplayCountry } from "@/lib/server/displayCountry";
 import {
@@ -65,6 +68,7 @@ import type {
   PlanDoc,
   QuickLink,
   ReferralCommissionTotals,
+  ReferralLevelProgress,
   SubmissionDoc,
   SubmissionStatus,
   TaskDoc,
@@ -93,6 +97,7 @@ export type EnrichedDashboardPayload = {
   historicalSum30d: number;
   referralSignupsCount: number;
   commissionTotals: ReferralCommissionTotals;
+  referralLevel: ReferralLevelProgress;
   quickLinks: QuickLink[];
   balanceHistory: BalanceSnapshot[];
   planDoc: PlanDoc | null;
@@ -165,14 +170,28 @@ export async function getCurrentUserDataAction(): Promise<EnrichedDashboardPaylo
     pendingBalanceSum: 0,
     historicalSum30d: 0,
     referralSignupsCount: 0,
-    commissionTotals: { direct: 0, indirect: 0, coachOverride: 0 },
+    commissionTotals: {
+      direct: 0,
+      indirect: 0,
+      coachOverride: 0,
+      levelBonus: 0,
+      levelCommission: 0,
+    },
+    referralLevel: {
+      level: 0,
+      maxLevel: REFERRAL_MAX_LEVEL_DEFAULT,
+      directCount: 0,
+      qualifiedDirects: 0,
+      width: REFERRAL_MATRIX_WIDTH,
+      next: null,
+    },
     quickLinks: normalizeQuickLinks([]),
     balanceHistory: [] as BalanceSnapshot[],
     planDoc: null,
   };
   const session = await verifySessionCookie();
   if (!session) return empty;
-  const [user, earnings, withdrawals, plans, commissionTotals] =
+  const [user, earnings, withdrawals, plans, commissionTotals, referralLevel] =
     await Promise.all([
       getUser(session.uid),
       listEarningsByUser(session.uid, 50),
@@ -182,6 +201,16 @@ export async function getCurrentUserDataAction(): Promise<EnrichedDashboardPaylo
         direct: 0,
         indirect: 0,
         coachOverride: 0,
+        levelBonus: 0,
+        levelCommission: 0,
+      })),
+      getReferralLevelProgress(session.uid).catch(() => ({
+        level: 0,
+        maxLevel: REFERRAL_MAX_LEVEL_DEFAULT,
+        directCount: 0,
+        qualifiedDirects: 0,
+        width: REFERRAL_MATRIX_WIDTH,
+        next: null,
       })),
     ]);
   if (!user) return empty;
@@ -217,6 +246,7 @@ export async function getCurrentUserDataAction(): Promise<EnrichedDashboardPaylo
     historicalSum30d,
     referralSignupsCount,
     commissionTotals,
+    referralLevel,
     quickLinks,
     balanceHistory,
     planDoc,

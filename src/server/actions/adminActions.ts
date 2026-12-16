@@ -48,6 +48,7 @@ import {
   getReferralRequest,
   listReferralRequests,
   updateReferralRequest,
+  applyLevelPurchaseCommissions,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import { verifySessionCookie } from "@/lib/server/session";
@@ -944,6 +945,9 @@ export async function adminActivateUserPlanAction(
     { merge: true },
   );
 
+  // Pay referral-level purchase commissions up the buyer's upline.
+  await applyLevelPurchaseCommissions(uid, plan.price, `${uid}-${plan.id}-${expiry}`);
+
   await audit(me, "user.activate_plan", { kind: "user", id: uid }, {
     planId: plan.id,
     hourlyRate: plan.hourlyRate,
@@ -1307,6 +1311,13 @@ export async function adminUpdateSettingsAction(
     depositPackages: parsed.depositPackages,
     indirectReferralBonus: parsed.indirectReferralBonus,
     coachIndirectBonus: parsed.coachIndirectBonus,
+    referralLevels: parsed.referralLevels?.map((l) => ({
+      level: l.level,
+      entryBonus: l.entryBonus,
+      purchasePct: l.purchasePct,
+      ...(l.planUpgrade ? { planUpgrade: l.planUpgrade } : {}),
+    })),
+    referralMaxLevel: parsed.referralMaxLevel,
     referralCodePackages: parsed.referralCodePackages,
     updatedAt: Date.now(),
     updatedBy: actor.uid,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { UserPlus, Gift, ArrowRight, Users } from "lucide-react";
+import { UserPlus, Gift, ArrowRight, Users, TrendingUp, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
@@ -11,7 +11,7 @@ import { getCurrentUserDataAction } from "@/server/actions/userActions";
 export const dynamic = "force-dynamic";
 
 export default async function ReferralsPage() {
-  const { user, earnings, referralSignupsCount, commissionTotals } =
+  const { user, earnings, referralSignupsCount, commissionTotals, referralLevel } =
     await getCurrentUserDataAction();
   if (!user) return null;
 
@@ -19,11 +19,19 @@ export default async function ReferralsPage() {
   const totalRefBonus =
     commissionTotals.direct +
     commissionTotals.indirect +
-    commissionTotals.coachOverride;
+    commissionTotals.coachOverride +
+    commissionTotals.levelBonus +
+    commissionTotals.levelCommission;
   const country = getDisplayCountry();
   const referralLink = buildReferralLink(user.name);
   const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins! Use my referral link: ${referralLink}`)}`;
   const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins with my referral link: ${referralLink}`)}`;
+
+  const lvl = referralLevel;
+  const lvlHave = lvl.level === 0 ? lvl.directCount : lvl.qualifiedDirects;
+  const lvlPct = lvl.next
+    ? Math.min(100, Math.round((lvlHave / lvl.width) * 100))
+    : 100;
 
   return (
     <div className="flex flex-col gap-5">
@@ -71,6 +79,70 @@ export default async function ReferralsPage() {
           tooltip="Small override earned when a member uses an indirect code you supplied."
         />
       ) : null}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Referral level</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sherryblossom-gold/30 bg-sherryblossom-gold/15 text-sherryblossom-gold">
+              <TrendingUp size={22} />
+            </span>
+            <div>
+              <div className="text-lg font-bold text-white">
+                Level {lvl.level}
+                <span className="ml-1 text-sm font-normal text-white/40">
+                  / {lvl.maxLevel}
+                </span>
+              </div>
+              <div className="text-xs text-white/50">
+                {lvl.directCount} direct · {lvl.qualifiedDirects} qualified ·{" "}
+                {lvl.width} wide
+              </div>
+            </div>
+          </div>
+
+          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-2 rounded-full bg-sherryblossom-gold transition-all"
+              style={{ width: `${lvlPct}%` }}
+            />
+          </div>
+
+          {lvl.next ? (
+            <>
+              <p className="text-sm text-white/70">
+                {lvl.level === 0
+                  ? `Get ${lvl.width} direct referrals to reach Level 1 — you have ${lvl.directCount}.`
+                  : `Get ${lvl.width} direct referrals that each reach Level ${lvl.level} to reach Level ${lvl.level + 1} — you have ${lvl.qualifiedDirects}.`}
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                {lvl.next.entryBonus > 0 ? (
+                  <span className="rounded-full border border-fuchsia-300/30 bg-fuchsia-300/10 px-2.5 py-1 text-fuchsia-200">
+                    +{formatAPN(lvl.next.entryBonus)} one-time bonus
+                  </span>
+                ) : null}
+                {lvl.next.purchasePct > 0 ? (
+                  <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 text-amber-200">
+                    {(lvl.next.purchasePct * 100).toFixed(1)}% of downline plan
+                    purchases
+                  </span>
+                ) : null}
+                {lvl.next.planUpgrade ? (
+                  <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-1 text-emerald-200">
+                    Plan upgrade: {lvl.next.planUpgrade}
+                  </span>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-emerald-300">
+              You&apos;ve reached the top referral level.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

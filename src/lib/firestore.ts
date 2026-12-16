@@ -1,6 +1,13 @@
 import "server-only";
 import { getAdminDb } from "@/firebase/admin";
-import { COLLECTIONS, PLAN_IDS } from "@/lib/constants";
+import {
+  COLLECTIONS,
+  PLAN_IDS,
+  REFERRAL_MATRIX_WIDTH,
+  REFERRAL_MAX_LEVEL_DEFAULT,
+  resolveReferralLevels,
+  planRank,
+} from "@/lib/constants";
 import { generateReferralCode } from "@/lib/utils";
 import type {
   UserDoc,
@@ -25,6 +32,9 @@ import type {
   ReferralCodeDoc,
   ReferralRequestDoc,
   ReferralCommissionTotals,
+  ReferralLevelConfig,
+  ReferralLevelProgress,
+  CommissionType,
 } from "@/types";
 import type {
   Firestore,
@@ -741,6 +751,8 @@ export async function getReferralCommissionTotals(
     direct: 0,
     indirect: 0,
     coachOverride: 0,
+    levelBonus: 0,
+    levelCommission: 0,
   };
   snap.forEach((d) => {
     const e = withId(d.data(), d.id) as EarningDoc;
@@ -748,9 +760,261 @@ export async function getReferralCommissionTotals(
     const amount = Number(e.amount ?? 0);
     if (e.commissionType === "coach-override") totals.coachOverride += amount;
     else if (e.commissionType === "indirect") totals.indirect += amount;
+    else if (e.commissionType === "level-bonus") totals.levelBonus += amount;
+    else if (e.commissionType === "level-commission")
+      totals.levelCommission += amount;
     else totals.direct += amount;
   });
   return totals;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                        Referral level (matrix) engine                      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Levels of a member's direct referrals (depth 1). Used to derive their own
+ * level: `level(u) = |directReferrals(u)| >= WIDTH ? 1 + min(childLevels) : 0`.
+ */
+async function getDirectReferralLevels(parentUid: string): Promise<number[]> {
+  if (!parentUid) return [];
+  const db = getAdminDb();
+  const snap = await col(db, COLLECTIONS.users)
+    .where("referredBy", "==", parentUid)
+    .get();
+  return snap.docs.map((d) => Number((d.data() as UserDoc).referralLevel ?? 0));
+}
+
+function levelFromChildLevels(childLevels: number[], maxLevel: number): number {
+  if (childLevels.length < REFERRAL_MATRIX_WIDTH) return 0;
+  const min = Math.min(...childLevels);
+  return Math.min(maxLevel, 1 + min);
+}
+
+/**
+ * Credit a referral commission to a recipient. An earning accrues to the Task
+ * Balance (kept distinct from the available balance). When the recipient is a
+ * coach the amount lands on their `coaches` doc and is mirrored onto the member
+ * profile so the unified dashboard stays consistent. The deterministic earning
+ * id makes the credit idempotent across retries.
+ */
+async function creditReferralEarning(opts: {
+  recipientUid: string;
+  amount: number;
+  commissionType: CommissionType;
+  earningId: string;
+  referenceId: string;
+}): Promise<void> {
+  const { recipientUid, amount, commissionType, earningId, referenceId } = opts;
+  if (!recipientUid || amount <= 0) return;
+  const db = getAdminDb();
+  const earningRef = col(db, COLLECTIONS.earnings).doc(earningId);
+  const userRef = col(db, COLLECTIONS.users).doc(recipientUid);
+  const coachRef = col(db, COLLECTIONS.coaches).doc(recipientUid);
+  try {
+    await db.runTransaction(async (tx) => {
+      const earningSnap = await tx.get(earningRef);
+      if (earningSnap.exists) return;
+      const userSnap = await tx.get(userRef);
+      const coachSnap = await tx.get(coachRef);
+      const now = Date.now();
+      if (coachSnap.exists) {
+        const coach = coachSnap.data() as Pick<CoachDoc, "taskBalance">;
+        tx.update(coachRef, {
+          taskBalance: (coach.taskBalance ?? 0) + amount,
+          updatedAt: now,
+        });
+        if (userSnap.exists) {
+          const mirror = userSnap.data() as Pick<UserDoc, "taskBalance">;
+          tx.update(userRef, {
+            taskBalance: (mirror.taskBalance ?? 0) + amount,
+            updatedAt: now,
+          });
+        }
+      } else if (userSnap.exists) {
+        const doc = userSnap.data() as Pick<UserDoc, "taskBalance">;
+        tx.update(userRef, {
+          taskBalance: (doc.taskBalance ?? 0) + amount,
+          updatedAt: now,
+        });
+      } else {
+        return;
+      }
+      tx.create(earningRef, {
+        userId: recipientUid,
+        source: "referral",
+        amount,
+        commissionType,
+        referenceId,
+        createdAt: now,
+      } satisfies Omit<EarningDoc, "id">);
+    });
+  } catch {
+    // Best-effort: a failed bonus must never break the caller's primary action.
+  }
+}
+
+/** Persist a member's new level, paid entry bonuses and any plan upgrade. */
+async function applyLevelUps(
+  member: UserDoc,
+  fromLevel: number,
+  toLevel: number,
+  levels: ReferralLevelConfig[],
+  triggerUid: string,
+): Promise<void> {
+  const db = getAdminDb();
+  const now = Date.now();
+  const bonusPaid = Number(member.referralLevelBonusPaid ?? 0);
+
+  for (const cfg of levels) {
+    if (cfg.level <= fromLevel || cfg.level <= bonusPaid) continue;
+    if (cfg.level > toLevel) break;
+    if (cfg.entryBonus > 0) {
+      await creditReferralEarning({
+        recipientUid: member.uid,
+        amount: cfg.entryBonus,
+        commissionType: "level-bonus",
+        earningId: `levelbonus-${member.uid}-${cfg.level}`,
+        referenceId: triggerUid,
+      });
+    }
+  }
+
+  // Plan upgrade: pick the strongest newly reached plan, never a downgrade.
+  let bestUpgrade: string | undefined;
+  for (const cfg of levels) {
+    if (cfg.level <= fromLevel) continue;
+    if (cfg.level > toLevel) break;
+    if (
+      cfg.planUpgrade &&
+      planRank(cfg.planUpgrade) > planRank(member.plan) &&
+      (!bestUpgrade || planRank(cfg.planUpgrade) > planRank(bestUpgrade))
+    ) {
+      bestUpgrade = cfg.planUpgrade;
+    }
+  }
+
+  const patch: Record<string, unknown> = {
+    referralLevel: toLevel,
+    referralLevelBonusPaid: Math.max(bonusPaid, toLevel),
+    referralLevelUpdatedAt: now,
+    updatedAt: now,
+  };
+  if (bestUpgrade) {
+    const plan = await getPlan(bestUpgrade);
+    if (plan) {
+      patch.plan = plan.id;
+      patch.apnRate = plan.hourlyRate;
+      patch.planExpiresAt = now + 30 * 24 * 60 * 60 * 1000;
+    }
+  }
+  await col(db, COLLECTIONS.users).doc(member.uid).set(patch, { merge: true });
+
+  try {
+    await createNotification({
+      userId: member.uid,
+      title: `Referral level ${toLevel} reached`,
+      body: `Your downline is now ${REFERRAL_MATRIX_WIDTH} wide, ${toLevel} level${toLevel === 1 ? "" : "s"} deep. New level rewards have been added to your Task Balance.`,
+      kind: "system",
+      read: false,
+      createdAt: now,
+    });
+  } catch {
+    // Notification is best-effort.
+  }
+}
+
+/**
+ * Recompute the referral level of every ancestor of a freshly verified member,
+ * propagating upward while a level actually increases. New levels grant the
+ * configured one-time entry bonus (and plan upgrade) exactly once.
+ */
+export async function processReferralLevelUps(uid: string): Promise<void> {
+  if (!uid) return;
+  const settings = await getSettings();
+  const maxLevel = settings.referralMaxLevel ?? REFERRAL_MAX_LEVEL_DEFAULT;
+  const levels = resolveReferralLevels(settings.referralLevels, maxLevel);
+
+  const start = await getUser(uid);
+  let currentParent = start?.referredBy ?? null;
+  const visited = new Set<string>();
+
+  while (currentParent && !visited.has(currentParent)) {
+    visited.add(currentParent);
+    const parent = await getUser(currentParent);
+    if (!parent) break;
+    const storedLevel = Number(parent.referralLevel ?? 0);
+    const childLevels = await getDirectReferralLevels(currentParent);
+    const newLevel = levelFromChildLevels(childLevels, maxLevel);
+    if (newLevel <= storedLevel) break;
+    await applyLevelUps(parent, storedLevel, newLevel, levels, uid);
+    currentParent = parent.referredBy ?? null;
+  }
+}
+
+/**
+ * Pay level commissions up the ancestor chain on a plan purchase. The ancestor
+ * at depth `d` earns the `purchasePct` configured at rung `d`, but only when
+ * their own referral level covers that depth (`level >= d`).
+ */
+export async function applyLevelPurchaseCommissions(
+  buyerUid: string,
+  planPrice: number,
+  purchaseRef: string,
+): Promise<void> {
+  if (!buyerUid || !(planPrice > 0)) return;
+  const settings = await getSettings();
+  const maxLevel = settings.referralMaxLevel ?? REFERRAL_MAX_LEVEL_DEFAULT;
+  const levels = resolveReferralLevels(settings.referralLevels, maxLevel);
+  const byLevel = new Map(levels.map((l) => [l.level, l]));
+
+  const buyer = await getUser(buyerUid);
+  let ancestorUid = buyer?.referredBy ?? null;
+  let depth = 1;
+  const visited = new Set<string>();
+
+  while (ancestorUid && depth <= maxLevel && !visited.has(ancestorUid)) {
+    visited.add(ancestorUid);
+    const ancestor = await getUser(ancestorUid);
+    if (!ancestor) break;
+    const ancestorLevel = Number(ancestor.referralLevel ?? 0);
+    const cfg = byLevel.get(depth);
+    if (cfg && cfg.purchasePct > 0 && ancestorLevel >= depth) {
+      const amount = Math.round(planPrice * cfg.purchasePct);
+      await creditReferralEarning({
+        recipientUid: ancestorUid,
+        amount,
+        commissionType: "level-commission",
+        earningId: `levelcomm-${purchaseRef}-${ancestorUid}`,
+        referenceId: buyerUid,
+      });
+    }
+    ancestorUid = ancestor.referredBy ?? null;
+    depth += 1;
+  }
+}
+
+/** A member's current referral level plus progress toward the next rung. */
+export async function getReferralLevelProgress(
+  uid: string,
+): Promise<ReferralLevelProgress> {
+  const settings = await getSettings();
+  const maxLevel = settings.referralMaxLevel ?? REFERRAL_MAX_LEVEL_DEFAULT;
+  const levels = resolveReferralLevels(settings.referralLevels, maxLevel);
+  const user = await getUser(uid);
+  const level = Number(user?.referralLevel ?? 0);
+  const childLevels = await getDirectReferralLevels(uid);
+  const qualifiedDirects = childLevels.filter((l) => l >= 1).length;
+  const next =
+    level < maxLevel ? levels.find((l) => l.level === level + 1) ?? null : null;
+  return {
+    level,
+    maxLevel,
+    directCount: childLevels.length,
+    qualifiedDirects,
+    width: REFERRAL_MATRIX_WIDTH,
+    next,
+  };
 }
 
 export async function getSettings(): Promise<SettingsDoc> {
@@ -783,6 +1047,8 @@ export async function getSettings(): Promise<SettingsDoc> {
       depositPackages: raw.depositPackages,
       indirectReferralBonus: raw.indirectReferralBonus,
       coachIndirectBonus: raw.coachIndirectBonus,
+      referralLevels: raw.referralLevels,
+      referralMaxLevel: raw.referralMaxLevel,
       referralCodePackages: raw.referralCodePackages,
     };
     return merged;

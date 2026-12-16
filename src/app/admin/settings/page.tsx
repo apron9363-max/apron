@@ -14,6 +14,7 @@ import {
   Settings as SettingsIcon,
   Crown,
   KeyRound,
+  TrendingUp,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -24,9 +25,14 @@ import {
   adminGetReferralBonusAction,
   adminUpdateSettingsAction,
 } from "@/server/actions/adminActions";
-import { DEPOSIT_PACKAGES, REFERRAL_CODE_PACKAGES } from "@/lib/constants";
+import {
+  DEPOSIT_PACKAGES,
+  REFERRAL_CODE_PACKAGES,
+  DEFAULT_REFERRAL_LEVELS,
+  REFERRAL_MAX_LEVEL_DEFAULT,
+} from "@/lib/constants";
 import { formatDateTime, cn } from "@/lib/utils";
-import type { SettingsDoc } from "@/types";
+import type { ReferralLevelConfig, SettingsDoc } from "@/types";
 
 type PkgRow = { id: string; label: string; price: string; coins: string };
 
@@ -56,6 +62,18 @@ function toRefPkgRows(
     label: p.label,
     price: String(p.priceNgn),
     count: String(p.codeCount),
+  }));
+}
+
+type LevelRow = { entryBonus: string; purchasePct: string; planUpgrade: string };
+
+function toLevelRows(list?: ReferralLevelConfig[] | null): LevelRow[] {
+  const src =
+    Array.isArray(list) && list.length > 0 ? list : DEFAULT_REFERRAL_LEVELS;
+  return src.map((l) => ({
+    entryBonus: String(l.entryBonus ?? 0),
+    purchasePct: String(l.purchasePct ?? 0),
+    planUpgrade: l.planUpgrade ?? "",
   }));
 }
 
@@ -98,6 +116,12 @@ export default function AdminSettingsClient() {
   const [initialPkgs, setInitialPkgs] = useState<PkgRow[]>([]);
   const [refPkgs, setRefPkgs] = useState<RefPkgRow[]>([]);
   const [initialRefPkgs, setInitialRefPkgs] = useState<RefPkgRow[]>([]);
+  const [levels, setLevels] = useState<LevelRow[]>([]);
+  const [initialLevels, setInitialLevels] = useState<LevelRow[]>([]);
+  const [maxLevel, setMaxLevel] = useState(String(REFERRAL_MAX_LEVEL_DEFAULT));
+  const [initialMaxLevel, setInitialMaxLevel] = useState(
+    String(REFERRAL_MAX_LEVEL_DEFAULT),
+  );
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [updatedBy, setUpdatedBy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -149,6 +173,13 @@ export default function AdminSettingsClient() {
         const nextRefPkgs = toRefPkgRows(s.referralCodePackages);
         setRefPkgs(nextRefPkgs);
         setInitialRefPkgs(nextRefPkgs);
+        const nextLevels = toLevelRows(s.referralLevels);
+        setLevels(nextLevels);
+        setInitialLevels(nextLevels);
+        setMaxLevel(String(s.referralMaxLevel ?? REFERRAL_MAX_LEVEL_DEFAULT));
+        setInitialMaxLevel(
+          String(s.referralMaxLevel ?? REFERRAL_MAX_LEVEL_DEFAULT),
+        );
         setUpdatedAt(s.updatedAt ?? null);
         setUpdatedBy(s.updatedBy ?? null);
       }
@@ -171,9 +202,11 @@ export default function AdminSettingsClient() {
     form.depositBankAccountNumber !== initial.depositBankAccountNumber ||
     form.depositBankAccountName !== initial.depositBankAccountName ||
     JSON.stringify(pkgs) !== JSON.stringify(initialPkgs) ||
-    JSON.stringify(refPkgs) !== JSON.stringify(initialRefPkgs);
+    JSON.stringify(refPkgs) !== JSON.stringify(initialRefPkgs) ||
+    JSON.stringify(levels) !== JSON.stringify(initialLevels) ||
+    maxLevel !== initialMaxLevel;
 
-  const validation = validate(form, pkgs, refPkgs);
+  const validation = validate(form, pkgs, refPkgs, levels, maxLevel);
 
   async function handleSave() {
     if (!validation.ok) {
@@ -209,6 +242,17 @@ export default function AdminSettingsClient() {
         priceNgn: Number(r.price),
         codeCount: Number(r.count),
       }));
+    }
+    if (JSON.stringify(levels) !== JSON.stringify(initialLevels)) {
+      payload.referralLevels = levels.map((r, i) => ({
+        level: i + 1,
+        entryBonus: Number(r.entryBonus),
+        purchasePct: Number(r.purchasePct),
+        ...(r.planUpgrade.trim() ? { planUpgrade: r.planUpgrade.trim() } : {}),
+      }));
+    }
+    if (maxLevel !== initialMaxLevel) {
+      payload.referralMaxLevel = Number(maxLevel);
     }
     const res = (await adminUpdateSettingsAction(payload)) as any;
     setSaving(false);
@@ -594,6 +638,119 @@ export default function AdminSettingsClient() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
+              <TrendingUp size={16} />
+            </span>
+            <div>
+              <CardTitle>Referral levels</CardTitle>
+              <p className="mt-0.5 text-xs text-white/60">
+                Matrix level rewards. A member levels up when every level of
+                their downline holds at least 3 referrals (3×3×3…). Rewards add
+                on top of the direct/indirect bonuses above.
+              </p>
+            </div>
+            <div className="ml-auto flex items-end gap-2">
+              <div className="w-28">
+                <Input
+                  label="Max level"
+                  inputMode="numeric"
+                  value={maxLevel}
+                  onChange={(e) =>
+                    setMaxLevel(e.target.value.replace(/[^0-9]/g, ""))
+                  }
+                />
+              </div>
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() =>
+                  setLevels([
+                    ...levels,
+                    { entryBonus: "0", purchasePct: "0", planUpgrade: "" },
+                  ])
+                }
+              >
+                <Plus size={12} /> Add level
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {levels.length === 0 ? (
+              <div className="text-xs text-white/50 py-4 text-center">
+                No levels configured yet.
+              </div>
+            ) : (
+              levels.map((row, i) => (
+                <div
+                  key={i}
+                  className="grid grid-cols-1 gap-2 md:grid-cols-[auto_1fr_1fr_1fr_auto] md:items-end rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                >
+                  <div className="flex h-10 items-center text-sm font-semibold text-sherryblossom-gold">
+                    Level {i + 1}
+                  </div>
+                  <Input
+                    label="Entry bonus (SBC)"
+                    inputMode="numeric"
+                    value={row.entryBonus}
+                    onChange={(e) =>
+                      setLevels(
+                        levels.map((r, idx) =>
+                          idx === i
+                            ? {
+                                ...r,
+                                entryBonus: e.target.value.replace(/[^0-9]/g, ""),
+                              }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    label="Purchase %"
+                    hint="0.05 = 5%"
+                    inputMode="decimal"
+                    value={row.purchasePct}
+                    onChange={(e) =>
+                      setLevels(
+                        levels.map((r, idx) =>
+                          idx === i
+                            ? {
+                                ...r,
+                                purchasePct: e.target.value.replace(/[^0-9.]/g, ""),
+                              }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    label="Plan upgrade"
+                    placeholder="e.g. silver"
+                    value={row.planUpgrade}
+                    onChange={(e) =>
+                      setLevels(
+                        levels.map((r, idx) =>
+                          idx === i ? { ...r, planUpgrade: e.target.value } : r,
+                        ),
+                      )
+                    }
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label="Remove level"
+                    onClick={() => setLevels(levels.filter((_, idx) => idx !== i))}
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex-row items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sherryblossom-gold/10 border border-sherryblossom-gold/30 text-sherryblossom-gold">
               <Shield size={16} />
             </span>
             <div>
@@ -653,6 +810,8 @@ function validate(
   form: FormState,
   pkgs: PkgRow[],
   refPkgs: RefPkgRow[],
+  levels: LevelRow[],
+  maxLevel: string,
 ): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
   const num = (s: string) => Number(s);
@@ -710,6 +869,20 @@ function validate(
       errors.push(`Code pack ${i + 1}: code count must be a positive whole number.`);
     if (seenRefIds.has(r.id)) errors.push(`Code pack ${i + 1}: duplicate id.`);
     seenRefIds.add(r.id);
+  });
+  const maxLvl = Number(maxLevel);
+  if (!isFinite(maxLvl) || maxLvl < 1 || maxLvl > 20 || !Number.isInteger(maxLvl))
+    errors.push("Max referral level must be a whole number between 1 and 20.");
+  if (levels.length === 0) errors.push("Add at least one referral level.");
+  if (isFinite(maxLvl) && levels.length > maxLvl)
+    errors.push("Number of referral levels cannot exceed the max level cap.");
+  levels.forEach((r, i) => {
+    const bonus = Number(r.entryBonus);
+    const pct = Number(r.purchasePct);
+    if (!isFinite(bonus) || bonus < 0)
+      errors.push(`Level ${i + 1}: entry bonus must be a number >= 0.`);
+    if (!isFinite(pct) || pct < 0 || pct > 1)
+      errors.push(`Level ${i + 1}: purchase % must be between 0 and 1 (e.g. 0.05 = 5%).`);
   });
   return { ok: errors.length === 0, errors };
 }

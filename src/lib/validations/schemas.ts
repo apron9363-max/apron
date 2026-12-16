@@ -520,6 +520,18 @@ export const adminUpdateSettingsSchema = z.object({
     .optional(),
   indirectReferralBonus: z.number().nonnegative().max(100_000_000).optional(),
   coachIndirectBonus: z.number().nonnegative().max(100_000_000).optional(),
+  referralLevels: z
+    .array(
+      z.object({
+        level: z.number().int().min(1).max(20),
+        entryBonus: z.number().nonnegative().max(1_000_000_000),
+        purchasePct: z.number().min(0).max(1),
+        planUpgrade: z.string().max(32).optional().or(z.literal("")),
+      }),
+    )
+    .max(20)
+    .optional(),
+  referralMaxLevel: z.number().int().min(1).max(20).optional(),
   referralCodePackages: z
     .array(
       z.object({

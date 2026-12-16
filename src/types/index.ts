@@ -12,15 +12,61 @@ export type EarningSource = "task" | "referral" | "claim" | "quiz";
  * - `indirect`: the referral-link owner's (member) bonus for an indirect code.
  * - `coach-override`: the small override paid to the coach who supplied an
  *   indirect code, alongside the link owner's bonus.
+ * - `level-bonus`: one-time bonus credited when a member reaches a new referral
+ *   level (their downline matrix is filled one level deeper).
+ * - `level-commission`: a percentage of a downline member's plan purchase, paid
+ *   to an upline whose referral level covers that depth.
  */
-export type CommissionType = "direct" | "indirect" | "coach-override";
+export type CommissionType =
+  | "direct"
+  | "indirect"
+  | "coach-override"
+  | "level-bonus"
+  | "level-commission";
 
 /** Aggregated referral commission totals per tier for a single account. */
 export interface ReferralCommissionTotals {
   direct: number;
   indirect: number;
   coachOverride: number;
+  /** One-time referral-level entry bonuses earned. */
+  levelBonus: number;
+  /** Commissions earned from downline plan purchases. */
+  levelCommission: number;
 }
+
+/**
+ * One rung of the referral level ladder. A member's level is derived from their
+ * downline matrix (see `REFERRAL_MATRIX_WIDTH`); reaching level N grants the
+ * configuration below.
+ */
+export interface ReferralLevelConfig {
+  /** 1-based level number. */
+  level: number;
+  /** One-time SBC bonus credited on reaching this level. */
+  entryBonus: number;
+  /** Fraction of a downline member's plan price paid at this depth (0..1). */
+  purchasePct: number;
+  /** Plan id granted on reaching this level (upgrade only, never a downgrade). */
+  planUpgrade?: string;
+}
+
+/** A member's referral level plus progress toward the next rung. */
+export interface ReferralLevelProgress {
+  /** Current level (0 = none yet). */
+  level: number;
+  /** Maximum level a member can reach. */
+  maxLevel: number;
+  /** Direct referrals (depth 1). */
+  directCount: number;
+  /** Direct referrals that themselves already have at least `width` referrals. */
+  qualifiedDirects: number;
+  /** Matrix width (`REFERRAL_MATRIX_WIDTH`). */
+  width: number;
+  /** Configuration for the next level, or null when already at the cap. */
+  next: ReferralLevelConfig | null;
+}
+
 
 export type PlanId = "starter" | "silver" | "gold" | "diamond";
 export type SubmissionStatus =
@@ -121,6 +167,17 @@ export interface UserDoc {
   referralClicks?: number;
   referralSignups?: number;
   referralsCount?: number;
+  /**
+   * Current referral level from the downline matrix (0 = none yet). Computed
+   * and cached whenever a downline sign-up could change it.
+   */
+  referralLevel?: number;
+  /**
+   * Highest level whose one-time entry bonus has been paid. Guards against
+   * paying the same level bonus twice.
+   */
+  referralLevelBonusPaid?: number;
+  referralLevelUpdatedAt?: number;
   /**
    * How this member was referred, set at registration from the code they used.
    * "indirect" earns the referrer a reduced level-2 commission.
@@ -459,6 +516,13 @@ export interface SettingsDoc {
    * alongside the link owner's `indirectReferralBonus`.
    */
   coachIndirectBonus?: number;
+  /**
+   * Referral level ladder (bonus / purchase % / plan upgrade per level).
+   * Falls back to `DEFAULT_REFERRAL_LEVELS` when empty.
+   */
+  referralLevels?: ReferralLevelConfig[];
+  /** Maximum referral level a member can reach. Defaults to 10. */
+  referralMaxLevel?: number;
   /** Admin-managed referral code packs coaches can buy. Falls back to defaults. */
   referralCodePackages?: Array<{
     id: string;
