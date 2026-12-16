@@ -37,6 +37,7 @@ import {
   PLAN_IDS,
   COLLECTIONS,
   SITE_URL,
+  SIGNUP_BALANCE_CREDIT,
   isRegistrationPlan,
 } from "@/lib/constants";
 import type { CoachDoc, EarningDoc, ReferralCodeType, UserDoc } from "@/types";
@@ -265,10 +266,12 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       planExpiresAt: null as number | null,
       // New accounts earn nothing until an admin activates their chosen plan.
       apnRate: 0,
-      balance: 0,
+      // Welcome credit so every new member starts with a spendable balance.
+      balance: SIGNUP_BALANCE_CREDIT,
       taskBalance: 0,
     };
 
+    const now = Date.now();
     await createUserDoc(userRecord.uid, {
       name,
       username: normalizedUsername,
@@ -289,8 +292,9 @@ export async function registerUserAction(input: z.infer<typeof registerSchema>) 
       bankDetails: null,
       status: "active",
       emailVerified: false,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      welcomeCreditAt: now,
+      createdAt: now,
+      updatedAt: now,
     });
 
     if (coachSignupUid) {
@@ -860,6 +864,7 @@ export async function createUserDocOnSignupAction(input: {
     return { ok: true, uid, alreadyExisted: true };
   }
   try {
+    const now = Date.now();
     await createUserDoc(uid, {
       name,
       email,
@@ -867,7 +872,7 @@ export async function createUserDocOnSignupAction(input: {
       role: "user",
       plan: PLAN_IDS.starter,
       planExpiresAt: null,
-      balance: 0,
+      balance: SIGNUP_BALANCE_CREDIT,
       taskBalance: 0,
       apnRate: 0,
       referredBy: referredByUid,
@@ -877,8 +882,9 @@ export async function createUserDocOnSignupAction(input: {
       bankDetails: null,
       status: "active",
       emailVerified: false,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      welcomeCreditAt: now,
+      createdAt: now,
+      updatedAt: now,
     });
     if (packCodeToConsume) {
       await setReferralCodeUsedBy(packCodeToConsume, uid);

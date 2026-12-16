@@ -30,6 +30,15 @@ export const DEFAULT_COACH_INDIRECT_BONUS = Number(
   process.env.DEFAULT_COACH_INDIRECT_BONUS ?? 100,
 );
 
+/**
+ * One-time welcome credit added to a new member's Available Balance at signup.
+ * Existing members were granted the same amount by the one-off
+ * `scripts/grant-welcome-credit.ts` migration.
+ */
+export const SIGNUP_BALANCE_CREDIT = Number(
+  process.env.SIGNUP_BALANCE_CREDIT ?? 8000,
+);
+
 export const WITHDRAWAL_FEE_PCT = Number(
   process.env.WITHDRAWAL_FEE_PCT ?? 0.05,
 );

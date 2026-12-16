@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "seed:plans": "tsx scripts/seed-plans.ts",
     "ensure-admin": "tsx scripts/ensure-admin.ts",
+    "grant:welcome": "tsx scripts/grant-welcome-credit.ts",
     "test:firebase": "tsx scripts/test-firebase.ts",
     "test:email": "tsx scripts/test-email.ts"
   },

@@ -120,6 +120,12 @@ export interface UserDoc {
    * same dashboard, wallet, and task features as regular members.
    */
   isCoach?: boolean;
+  /**
+   * Timestamp of the one-time welcome balance credit granted to a member. Its
+   * presence keeps the signup/migration grant idempotent so a member is never
+   * credited twice.
+   */
+  welcomeCreditAt?: number;
 }
 
 export interface CoachDoc {
