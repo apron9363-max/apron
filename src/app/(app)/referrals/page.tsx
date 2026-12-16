@@ -11,11 +11,15 @@ import { getCurrentUserDataAction } from "@/server/actions/userActions";
 export const dynamic = "force-dynamic";
 
 export default async function ReferralsPage() {
-  const { user, earnings, referralSignupsCount } = await getCurrentUserDataAction();
+  const { user, earnings, referralSignupsCount, commissionTotals } =
+    await getCurrentUserDataAction();
   if (!user) return null;
 
   const refEarnings = earnings.filter((e) => e.source === "referral");
-  const totalRefBonus = refEarnings.reduce((s, e) => s + e.amount, 0);
+  const totalRefBonus =
+    commissionTotals.direct +
+    commissionTotals.indirect +
+    commissionTotals.coachOverride;
   const country = getDisplayCountry();
   const referralLink = buildReferralLink(user.name);
   const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins! Use my referral link: ${referralLink}`)}`;
@@ -32,13 +36,22 @@ export default async function ReferralsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard
-          label="Referrals earned"
-          value={formatAPN(totalRefBonus)}
-          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, totalRefBonus), country)}`}
+          label="Direct commission"
+          value={formatAPN(commissionTotals.direct)}
+          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, commissionTotals.direct), country)}`}
           icon={<Gift size={18} />}
           iconColor="text-sherryblossom-gold"
+          tooltip="Earned when your own referral code is used to register a new user."
+        />
+        <StatCard
+          label="Indirect commission"
+          value={formatAPN(commissionTotals.indirect)}
+          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, commissionTotals.indirect), country)}`}
+          icon={<Gift size={18} />}
+          iconColor="text-sky-300"
+          tooltip="Earned when your referral link is used together with an indirect code."
         />
         <StatCard
           label="People referred"
@@ -47,6 +60,17 @@ export default async function ReferralsPage() {
           iconColor="text-emerald-400"
         />
       </div>
+
+      {user.isCoach || commissionTotals.coachOverride > 0 ? (
+        <StatCard
+          label="Coach indirect override"
+          value={formatAPN(commissionTotals.coachOverride)}
+          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, commissionTotals.coachOverride), country)}`}
+          icon={<Gift size={18} />}
+          iconColor="text-emerald-300"
+          tooltip="Small override earned when a member uses an indirect code you supplied."
+        />
+      ) : null}
 
       <Card>
         <CardHeader>

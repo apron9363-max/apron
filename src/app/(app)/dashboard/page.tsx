@@ -10,6 +10,7 @@ import { DashboardHero } from "./_components/DashboardHero";
 import { HourlyRateCard } from "./_components/HourlyRateCard";
 import { BalanceCardsSection } from "./_components/BalanceCardsSection";
 import { ReferralCardSection } from "./_components/ReferralCardSection";
+import { CommissionEarningsSection } from "./_components/CommissionEarningsSection";
 import { CoachReferralCodesSection } from "./_components/CoachReferralCodesSection";
 import { QuickLinksSection } from "./_components/QuickLinksSection";
 import { RecentActivitySection } from "./_components/RecentActivitySection";
@@ -24,6 +25,7 @@ export default async function DashboardPage() {
     pendingBalanceSum,
     historicalSum30d,
     referralSignupsCount,
+    commissionTotals,
     quickLinks,
     balanceHistory,
     planDoc,
@@ -70,6 +72,12 @@ export default async function DashboardPage() {
       <ReferralCardSection
         user={user}
         referralSignupsCount={referralSignupsCount}
+      />
+
+      <CommissionEarningsSection
+        totals={commissionTotals}
+        isCoach={!!user.isCoach}
+        country={country}
       />
 
       {user.isCoach ? <CoachReferralCodesSection /> : null}

@@ -40,7 +40,13 @@ import {
   SIGNUP_BALANCE_CREDIT,
   isRegistrationPlan,
 } from "@/lib/constants";
-import type { CoachDoc, EarningDoc, ReferralCodeType, UserDoc } from "@/types";
+import type {
+  CoachDoc,
+  CommissionType,
+  EarningDoc,
+  ReferralCodeType,
+  UserDoc,
+} from "@/types";
 import type { FieldValue as FV } from "firebase-admin/firestore";
 import { verifySessionCookie, createSessionCookie, clearSessionCookie } from "@/lib/server/session";
 import {
@@ -450,19 +456,31 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
   const coachOverride =
     settings?.coachIndirectBonus ?? DEFAULT_COACH_INDIRECT_BONUS;
 
-  // uid → amount to credit. Combining keeps a single write per recipient, which
+  // uid → pending credit. Combining keeps a single write per recipient, which
   // also covers the rare case where the link owner is the coach who supplied
   // the indirect code.
-  const credits = new Map<string, number>();
-  const addCredit = (id: string | null, amount: number) => {
+  const credits = new Map<
+    string,
+    { amount: number; commissionType: CommissionType }
+  >();
+  const addCredit = (
+    id: string | null,
+    amount: number,
+    commissionType: CommissionType,
+  ) => {
     if (!id || amount <= 0) return;
-    credits.set(id, (credits.get(id) ?? 0) + amount);
+    const current = credits.get(id);
+    if (current) {
+      credits.set(id, { amount: current.amount + amount, commissionType });
+    } else {
+      credits.set(id, { amount, commissionType });
+    }
   };
   if (isIndirect) {
-    addCredit(linkOwnerUid, indirectBonus);
-    addCredit(coachOwnerUid, coachOverride);
+    addCredit(linkOwnerUid, indirectBonus, "indirect");
+    addCredit(coachOwnerUid, coachOverride, "coach-override");
   } else {
-    addCredit(linkOwnerUid, directBonus);
+    addCredit(linkOwnerUid, directBonus, "direct");
   }
   if (credits.size === 0) return;
 
@@ -507,8 +525,9 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
       let credited = false;
 
       recipients.forEach((recipientUid, i) => {
-        const amount = credits.get(recipientUid) ?? 0;
-        if (amount <= 0) return;
+        const credit = credits.get(recipientUid);
+        if (!credit || credit.amount <= 0) return;
+        const { amount, commissionType } = credit;
         if (earningSnaps[i].exists) {
           credited = true;
           return;
@@ -547,6 +566,7 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
           userId: recipientUid,
           source: "referral",
           amount,
+          commissionType,
           referenceId: uid,
           createdAt: now,
         } satisfies Omit<EarningDoc, "id">);

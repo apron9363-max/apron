@@ -5,6 +5,23 @@ export type TaskType = "quiz" | "video" | "survey";
 export type WithdrawalStatus = "pending" | "paid" | "rejected";
 export type DepositStatus = "pending" | "approved" | "rejected";
 export type EarningSource = "task" | "referral" | "claim" | "quiz";
+
+/**
+ * Which referral commission tier an earning belongs to.
+ * - `direct`: the coach's own code was used to register the user.
+ * - `indirect`: the referral-link owner's (member) bonus for an indirect code.
+ * - `coach-override`: the small override paid to the coach who supplied an
+ *   indirect code, alongside the link owner's bonus.
+ */
+export type CommissionType = "direct" | "indirect" | "coach-override";
+
+/** Aggregated referral commission totals per tier for a single account. */
+export interface ReferralCommissionTotals {
+  direct: number;
+  indirect: number;
+  coachOverride: number;
+}
+
 export type PlanId = "starter" | "silver" | "gold" | "diamond";
 export type SubmissionStatus =
   | "submitted"
@@ -461,6 +478,11 @@ export interface EarningDoc {
   referenceId?: string;
   txId?: string;
   createdAt: number;
+  /**
+   * Present on `source: "referral"` earnings so the dashboard can split direct
+   * and indirect commission earnings.
+   */
+  commissionType?: CommissionType;
 }
 
 export type TxLogEvent =

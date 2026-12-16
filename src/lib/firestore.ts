@@ -24,6 +24,7 @@ import type {
   CoachDoc,
   ReferralCodeDoc,
   ReferralRequestDoc,
+  ReferralCommissionTotals,
 } from "@/types";
 import type {
   Firestore,
@@ -722,6 +723,34 @@ export async function listEarningsByUser(
     .limit(limit)
     .get();
   return snap.docs.map((d) => withId(d.data(), d.id) as EarningDoc);
+}
+
+/**
+ * Sum a member's / coach's referral commissions per tier so the dashboard can
+ * show direct and indirect earnings separately. Legacy referral earnings with
+ * no `commissionType` are counted as direct.
+ */
+export async function getReferralCommissionTotals(
+  userId: string,
+): Promise<ReferralCommissionTotals> {
+  const db = getAdminDb();
+  const snap = await col(db, COLLECTIONS.earnings)
+    .where("userId", "==", userId)
+    .get();
+  const totals: ReferralCommissionTotals = {
+    direct: 0,
+    indirect: 0,
+    coachOverride: 0,
+  };
+  snap.forEach((d) => {
+    const e = withId(d.data(), d.id) as EarningDoc;
+    if (e.source !== "referral") return;
+    const amount = Number(e.amount ?? 0);
+    if (e.commissionType === "coach-override") totals.coachOverride += amount;
+    else if (e.commissionType === "indirect") totals.indirect += amount;
+    else totals.direct += amount;
+  });
+  return totals;
 }
 
 export async function getSettings(): Promise<SettingsDoc> {

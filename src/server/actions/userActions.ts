@@ -7,6 +7,7 @@ import {
   getPlan,
   getSettings,
   listEarningsByUser,
+  getReferralCommissionTotals,
   listPlans,
   listWithdrawalsByUser,
   updateUser,
@@ -63,6 +64,7 @@ import type {
   BalanceSnapshot,
   PlanDoc,
   QuickLink,
+  ReferralCommissionTotals,
   SubmissionDoc,
   SubmissionStatus,
   TaskDoc,
@@ -90,6 +92,7 @@ export type EnrichedDashboardPayload = {
   pendingBalanceSum: number;
   historicalSum30d: number;
   referralSignupsCount: number;
+  commissionTotals: ReferralCommissionTotals;
   quickLinks: QuickLink[];
   balanceHistory: BalanceSnapshot[];
   planDoc: PlanDoc | null;
@@ -162,18 +165,25 @@ export async function getCurrentUserDataAction(): Promise<EnrichedDashboardPaylo
     pendingBalanceSum: 0,
     historicalSum30d: 0,
     referralSignupsCount: 0,
+    commissionTotals: { direct: 0, indirect: 0, coachOverride: 0 },
     quickLinks: normalizeQuickLinks([]),
     balanceHistory: [] as BalanceSnapshot[],
     planDoc: null,
   };
   const session = await verifySessionCookie();
   if (!session) return empty;
-  const [user, earnings, withdrawals, plans] = await Promise.all([
-    getUser(session.uid),
-    listEarningsByUser(session.uid, 50),
-    listWithdrawalsByUser(session.uid, 50),
-    listPlans(),
-  ]);
+  const [user, earnings, withdrawals, plans, commissionTotals] =
+    await Promise.all([
+      getUser(session.uid),
+      listEarningsByUser(session.uid, 50),
+      listWithdrawalsByUser(session.uid, 50),
+      listPlans(),
+      getReferralCommissionTotals(session.uid).catch(() => ({
+        direct: 0,
+        indirect: 0,
+        coachOverride: 0,
+      })),
+    ]);
   if (!user) return empty;
 
   const now = Date.now();
@@ -206,6 +216,7 @@ export async function getCurrentUserDataAction(): Promise<EnrichedDashboardPaylo
     pendingBalanceSum,
     historicalSum30d,
     referralSignupsCount,
+    commissionTotals,
     quickLinks,
     balanceHistory,
     planDoc,
