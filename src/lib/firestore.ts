@@ -7,6 +7,7 @@ import {
   REFERRAL_MAX_LEVEL_DEFAULT,
   resolveReferralLevels,
   planRank,
+  hasActivePaidPlan,
 } from "@/lib/constants";
 import { generateReferralCode } from "@/lib/utils";
 import type {
@@ -773,22 +774,38 @@ export async function getReferralCommissionTotals(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Levels of a member's direct referrals (depth 1). Used to derive their own
- * level: `level(u) = |directReferrals(u)| >= WIDTH ? 1 + min(childLevels) : 0`.
+ * The level and paid-plan status of each direct referral (depth 1). A referral
+ * only counts toward a member's level once it holds an active paid plan.
  */
-async function getDirectReferralLevels(parentUid: string): Promise<number[]> {
+async function getDirectReferralStates(
+  parentUid: string,
+): Promise<Array<{ level: number; paid: boolean }>> {
   if (!parentUid) return [];
   const db = getAdminDb();
   const snap = await col(db, COLLECTIONS.users)
     .where("referredBy", "==", parentUid)
     .get();
-  return snap.docs.map((d) => Number((d.data() as UserDoc).referralLevel ?? 0));
+  return snap.docs.map((d) => {
+    const u = d.data() as UserDoc;
+    return {
+      level: Number(u.referralLevel ?? 0),
+      paid: hasActivePaidPlan(u.plan, u.planExpiresAt),
+    };
+  });
 }
 
-function levelFromChildLevels(childLevels: number[], maxLevel: number): number {
-  if (childLevels.length < REFERRAL_MATRIX_WIDTH) return 0;
-  const min = Math.min(...childLevels);
-  return Math.min(maxLevel, 1 + min);
+/**
+ * Derive a level from a member's direct referrals. Only referrals holding an
+ * active paid plan count, so advancing requires downline product activity — not
+ * bare sign-ups: `level = paidDirects >= WIDTH ? 1 + min(level of paidDirects) : 0`.
+ */
+function levelFromChildStates(
+  states: Array<{ level: number; paid: boolean }>,
+  maxLevel: number,
+): number {
+  const paidLevels = states.filter((s) => s.paid).map((s) => s.level);
+  if (paidLevels.length < REFERRAL_MATRIX_WIDTH) return 0;
+  return Math.min(maxLevel, 1 + Math.min(...paidLevels));
 }
 
 /**
@@ -914,7 +931,7 @@ async function applyLevelUps(
     await createNotification({
       userId: member.uid,
       title: `Referral level ${toLevel} reached`,
-      body: `Your downline is now ${REFERRAL_MATRIX_WIDTH} wide, ${toLevel} level${toLevel === 1 ? "" : "s"} deep. New level rewards have been added to your Task Balance.`,
+      body: `Your downline now holds ${REFERRAL_MATRIX_WIDTH} active members at every level, ${toLevel} level${toLevel === 1 ? "" : "s"} deep. New level rewards have been added to your Task Balance.`,
       kind: "system",
       read: false,
       createdAt: now,
@@ -925,9 +942,11 @@ async function applyLevelUps(
 }
 
 /**
- * Recompute the referral level of every ancestor of a freshly verified member,
- * propagating upward while a level actually increases. New levels grant the
- * configured one-time entry bonus (and plan upgrade) exactly once.
+ * Recompute the referral level of every ancestor of a member whose downline
+ * state changed (a new sign-up or a plan purchase), propagating upward while a
+ * level actually increases. Only referrals with an active paid plan count, so
+ * advancement tracks downline purchases. New levels grant the configured
+ * one-time entry bonus (and plan upgrade) exactly once.
  */
 export async function processReferralLevelUps(uid: string): Promise<void> {
   if (!uid) return;
@@ -944,8 +963,8 @@ export async function processReferralLevelUps(uid: string): Promise<void> {
     const parent = await getUser(currentParent);
     if (!parent) break;
     const storedLevel = Number(parent.referralLevel ?? 0);
-    const childLevels = await getDirectReferralLevels(currentParent);
-    const newLevel = levelFromChildLevels(childLevels, maxLevel);
+    const childStates = await getDirectReferralStates(currentParent);
+    const newLevel = levelFromChildStates(childStates, maxLevel);
     if (newLevel <= storedLevel) break;
     await applyLevelUps(parent, storedLevel, newLevel, levels, uid);
     currentParent = parent.referredBy ?? null;
@@ -1003,15 +1022,21 @@ export async function getReferralLevelProgress(
   const levels = resolveReferralLevels(settings.referralLevels, maxLevel);
   const user = await getUser(uid);
   const level = Number(user?.referralLevel ?? 0);
-  const childLevels = await getDirectReferralLevels(uid);
-  const qualifiedDirects = childLevels.filter((l) => l >= 1).length;
+  const childStates = await getDirectReferralStates(uid);
+  const qualifiedDirects = childStates.filter((s) => s.paid).length;
+  // To climb from `level` to `level + 1` a member needs WIDTH paid referrals
+  // that have themselves reached `level`.
+  const progressHave = childStates.filter(
+    (s) => s.paid && s.level >= level,
+  ).length;
   const next =
     level < maxLevel ? levels.find((l) => l.level === level + 1) ?? null : null;
   return {
     level,
     maxLevel,
-    directCount: childLevels.length,
+    directCount: childStates.length,
     qualifiedDirects,
+    progressHave,
     width: REFERRAL_MATRIX_WIDTH,
     next,
   };

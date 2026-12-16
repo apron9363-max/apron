@@ -52,18 +52,23 @@ export const REFERRAL_MAX_LEVEL_DEFAULT = 10;
  * Default referral level ladder. `purchasePct` is the share of a downline
  * member's plan price paid to an upline whose level covers that depth. Admin
  * editable in Settings (`settings.referralLevels`).
+ *
+ * Rebalanced toward real product activity: a referral only counts toward a
+ * member's level once they hold an active paid plan (see `hasActivePaidPlan`),
+ * so the one-time `entryBonus` values are intentionally modest while the
+ * recurring `purchasePct` commissions carry the bulk of the reward.
  */
 export const DEFAULT_REFERRAL_LEVELS: readonly ReferralLevelConfig[] = [
-  { level: 1, entryBonus: 1_000, purchasePct: 0.05, planUpgrade: "silver" },
-  { level: 2, entryBonus: 3_000, purchasePct: 0.03, planUpgrade: "gold" },
-  { level: 3, entryBonus: 8_000, purchasePct: 0.02, planUpgrade: "diamond" },
-  { level: 4, entryBonus: 20_000, purchasePct: 0.015 },
-  { level: 5, entryBonus: 50_000, purchasePct: 0.01 },
-  { level: 6, entryBonus: 100_000, purchasePct: 0.008 },
-  { level: 7, entryBonus: 200_000, purchasePct: 0.006 },
-  { level: 8, entryBonus: 400_000, purchasePct: 0.004 },
-  { level: 9, entryBonus: 800_000, purchasePct: 0.003 },
-  { level: 10, entryBonus: 1_500_000, purchasePct: 0.002 },
+  { level: 1, entryBonus: 200, purchasePct: 0.06, planUpgrade: "silver" },
+  { level: 2, entryBonus: 500, purchasePct: 0.05, planUpgrade: "gold" },
+  { level: 3, entryBonus: 1_200, purchasePct: 0.04 },
+  { level: 4, entryBonus: 2_500, purchasePct: 0.03 },
+  { level: 5, entryBonus: 5_000, purchasePct: 0.025 },
+  { level: 6, entryBonus: 10_000, purchasePct: 0.02 },
+  { level: 7, entryBonus: 20_000, purchasePct: 0.017 },
+  { level: 8, entryBonus: 40_000, purchasePct: 0.014 },
+  { level: 9, entryBonus: 70_000, purchasePct: 0.012 },
+  { level: 10, entryBonus: 120_000, purchasePct: 0.01 },
 ];
 
 /** Resolve the active level ladder, clamped to `maxLevel`, sorted by level. */
@@ -212,6 +217,22 @@ export const COACH_ONLY_PLAN_IDS: readonly string[] = [PLAN_IDS.diamond];
 
 export function isCoachOnlyPlan(planId: string): boolean {
   return COACH_ONLY_PLAN_IDS.includes(planId);
+}
+
+/**
+ * Whether a member holds an active paid plan. The referral matrix uses this so
+ * a downline member only counts toward an upline's level once they have bought
+ * a plan — rewards follow real product activity, not bare sign-ups. The free
+ * starter tier and coach-only plans (diamond) do not qualify.
+ */
+export function hasActivePaidPlan(
+  plan?: string | null,
+  planExpiresAt?: number | null,
+): boolean {
+  if (!plan || plan === PLAN_IDS.starter) return false;
+  if (isCoachOnlyPlan(plan)) return false;
+  if (planExpiresAt != null && planExpiresAt <= Date.now()) return false;
+  return true;
 }
 
 /**

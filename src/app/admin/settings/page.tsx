@@ -644,7 +644,8 @@ export default function AdminSettingsClient() {
               <CardTitle>Referral levels</CardTitle>
               <p className="mt-0.5 text-xs text-white/60">
                 Matrix level rewards. A member levels up when every level of
-                their downline holds at least 3 referrals (3×3×3…). Rewards add
+                their downline holds at least 3 referrals with an active paid
+                plan (3×3×3…), so advancement follows real purchases. Rewards add
                 on top of the direct/indirect bonuses above.
               </p>
             </div>

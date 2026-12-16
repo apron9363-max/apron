@@ -28,9 +28,8 @@ export default async function ReferralsPage() {
   const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins with my referral link: ${referralLink}`)}`;
 
   const lvl = referralLevel;
-  const lvlHave = lvl.level === 0 ? lvl.directCount : lvl.qualifiedDirects;
   const lvlPct = lvl.next
-    ? Math.min(100, Math.round((lvlHave / lvl.width) * 100))
+    ? Math.min(100, Math.round((lvl.progressHave / lvl.width) * 100))
     : 100;
 
   return (
@@ -97,8 +96,8 @@ export default async function ReferralsPage() {
                 </span>
               </div>
               <div className="text-xs text-white/50">
-                {lvl.directCount} direct · {lvl.qualifiedDirects} qualified ·{" "}
-                {lvl.width} wide
+                {lvl.directCount} direct · {lvl.qualifiedDirects} with a paid
+                plan · {lvl.width} wide
               </div>
             </div>
           </div>
@@ -114,8 +113,8 @@ export default async function ReferralsPage() {
             <>
               <p className="text-sm text-white/70">
                 {lvl.level === 0
-                  ? `Get ${lvl.width} direct referrals to reach Level 1 — you have ${lvl.directCount}.`
-                  : `Get ${lvl.width} direct referrals that each reach Level ${lvl.level} to reach Level ${lvl.level + 1} — you have ${lvl.qualifiedDirects}.`}
+                  ? `Get ${lvl.width} direct referrals with an active paid plan to reach Level 1 — you have ${lvl.progressHave}.`
+                  : `Get ${lvl.width} direct referrals that hold a paid plan and have reached Level ${lvl.level} to reach Level ${lvl.level + 1} — you have ${lvl.progressHave}.`}
               </p>
               <div className="flex flex-wrap gap-2 text-xs">
                 {lvl.next.entryBonus > 0 ? (

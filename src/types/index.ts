@@ -57,11 +57,16 @@ export interface ReferralLevelProgress {
   level: number;
   /** Maximum level a member can reach. */
   maxLevel: number;
-  /** Direct referrals (depth 1). */
+  /** Direct referrals of any status (depth 1). */
   directCount: number;
-  /** Direct referrals that themselves already have at least `width` referrals. */
+  /** Direct referrals that hold an active paid plan (matrix-qualifying). */
   qualifiedDirects: number;
-  /** Matrix width (`REFERRAL_MATRIX_WIDTH`). */
+  /**
+   * Qualified direct referrals that already reached `level` — these are the
+   * ones that count toward the next rung.
+   */
+  progressHave: number;
+  /** Matrix width (`REFERRAL_MATRIX_WIDTH`), i.e. qualified directs needed. */
   width: number;
   /** Configuration for the next level, or null when already at the cap. */
   next: ReferralLevelConfig | null;

@@ -49,6 +49,7 @@ import {
   listReferralRequests,
   updateReferralRequest,
   applyLevelPurchaseCommissions,
+  processReferralLevelUps,
 } from "@/lib/firestore";
 import { getAdminAuth } from "@/firebase/admin";
 import { verifySessionCookie } from "@/lib/server/session";
@@ -947,6 +948,10 @@ export async function adminActivateUserPlanAction(
 
   // Pay referral-level purchase commissions up the buyer's upline.
   await applyLevelPurchaseCommissions(uid, plan.price, `${uid}-${plan.id}-${expiry}`);
+
+  // The buyer now holds a paid plan, which may qualify them for their upline's
+  // matrix — recompute the ancestors' levels.
+  await processReferralLevelUps(uid);
 
   await audit(me, "user.activate_plan", { kind: "user", id: uid }, {
     planId: plan.id,
