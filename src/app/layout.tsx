@@ -79,7 +79,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#2E0C4E",
+  // Match the site's red page background (see globals.css `--background`)
+  // so Android Chrome / mobile browser toolbars blend with the app instead
+  // of showing the old purple brand colour.
+  themeColor: "#C0392B",
 };
 
 export default function RootLayout({
