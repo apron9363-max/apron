@@ -8,6 +8,9 @@ import {
   resolveReferralLevels,
   planRank,
   hasActivePaidPlan,
+  DEFAULT_REFERRAL_BONUS,
+  DEFAULT_INDIRECT_REFERRAL_BONUS,
+  DEFAULT_COACH_INDIRECT_BONUS,
 } from "@/lib/constants";
 import { generateReferralCode } from "@/lib/utils";
 import type {
@@ -1049,7 +1052,9 @@ export async function getSettings(): Promise<SettingsDoc> {
     if (!snap.exists) {
       const defaults: SettingsDoc = {
         id: "platform",
-        referralBonus: 50,
+        referralBonus: DEFAULT_REFERRAL_BONUS,
+        indirectReferralBonus: DEFAULT_INDIRECT_REFERRAL_BONUS,
+        coachIndirectBonus: DEFAULT_COACH_INDIRECT_BONUS,
         withdrawalFeePct: 0.05,
         minWithdrawal: 1000,
         hourlyInactivityDays: 30,
@@ -1061,7 +1066,7 @@ export async function getSettings(): Promise<SettingsDoc> {
     const raw = snap.data() as Partial<SettingsDoc>;
     const merged: SettingsDoc = {
       id: "platform",
-      referralBonus: raw.referralBonus ?? 50,
+      referralBonus: raw.referralBonus ?? DEFAULT_REFERRAL_BONUS,
       withdrawalFeePct: raw.withdrawalFeePct ?? 0.05,
       minWithdrawal: raw.minWithdrawal ?? 1000,
       hourlyInactivityDays: raw.hourlyInactivityDays ?? 30,
@@ -1070,8 +1075,9 @@ export async function getSettings(): Promise<SettingsDoc> {
       depositBankAccountNumber: raw.depositBankAccountNumber,
       depositBankAccountName: raw.depositBankAccountName,
       depositPackages: raw.depositPackages,
-      indirectReferralBonus: raw.indirectReferralBonus,
-      coachIndirectBonus: raw.coachIndirectBonus,
+      indirectReferralBonus:
+        raw.indirectReferralBonus ?? DEFAULT_INDIRECT_REFERRAL_BONUS,
+      coachIndirectBonus: raw.coachIndirectBonus ?? DEFAULT_COACH_INDIRECT_BONUS,
       referralLevels: raw.referralLevels,
       referralMaxLevel: raw.referralMaxLevel,
       referralCodePackages: raw.referralCodePackages,
@@ -1081,7 +1087,9 @@ export async function getSettings(): Promise<SettingsDoc> {
     if (!isFirestoreError(e)) throw e;
     return {
       id: "platform",
-      referralBonus: 50,
+      referralBonus: DEFAULT_REFERRAL_BONUS,
+      indirectReferralBonus: DEFAULT_INDIRECT_REFERRAL_BONUS,
+      coachIndirectBonus: DEFAULT_COACH_INDIRECT_BONUS,
       withdrawalFeePct: 0.05,
       minWithdrawal: 1000,
       hourlyInactivityDays: 30,

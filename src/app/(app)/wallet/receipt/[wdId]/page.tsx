@@ -348,14 +348,20 @@ export default function WalletReceiptPage() {
       </Card>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <Link href="/wallet/history">
-          <Button variant="outline" className="w-full justify-start">
-            <History size={16} /> View in transaction history
+        <Link href="/wallet/history" className="block">
+          <Button
+            variant="outline"
+            className="h-auto min-h-11 w-full justify-start whitespace-normal py-2.5 text-left text-sm"
+          >
+            <History size={16} className="shrink-0" /> Transaction history
           </Button>
         </Link>
-        <Link href="/wallet">
-          <Button variant="outline" className="w-full justify-start">
-            <Home size={16} /> Return to wallet
+        <Link href="/wallet" className="block">
+          <Button
+            variant="outline"
+            className="h-auto min-h-11 w-full justify-start whitespace-normal py-2.5 text-left text-sm"
+          >
+            <Home size={16} className="shrink-0" /> Return to wallet
           </Button>
         </Link>
       </div>

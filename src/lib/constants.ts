@@ -20,13 +20,22 @@ export const COLLECTIONS = {
   referral_requests: "referral_requests",
 } as const;
 
+/** Direct referral commission, paid to the referrer (user or coach). */
 export const DEFAULT_REFERRAL_BONUS = Number(
-  process.env.DEFAULT_REFERRAL_BONUS ?? 50,
+  process.env.DEFAULT_REFERRAL_BONUS ?? 7100,
 );
 
 /**
- * Small override credited to the coach who supplied an indirect referral code.
- * Kept lower than the indirect referral bonus, which the link owner earns.
+ * Indirect level-1 commission, credited to the member whose referral link
+ * brought in the new user (via an indirect code).
+ */
+export const DEFAULT_INDIRECT_REFERRAL_BONUS = Number(
+  process.env.DEFAULT_INDIRECT_REFERRAL_BONUS ?? 200,
+);
+
+/**
+ * Indirect level-2 commission, credited to the coach who supplied the indirect
+ * referral code. Kept lower than the level-1 bonus the link owner earns.
  */
 export const DEFAULT_COACH_INDIRECT_BONUS = Number(
   process.env.DEFAULT_COACH_INDIRECT_BONUS ?? 100,

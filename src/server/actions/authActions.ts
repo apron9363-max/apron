@@ -34,6 +34,7 @@ import {
 } from "@/lib/validations/schemas";
 import {
   DEFAULT_COACH_INDIRECT_BONUS,
+  DEFAULT_INDIRECT_REFERRAL_BONUS,
   DEFAULT_REFERRAL_BONUS,
   PLAN_IDS,
   COLLECTIONS,
@@ -454,7 +455,7 @@ export async function applyReferralBonusForVerifiedUser(uid: string) {
   const settings = await getSettings();
   const directBonus = settings?.referralBonus ?? DEFAULT_REFERRAL_BONUS;
   const indirectBonus =
-    settings?.indirectReferralBonus ?? Math.round(directBonus / 2);
+    settings?.indirectReferralBonus ?? DEFAULT_INDIRECT_REFERRAL_BONUS;
   const coachOverride =
     settings?.coachIndirectBonus ?? DEFAULT_COACH_INDIRECT_BONUS;
 

@@ -18,6 +18,8 @@ declare global {
       MIN_WITHDRAWAL?: string;
       MAX_WITHDRAWAL?: string;
       DEFAULT_REFERRAL_BONUS?: string;
+      DEFAULT_INDIRECT_REFERRAL_BONUS?: string;
+      DEFAULT_COACH_INDIRECT_BONUS?: string;
       HMAC_SECRET?: string;
       WORKER_TOKEN?: string;
       RESEND_API_KEY?: string;

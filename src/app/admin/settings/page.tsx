@@ -94,8 +94,8 @@ type FormState = {
 };
 
 const DEFAULTS: FormState = {
-  referralBonus: "500",
-  indirectReferralBonus: "250",
+  referralBonus: "7100",
+  indirectReferralBonus: "200",
   coachIndirectBonus: "100",
   withdrawalFeePct: "0.05",
   withdrawalProcessingFeePct: "0.01",
@@ -332,20 +332,20 @@ export default function AdminSettingsClient() {
           </CardHeader>
           <CardContent className="space-y-3">
             <NumField
-              label="Referral bonus (SBC)"
-              sub="Direct (level-1): credited to referrer on referee's first purchase."
+              label="Direct commission (SBC)"
+              sub="Paid to the referrer (user or coach) when their direct referral's first purchase is verified."
               value={form.referralBonus}
               onChange={(v) => setForm({ ...form, referralBonus: v })}
             />
             <NumField
-              label="Indirect referral bonus (SBC)"
-              sub="Level-2: credited to the member whose referral link brought in the new user (indirect code). Usually lower than the direct bonus."
+              label="Indirect level 1 commission (SBC)"
+              sub="Paid to the member whose referral link brought in the new user (indirect code)."
               value={form.indirectReferralBonus}
               onChange={(v) => setForm({ ...form, indirectReferralBonus: v })}
             />
             <NumField
-              label="Coach indirect override (SBC)"
-              sub="Small extra credited to the coach who supplied the indirect code used by a member's link."
+              label="Indirect level 2 commission (SBC)"
+              sub="Paid to the coach who supplied the indirect code used by a member's link."
               value={form.coachIndirectBonus}
               onChange={(v) => setForm({ ...form, coachIndirectBonus: v })}
             />
