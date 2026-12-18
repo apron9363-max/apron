@@ -104,6 +104,30 @@ export function formatLocalCurrency(
 }
 
 /**
+ * Split an SBC amount's dual-currency label into its USD and local parts so a
+ * card can stack them on separate lines. `local` is null when the display
+ * currency is already USD (unknown-country fallback) to avoid duplication.
+ */
+export function dualCurrencyParts(
+  apnAmount: number,
+  country?: string | null,
+): { usd: string; local: string | null } {
+  const resolved = resolveDisplayCountry(country);
+  const { code, locale, decimals } = COUNTRY_CURRENCY[resolved];
+  const usd = formatCurrencyAmount(apnToUsd(apnAmount), "USD", "en-US", 2);
+  // When the resolved currency is already USD (unknown country fallback), the
+  // local amount would duplicate the USD amount — show it once.
+  if (code === "USD") return { usd, local: null };
+  const local = formatCurrencyAmount(
+    apnToLocal(apnAmount, resolved),
+    code,
+    locale,
+    decimals,
+  );
+  return { usd, local };
+}
+
+/**
  * Dual-currency (USD + local) label for an SBC amount, e.g. `$12.34 · ₦18,510`.
  * Both values derive from the fixed rates in `lib/constants.ts`.
  */
@@ -111,19 +135,8 @@ export function formatDualCurrencyLine(
   apnAmount: number,
   country?: string | null,
 ): string {
-  const resolved = resolveDisplayCountry(country);
-  const { code, locale, decimals } = COUNTRY_CURRENCY[resolved];
-  const usd = formatCurrencyAmount(apnToUsd(apnAmount), "USD", "en-US", 2);
-  // When the resolved currency is already USD (unknown country fallback), the
-  // local amount would duplicate the USD amount — show it once.
-  if (code === "USD") return usd;
-  const local = formatCurrencyAmount(
-    apnToLocal(apnAmount, resolved),
-    code,
-    locale,
-    decimals,
-  );
-  return `${usd} · ${local}`;
+  const { usd, local } = dualCurrencyParts(apnAmount, country);
+  return local ? `${usd} · ${local}` : usd;
 }
 
 export function formatCurrencyAmount(

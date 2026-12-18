@@ -3,12 +3,22 @@ import { UserPlus, Gift, ArrowRight, Users, TrendingUp, Sparkles } from "lucide-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
-import { formatAPN, formatDateTime, formatDualCurrencyLine } from "@/lib/utils";
+import { formatAPN, formatDateTime, dualCurrencyParts } from "@/lib/utils";
 import { getDisplayCountry } from "@/lib/server/displayCountry";
 import { buildReferralLink } from "@/lib/constants";
 import { getCurrentUserDataAction } from "@/server/actions/userActions";
 
 export const dynamic = "force-dynamic";
+
+/** Stacked USD + local-currency sublabel used by the referral stat cards. */
+function CurrencyStack({ usd, local }: { usd: string; local: string | null }) {
+  return (
+    <span className="flex flex-col gap-0.5">
+      <span>≈ {usd}</span>
+      {local ? <span>{local}</span> : null}
+    </span>
+  );
+}
 
 export default async function ReferralsPage() {
   const { user, earnings, referralSignupsCount, commissionTotals, referralLevel } =
@@ -23,6 +33,18 @@ export default async function ReferralsPage() {
     commissionTotals.levelBonus +
     commissionTotals.levelCommission;
   const country = getDisplayCountry();
+  const directParts = dualCurrencyParts(
+    Math.max(0, commissionTotals.direct),
+    country,
+  );
+  const indirectParts = dualCurrencyParts(
+    Math.max(0, commissionTotals.indirect),
+    country,
+  );
+  const coachParts = dualCurrencyParts(
+    Math.max(0, commissionTotals.coachOverride),
+    country,
+  );
   const referralLink = buildReferralLink(user.name);
   const waLink = `https://wa.me/?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins! Use my referral link: ${referralLink}`)}`;
   const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join Sherryblossom & earn SBC coins with my referral link: ${referralLink}`)}`;
@@ -43,11 +65,12 @@ export default async function ReferralsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Direct commission"
           value={formatAPN(commissionTotals.direct)}
-          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, commissionTotals.direct), country)}`}
+          valueClassName="text-2xl font-bold tracking-tight"
+          sublabel={<CurrencyStack usd={directParts.usd} local={directParts.local} />}
           icon={<Gift size={18} />}
           iconColor="text-sherryblossom-gold"
           tooltip="Earned when your own referral code is used to register a new user."
@@ -55,7 +78,10 @@ export default async function ReferralsPage() {
         <StatCard
           label="Indirect commission"
           value={formatAPN(commissionTotals.indirect)}
-          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, commissionTotals.indirect), country)}`}
+          valueClassName="text-2xl font-bold tracking-tight"
+          sublabel={
+            <CurrencyStack usd={indirectParts.usd} local={indirectParts.local} />
+          }
           icon={<Gift size={18} />}
           iconColor="text-sky-300"
           tooltip="Earned when your referral link is used together with an indirect code."
@@ -63,8 +89,11 @@ export default async function ReferralsPage() {
         <StatCard
           label="People referred"
           value={referralSignupsCount}
+          valueClassName="text-2xl font-bold tracking-tight"
+          sublabel="Joined with your link"
           icon={<Users size={18} />}
           iconColor="text-emerald-400"
+          className="md:col-span-2 lg:col-span-1"
         />
       </div>
 
@@ -72,7 +101,8 @@ export default async function ReferralsPage() {
         <StatCard
           label="Coach indirect override"
           value={formatAPN(commissionTotals.coachOverride)}
-          sublabel={`≈ ${formatDualCurrencyLine(Math.max(0, commissionTotals.coachOverride), country)}`}
+          valueClassName="text-2xl font-bold tracking-tight"
+          sublabel={<CurrencyStack usd={coachParts.usd} local={coachParts.local} />}
           icon={<Gift size={18} />}
           iconColor="text-emerald-300"
           tooltip="Small override earned when a member uses an indirect code you supplied."
